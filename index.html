@@ -74,7 +74,7 @@
 
   /* phone */
   /* phone: CSS-only 3D body = front face + stacked rim layers (thickness) + dark back */
-  .phone-stage{perspective:1400px;perspective-origin:50% -40%;justify-self:center;width:min(330px,100%);position:relative;z-index:2;margin-bottom:-60px}
+  .phone-stage{perspective:2600px;perspective-origin:50% -40%;justify-self:center;width:min(330px,100%);position:relative;z-index:2;margin-bottom:-60px}
   .phone{position:relative;transform-style:preserve-3d;border-radius:38px}
   .ph-front{position:relative;background:#0f1113;border-radius:38px;padding:10px;box-shadow:0 0 0 1px rgba(255,255,255,.07);transform:translateZ(1px)}
   .ph-layer,.ph-back{position:absolute;inset:0;border-radius:38px;transform:translateZ(var(--z));background:var(--c);pointer-events:none}
@@ -437,7 +437,8 @@
 
       // 1) 3D phone: starts upright; scrolling down lays it back until the screen faces straight up
       //    with its long side toward the viewer. Scrubbed, so scrolling back up returns it exactly upright.
-      //    The camera sits slightly above (perspective-origin on .phone-stage) so the lying screen stays visible.
+      //    The camera sits slightly above and far back (perspective on .phone-stage) so the lying screen stays
+      //    visible without stretching the phone while it tilts.
       var s=m?.5:.85; // shrink while lying so the landscape phone fits the column / small screens
       gsap.set(phone,{transformOrigin:'50% 50%',rotationX:0,rotationY:0});
       gsap.set(shadow,{transformOrigin:'50% 50%'});
@@ -447,7 +448,9 @@
       var tl=gsap.timeline({scrollTrigger:{
         trigger:stage,start:'clamp(top 85%)',end:'clamp(center 15%)',scrub:m?.5:.8,invalidateOnRefresh:true
       }});
-      tl.to(phone,{rotationX:90,rotationY:90,scale:s,duration:10,ease:'power1.inOut'},0)
+      tl.to(phone,{rotationX:90,duration:6,ease:'power1.inOut'},0)            // lie back, screen up
+        .to(phone,{rotationY:90,duration:4.5,ease:'power1.inOut'},5.5)       // turn so the long side faces the viewer
+        .to(phone,{scale:s,duration:10,ease:'none'},0)
         .to(shadow,{
           y:function(){var H=phone.offsetHeight;return H/2+70*s-(H+10)},
           scaleX:function(){return (phone.offsetHeight*s)/shadow.offsetWidth},
