@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js-anim")</script>
 <title>نظام حوّل — اجعل متجرك لا ينام</title>
 <meta name="description" content="نظام حوّل يرد على زبائن متجرك في واتساب ويفحص إيصالات التحويل البنكي، ليلاً ونهاراً. قريباً · أول شهر مجاناً.">
 <meta property="og:title" content="نظام حوّل — اجعل متجرك لا ينام">
@@ -72,7 +73,13 @@
   .skyline svg{position:absolute;bottom:0;width:100%;height:120px}
 
   /* phone */
-  .phone{justify-self:center;width:min(330px,100%);background:#0f1113;border-radius:38px;padding:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07);position:relative;z-index:2;margin-bottom:-60px}
+  /* phone: CSS-only 3D body = front face + stacked rim layers (thickness) + dark back */
+  .phone-stage{perspective:1400px;perspective-origin:50% -40%;justify-self:center;width:min(330px,100%);position:relative;z-index:2;margin-bottom:-60px}
+  .phone{position:relative;transform-style:preserve-3d;border-radius:38px}
+  .ph-front{position:relative;background:#0f1113;border-radius:38px;padding:10px;box-shadow:0 0 0 1px rgba(255,255,255,.07);transform:translateZ(1px)}
+  .ph-layer,.ph-back{position:absolute;inset:0;border-radius:38px;transform:translateZ(var(--z));background:var(--c);pointer-events:none}
+  .ph-back{--z:-25px;--c:#0b0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .ph-shadow{position:absolute;left:8%;right:8%;bottom:-38px;height:56px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,0));filter:blur(7px);pointer-events:none}
   .screen{background:#ECE5DD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='4' cy='4' r='1.2' fill='%23d9d0c5'/%3E%3Ccircle cx='24' cy='22' r='1' fill='%23d9d0c5'/%3E%3C/svg%3E");border-radius:30px;overflow:hidden;color:var(--ink)}
   .chat-head{background:#075E54;color:#fff;display:flex;align-items:center;gap:10px;padding:14px 14px}
   .avatar{width:36px;height:36px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-weight:700;color:#08200f;font-size:.9rem}
@@ -150,6 +157,8 @@
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .reveal.on{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}*{animation:none!important}}
+  /* scroll motion (GSAP): phone stays hidden until GSAP tilts it in */
+  @media (prefers-reduced-motion:no-preference){.js-anim .phone-stage{opacity:0}}
 
   @media(min-width:760px){
     .cards{grid-template-columns:repeat(2,1fr)}
@@ -161,7 +170,7 @@
   @media(min-width:980px){
     .hero{padding-top:80px}
     .hero-grid{grid-template-columns:1.15fr 1fr;align-items:center}
-    .phone{margin-bottom:-90px}
+    .phone-stage{margin-bottom:-90px}
     .cards{grid-template-columns:repeat(4,1fr)}
     .features{padding-top:150px}
   }
@@ -212,23 +221,41 @@
         <p class="note">راسل الرقم كأنك زبون، واسأل عن السلع أو أرسل إيصالاً.</p>
       </div>
 
-      <div class="phone reveal" aria-label="مثال لمحادثة">
-        <div class="screen">
-          <div class="chat-head">
-            <div class="avatar">م</div>
-            <div><b>متجر الواحة</b><span>يرد الآن</span></div>
-          </div>
-          <span class="clock">🌙 2:14 ص</span>
-          <div class="msgs">
-            <span class="day">اليوم</span>
-            <div class="b in">السلام عليكم، العسل السدر الكبير متوفر؟<div class="t">2:11 ص</div></div>
-            <div class="b out">وعليكم السلام 🌿 نعم متوفر، سعر العلبة 1 كجم <b>12.500 ر.ع</b>. تحب أسجّل لك طلب؟<div class="t">2:11 ص <svg class="tick"><use href="#tk"/></svg></div></div>
-            <div class="b in">
-              <div class="receipt">إيصال تحويل · بنك مسقط<strong>12.500 ر.ع</strong>المرجع ‎FT26•••4821</div>
-              حوّلت المبلغ<div class="t">2:13 ص</div>
+      <div class="phone-stage">
+        <div class="ph-shadow" aria-hidden="true"></div>
+        <div class="phone" aria-label="مثال لمحادثة">
+          <div class="ph-layer" aria-hidden="true" style="--z:-2px;--c:#4a5058"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-4px;--c:#3b4148"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-6px;--c:#33383e"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-8px;--c:#2d3137"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-10px;--c:#282c31"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-12px;--c:#24272c"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-14px;--c:#202327"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-16px;--c:#1d2023"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-18px;--c:#1a1c20"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-20px;--c:#17191c"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-22px;--c:#141618"></div>
+          <div class="ph-layer" aria-hidden="true" style="--z:-24px;--c:#121416"></div>
+          <div class="ph-back" aria-hidden="true"></div>
+          <div class="ph-front">
+            <div class="screen">
+              <div class="chat-head">
+                <div class="avatar">م</div>
+                <div><b>متجر الواحة</b><span>يرد الآن</span></div>
+              </div>
+              <span class="clock">🌙 2:14 ص</span>
+              <div class="msgs">
+                <span class="day">اليوم</span>
+                <div class="b in">السلام عليكم، العسل السدر الكبير متوفر؟<div class="t">2:11 ص</div></div>
+                <div class="b out">وعليكم السلام 🌿 نعم متوفر، سعر العلبة 1 كجم <b>12.500 ر.ع</b>. تحب أسجّل لك طلب؟<div class="t">2:11 ص <svg class="tick"><use href="#tk"/></svg></div></div>
+                <div class="b in">
+                  <div class="receipt">إيصال تحويل · بنك مسقط<strong>12.500 ر.ع</strong>المرجع ‎FT26•••4821</div>
+                  حوّلت المبلغ<div class="t">2:13 ص</div>
+                </div>
+                <div class="b out">✅ استلمنا إيصالك بمبلغ 12.500 ر.ع، وطلبك مسجّل. صاحب المتجر يتواصل معك صباحاً للتوصيل.<div class="t">2:14 ص <svg class="tick"><use href="#tk"/></svg></div></div>
+                <div class="b in typing" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
             </div>
-            <div class="b out">✅ استلمنا إيصالك بمبلغ 12.500 ر.ع، وطلبك مسجّل. صاحب المتجر يتواصل معك صباحاً للتوصيل.<div class="t">2:14 ص <svg class="tick"><use href="#tk"/></svg></div></div>
-            <div class="b in typing" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
         </div>
       </div>
@@ -251,25 +278,25 @@
         <p>يعمل على رقم واتساب متجرك، ويتعلّم سلعك ومعلوماتك، ويخبرك بكل ما يحتاجك.</p>
       </div>
       <div class="cards">
-        <article class="card reveal">
+        <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 12l2 2 4-4"/></svg></div>
           <h3>يفحص الإيصال</h3>
           <p>يقرأ إيصال التحويل البنكي: المبلغ والتاريخ والحساب، ويرد على المشتري، ويسجّل العملية لك.</p>
           <span class="chip">ويخبرك بما يحتاج مراجعتك</span>
         </article>
-        <article class="card reveal">
+        <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></div>
           <h3>يرد على الزبائن</h3>
           <p>يجيب عن الأسعار والتوفر والتوصيل من سلع متجرك ومعلوماته، نصاً وصوتاً، ويرسل صور السلع.</p>
           <span class="chip">نص · صوت · صور</span>
         </article>
-        <article class="card reveal">
+        <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M10 17h4"/><path d="M9 9l3 3 3-3"/></svg></div>
           <h3>يحيل إليك ما لا يعرفه</h3>
           <p>السؤال الذي لا يجد جوابه يصلك على هاتفك، فترد عليه برسالة قصيرة ويوصلها هو للزبون.</p>
           <span class="chip">رد 3: نعم متوفر</span>
         </article>
-        <article class="card reveal">
+        <article class="card">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/></svg></div>
           <h3>تدير سلعك من واتساب</h3>
           <p>أضف سلعك برسالة أو صوتية أو صورة، أو دفعة واحدة بملف إكسل أو صورة دفترك. لا يحفظ شيئاً قبل موافقتك.</p>
@@ -287,15 +314,15 @@
         <h2>ثلاث خطوات ويبدأ العمل</h2>
       </div>
       <div class="steps">
-        <div class="step reveal">
+        <div class="step">
           <h3>رقم خاص بمتجرك</h3>
           <p>رقم واتساب أعمال تستعمله للمتجر وحده، أو رقم جديد للمتجر.</p>
         </div>
-        <div class="step reveal">
+        <div class="step">
           <h3>اربطه بضغطة زر</h3>
           <p>ربط رسمي من نافذة ميتا نفسها، من حساب متجرك أنت.</p>
         </div>
-        <div class="step reveal">
+        <div class="step">
           <h3>علّمه متجرك</h3>
           <p>أرسل سلعك وأسعارك، وإيصالاً سابقاً مع كلمة <code>حسابي</code> ليعرف حساب الاستلام.</p>
         </div>
@@ -384,6 +411,72 @@
     if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}
     var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.12});
     els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+<!-- ===== Scroll motion (GSAP + ScrollTrigger) ===== -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script>
+  (function(){
+    var root=document.documentElement;
+    if(!window.gsap||!window.ScrollTrigger){root.classList.remove('js-anim');return}
+    gsap.registerPlugin(ScrollTrigger);
+
+    var stage=document.querySelector('.phone-stage');
+    var phone=document.querySelector('.phone');
+    var shadow=document.querySelector('.ph-shadow');
+    var glow=document.querySelectorAll('.skyline rect')[1];
+
+    // Runs only when reduced motion is not requested; otherwise the page and the phone stay static and flat.
+    var mm=gsap.matchMedia();
+    mm.add({
+      desktop:'(min-width:760px) and (prefers-reduced-motion:no-preference)',
+      mobile:'(max-width:759px) and (prefers-reduced-motion:no-preference)'
+    },function(ctx){
+      var m=ctx.conditions.mobile; // gentler tilt on small screens so the chat stays readable
+
+      // 1) 3D phone: starts upright; scrolling down lays it back until the screen faces straight up
+      //    with its long side toward the viewer. Scrubbed, so scrolling back up returns it exactly upright.
+      //    The camera sits slightly above (perspective-origin on .phone-stage) so the lying screen stays visible.
+      var s=m?.5:.85; // shrink while lying so the landscape phone fits the column / small screens
+      gsap.set(phone,{transformOrigin:'50% 50%',rotationX:0,rotationY:0});
+      gsap.set(shadow,{transformOrigin:'50% 50%'});
+      gsap.to(stage,{opacity:1,duration:.9,ease:'power2.out',delay:.1});
+
+      // Chat messages stay visible at all times (not animated).
+      var tl=gsap.timeline({scrollTrigger:{
+        trigger:stage,start:'clamp(top 85%)',end:'clamp(center 15%)',scrub:m?.5:.8,invalidateOnRefresh:true
+      }});
+      tl.to(phone,{rotationX:90,rotationY:90,scale:s,duration:10,ease:'power1.inOut'},0)
+        .to(shadow,{
+          y:function(){var H=phone.offsetHeight;return H/2+70*s-(H+10)},
+          scaleX:function(){return (phone.offsetHeight*s)/shadow.offsetWidth},
+          opacity:1,duration:10,ease:'power1.inOut'},0);
+
+      // 2) Green shop in the skyline: glow grows while scrolling down
+      if(glow){
+        gsap.fromTo(glow,{opacity:.35,scale:1},{opacity:m?.8:1,scale:m?1.25:1.7,transformOrigin:'50% 50%',ease:'none',
+          scrollTrigger:{trigger:'.skyline',start:'clamp(top bottom)',end:'bottom 20%',scrub:true}});
+      }
+
+      // 3) Feature cards and steps rise in one after another when reached
+      var reveal=function(sel,start){
+        var els=gsap.utils.toArray(sel);
+        gsap.set(els,{autoAlpha:0,y:m?24:44,transition:'none'});
+        var show=function(batch,sts){
+          gsap.to(batch,{autoAlpha:1,y:0,duration:m?.6:.8,ease:'power3.out',stagger:m?.1:.16,overwrite:true,
+            clearProps:'transform,opacity,visibility,transition'});
+          sts.forEach(function(s){s.kill()});
+        };
+        ScrollTrigger.batch(els,{start:start,onEnter:show,onEnterBack:show});
+      };
+      reveal('.card','top 88%');
+      reveal('.step','top 88%');
+    });
+
+    // Positions depend on the web font; recalculate once it and the page have loaded.
+    if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){ScrollTrigger.refresh()})}
+    window.addEventListener('load',function(){ScrollTrigger.refresh()});
   })();
 </script>
 </body>
