@@ -445,8 +445,9 @@
       gsap.to(stage,{opacity:1,duration:.9,ease:'power2.out',delay:.1});
 
       // Chat messages stay visible at all times (not animated).
+      // The phone holds still upright until its top reaches the top of the screen, then starts to tilt.
       var tl=gsap.timeline({scrollTrigger:{
-        trigger:stage,start:'clamp(top 85%)',end:'clamp(center 15%)',scrub:m?.5:.8,invalidateOnRefresh:true
+        trigger:stage,start:'top top',end:'clamp(center 15%)',scrub:m?.5:.8,invalidateOnRefresh:true
       }});
       tl.to(phone,{rotationX:90,duration:6,ease:'power1.inOut'},0)            // lie back, screen up
         .to(phone,{rotationY:90,duration:4.5,ease:'power1.inOut'},5.5)       // turn so the long side faces the viewer
