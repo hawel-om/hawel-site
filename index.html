@@ -66,6 +66,9 @@
   .btn-ghost{border:1px solid rgba(255,255,255,.22);color:#fff}
   .btn-ghost:hover{background:rgba(255,255,255,.06)}
   .btn svg{width:20px;height:20px}
+  .btn-soon{font-family:inherit;background:transparent;border:1px solid rgba(37,211,102,.35);color:#aab0b6;cursor:not-allowed}
+  .btn-soon .soon{font-size:.72rem;font-weight:700;line-height:1.6;background:#25D366;color:#08200f;padding:1px 9px;border-radius:999px}
+  .step .btn-soon{margin-top:14px;padding:10px 16px;font-size:.9rem;color:#8d949b}
   .note{margin-top:14px;font-size:.8rem;color:#8d949b}
 
   /* skyline */
@@ -217,6 +220,7 @@
             <svg><use href="#wa"/></svg> جرّب المتجر التجريبي
           </a>
           <a class="btn btn-ghost" href="#features">كيف يعمل؟</a>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">اربط متجرك <span class="soon">قريباً</span></button>
         </div>
         <p class="note">راسل الرقم كأنك زبون، واسأل عن السلع أو أرسل إيصالاً.</p>
       </div>
@@ -502,6 +506,7 @@
         <div class="step">
           <h3>اربطه بضغطة زر</h3>
           <p>ربط رسمي من نافذة ميتا نفسها، من حساب متجرك أنت.</p>
+          <button class="btn btn-soon" type="button" disabled aria-disabled="true">اربط متجرك <span class="soon">قريباً</span></button>
         </div>
         <div class="step">
           <h3>علّمه متجرك</h3>
