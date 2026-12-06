@@ -65,6 +65,7 @@ button,input,textarea{font:inherit;color:inherit}
 .pv .k{display:inline-block;font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 10px;margin-inline-end:8px;background:#E3F8EB;color:#0F6B31}
 .pv .k.u{background:#E6F1FB;color:#134E7C}
 .pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
+.btn small{font-weight:400;font-size:.78rem;color:#5d646b}
 .hide{display:none}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
 </style>
@@ -83,7 +84,7 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="bar">
       <input id="q" type="search" placeholder="ابحث باسم السلعة" aria-label="ابحث باسم السلعة">
       <button class="btn" id="bAdd" type="button">إضافة سلعة</button>
-      <button class="btn line" id="bImp" type="button">استيراد من ملف</button>
+      <button class="btn line" id="bImp" type="button">استيراد من ملف <small>(إكسل، CSV، PDF، أو صورة)</small></button>
       <input id="fFile" type="file" class="hide" accept=".xlsx,.xls,.csv,.pdf,image/png,image/jpeg" aria-label="ملف السلع">
     </div>
     <div class="note hide" id="note"><p id="noteT"></p><div class="acts"><button class="btn" id="bRef" type="button">تحديث القائمة</button><button class="btn line" id="bNoteX" type="button">إخفاء</button></div></div>
@@ -233,7 +234,7 @@ el('fFile').addEventListener('change', function () {
   fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); })
     .catch(function () { return { ok: false, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
     .then(function (d) {
-      BUSY = false; el('bImp').disabled = false; el('bImp').textContent = 'استيراد من ملف';
+      BUSY = false; el('bImp').disabled = false; el('bImp').innerHTML = IMP_LABEL;
       el('bRef').className = 'btn'; el('bNoteX').className = 'btn line';
       if (!d.ok) { el('note').className = 'note hide'; if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُرفع الملف.', true); return; }
       if (d.pending && d.pending.ops && d.pending.ops.length) { el('note').className = 'note hide'; openPreview(d.pending); return; }
@@ -241,6 +242,7 @@ el('fFile').addEventListener('change', function () {
     });
 });
 var PEND = null;
+var IMP_LABEL = el('bImp').innerHTML;
 function opLine(o) {
   var a = [];
   if (o.price !== null && o.price !== undefined) a.push((o.op === 'add' ? '' : 'السعر ← ') + o.price + ' ر.ع' + (o.op === 'add' && o.unit ? ' / ' + o.unit : ''));
