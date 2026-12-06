@@ -89,6 +89,8 @@ button,input,textarea{font:inherit;color:inherit}
 .rcard .rh i{font-style:normal;font-size:.78rem;color:#5d646b;flex:1}
 .rcard .rl{display:block;font-size:.86rem;color:#4A4F55}
 .rcard .rl b{font-weight:600;unicode-bidi:isolate}
+.rcard .ri{display:block;font-size:.9rem;color:#1F2327;margin-top:6px}
+.rcard .ri b{font-weight:600;color:#0F6B31}
 .rcard .rr{display:block;font-size:.84rem;color:#7A4B00;margin-top:6px}
 .qmeta{margin:0 0 10px;font-size:.88rem;color:#4A4F55}
 .qmeta b{unicode-bidi:isolate;font-weight:600}
@@ -562,6 +564,7 @@ function renderRec(total) {
     h += '<div class="rcard"><span class="rh"><b>' + esc(r.amount === '' ? '—' : r.amount) + ' ر.ع</b><i>' + esc(r.date) + '</i>' + recTag(r.status) + '</span>'
       + '<span class="rl">' + (r.name ? esc(r.name) + ' · ' : '') + '<b dir="ltr">' + esc(phone(r.buyer)) + '</b></span>'
       + '<span class="rl">' + [r.bank, r.ref ? 'المرجع: ' + r.ref : ''].filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + (r.items ? '<span class="ri"><b>ما بِيع:</b> ' + esc(r.items) + '</span>' : '')
       + (r.reason ? '<span class="rr">' + esc(r.reason) + '</span>' : '') + '</div>';
   }
   el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا إيصالات مسجّلة بعد.</p></div>';
