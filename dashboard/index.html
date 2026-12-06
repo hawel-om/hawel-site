@@ -56,6 +56,8 @@ button,input,textarea{font:inherit;color:inherit}
 .toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#1F2327;color:#fff;border-radius:14px;padding:12px 18px;font-size:.9rem;z-index:20;display:none;max-width:90vw;text-align:center}
 .toast.on{display:block}
 .toast.bad{background:#B3261E}
+.note{background:#E3F8EB;border:1px solid #BFE9CF;border-radius:18px;padding:16px;margin-bottom:12px}
+.note p{margin:0 0 12px;color:#0E2A18}
 .hide{display:none}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
 </style>
@@ -74,7 +76,10 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="bar">
       <input id="q" type="search" placeholder="ابحث باسم السلعة" aria-label="ابحث باسم السلعة">
       <button class="btn" id="bAdd" type="button">إضافة سلعة</button>
+      <button class="btn line" id="bImp" type="button">استيراد من ملف</button>
+      <input id="fFile" type="file" class="hide" accept=".xlsx,.xls,.csv,.pdf,image/png,image/jpeg" aria-label="ملف السلع">
     </div>
+    <div class="note hide" id="note"><p id="noteT"></p><div class="acts"><button class="btn" id="bRef" type="button">تحديث القائمة</button><button class="btn line" id="bNoteX" type="button">إخفاء</button></div></div>
     <div class="count" id="cnt"></div>
     <div class="chips" id="chips"></div>
     <div id="list"></div>
@@ -198,6 +203,24 @@ el('bAdd').addEventListener('click', function () { openForm(null); });
 el('q').addEventListener('input', function () { Q = el('q').value.trim(); render(); });
 el('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; CAT = b.getAttribute('data-c') || ''; render(); });
 el('list').addEventListener('click', function (e) { var b = e.target.closest('.item'); if (!b) return; openForm(Number(b.getAttribute('data-i'))); });
+el('bImp').addEventListener('click', function () { el('fFile').value = ''; el('fFile').click(); });
+el('fFile').addEventListener('change', function () {
+  var f = el('fFile').files && el('fFile').files[0];
+  if (!f || BUSY) return;
+  if (f.size > 5 * 1024 * 1024) { toast('الملف أكبر من 5 ميجابايت.', true); return; }
+  var fd = new FormData(); fd.append('op', 'import'); fd.append('tok', S); fd.append('data', f, f.name);
+  BUSY = true; el('bImp').disabled = true; el('bImp').textContent = 'جارٍ الرفع…';
+  fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
+    .then(function (d) {
+      BUSY = false; el('bImp').disabled = false; el('bImp').textContent = 'استيراد من ملف';
+      if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُرفع الملف.', true); return; }
+      el('noteT').textContent = 'وصل الملف، والنظام يقرؤه الآن. خلال دقيقة تصلك على واتساب قائمة بما فهمه. أرسل «نعم» هناك للحفظ، ثم اضغط «تحديث القائمة» هنا.';
+      el('note').className = 'note';
+    });
+});
+el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
+el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
 
 (function start() {
