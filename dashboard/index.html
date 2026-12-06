@@ -66,6 +66,13 @@ button,input,textarea{font:inherit;color:inherit}
 .pv .k.u{background:#E6F1FB;color:#134E7C}
 .pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
 .btn small{font-weight:400;font-size:.78rem;color:#5d646b}
+.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid #DFE3DD}
+.tab{border:0;background:transparent;padding:12px 14px;min-height:44px;font-weight:600;color:#5d646b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:#1F2327;border-bottom-color:#25D366}
+.ihint{margin:0 0 12px;font-size:.88rem;color:#4A4F55}
+.icard{width:100%;text-align:right;background:#fff;border:1px solid #E4E7E2;border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:block}
+.icard b{display:block;font-weight:600;margin-bottom:4px}
+.icard span{display:block;font-size:.86rem;color:#4A4F55;white-space:pre-line;max-height:4.8em;overflow:hidden}
 .imgbox{margin:0 0 10px;border:1px solid #E4E7E2;border-radius:16px;background:#F6F7F5;min-height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .imgbox img{display:block;max-width:100%;max-height:300px;object-fit:contain}
 .imgbox span{font-size:.84rem;color:#5d646b;padding:18px}
@@ -89,6 +96,11 @@ button,input,textarea{font:inherit;color:inherit}
     <button class="btn ghost" id="bOut" type="button">خروج</button>
   </header>
   <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
+      <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">معلومات المتجر</button>
+    </div>
+    <div id="vGoods">
     <div class="bar">
       <input id="q" type="search" placeholder="ابحث باسم السلعة" aria-label="ابحث باسم السلعة">
       <button class="btn" id="bAdd" type="button">إضافة سلعة</button>
@@ -99,6 +111,13 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="count" id="cnt"></div>
     <div class="chips" id="chips"></div>
     <div id="list"></div>
+    </div>
+    <div id="vInfo" class="hide">
+      <p class="ihint">يجيب المساعد زبائنك من هذه المعلومات: ساعات العمل، التوصيل، طريقة الدفع، الاستبدال، العنوان، وما تضيفه من أقسام.</p>
+      <div class="bar"><button class="btn" id="bIAdd" type="button">إضافة قسم</button></div>
+      <div class="count" id="iCnt"></div>
+      <div id="iList"></div>
+    </div>
   </main>
 </div>
 
@@ -126,6 +145,19 @@ button,input,textarea{font:inherit;color:inherit}
       <button class="btn line" id="bCancel" type="button">إلغاء</button>
       <span class="sp"></span>
       <button class="btn danger" id="bDel" type="button">حذف</button>
+    </div>
+  </form>
+</div>
+<div class="veil" id="iVeil">
+  <form class="sheet" id="ifrm" autocomplete="off">
+    <h2 id="iT"></h2>
+    <label class="f"><span>اسم القسم</span><input id="iName" maxlength="40" placeholder="مثل: ساعات العمل"></label>
+    <label class="f"><span>المحتوى (كما تريد أن يعرفه المساعد)</span><textarea id="iBody" rows="7" maxlength="1500"></textarea></label>
+    <div class="acts">
+      <button class="btn" id="bISave" type="submit">حفظ</button>
+      <button class="btn line" id="bICancel" type="button">إلغاء</button>
+      <span class="sp"></span>
+      <button class="btn danger" id="bIDel" type="button">حذف</button>
     </div>
   </form>
 </div>
@@ -345,6 +377,66 @@ function confirmImport(yes) {
 }
 el('bPYes').addEventListener('click', function () { confirmImport(true); });
 el('bPNo').addEventListener('click', function () { confirmImport(false); });
+var INFO = [], IMAX = 30, ICUR = null, IDELARM = false, ILOADED = false;
+function showTab(info) {
+  el('tabG').className = info ? 'tab' : 'tab on'; el('tabI').className = info ? 'tab on' : 'tab';
+  el('tabG').setAttribute('aria-selected', info ? 'false' : 'true'); el('tabI').setAttribute('aria-selected', info ? 'true' : 'false');
+  el('vGoods').className = info ? 'hide' : ''; el('vInfo').className = info ? '' : 'hide';
+  if (info && !ILOADED) loadInfo();
+}
+function renderInfo() {
+  var h = '', i;
+  for (i = 0; i < INFO.length; i++) h += '<button type="button" class="icard" data-i="' + i + '"><b>' + esc(INFO[i].name) + '</b><span>' + esc(INFO[i].content) + '</span></button>';
+  el('iList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا أقسام بعد. أضف أول قسم، مثل ساعات العمل.</p></div>';
+  el('iCnt').textContent = INFO.length + ' من ' + IMAX + ' قسماً';
+  el('bIAdd').disabled = INFO.length >= IMAX;
+}
+function loadInfo() {
+  el('iCnt').textContent = 'جارٍ التحميل…';
+  return call({ op: 'info_list', tok: S }).then(function (d) {
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
+    INFO = d.info || []; IMAX = d.max || 30; ILOADED = true; renderInfo();
+  });
+}
+function openInfo(i) {
+  ICUR = i; IDELARM = false;
+  var x = i == null ? { name: '', content: '' } : INFO[i];
+  el('iT').textContent = i == null ? 'قسم جديد' : 'تعديل القسم';
+  el('iName').value = x.name; el('iName').readOnly = i != null; el('iBody').value = x.content;
+  el('bIDel').className = i == null ? 'btn danger hide' : 'btn danger'; el('bIDel').textContent = 'حذف';
+  el('iVeil').className = 'veil on';
+  (i == null ? el('iName') : el('iBody')).focus();
+}
+function closeInfo() { el('iVeil').className = 'veil'; ICUR = null; }
+function iBusy(b) { BUSY = b; el('bISave').disabled = b; el('bIDel').disabled = b; el('bISave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
+el('tabG').addEventListener('click', function () { showTab(false); });
+el('tabI').addEventListener('click', function () { showTab(true); });
+el('bIAdd').addEventListener('click', function () { openInfo(null); });
+el('iList').addEventListener('click', function (e) { var b = e.target.closest('.icard'); if (!b) return; openInfo(Number(b.getAttribute('data-i'))); });
+el('bICancel').addEventListener('click', closeInfo);
+el('iVeil').addEventListener('click', function (e) { if (e.target === el('iVeil')) closeInfo(); });
+el('ifrm').addEventListener('submit', function (e) {
+  e.preventDefault(); if (BUSY) return;
+  var it = { name: el('iName').value.trim(), content: el('iBody').value.trim(), isNew: ICUR == null };
+  if (!it.name) { toast('اكتب اسم القسم.', true); return; }
+  if (!it.content) { toast('اكتب محتوى القسم.', true); return; }
+  iBusy(true);
+  call({ op: 'info_save', tok: S, item: it }).then(function (d) {
+    iBusy(false);
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeInfo(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); return; }
+    closeInfo(); toast('تم الحفظ. يجيب المساعد منه الآن.'); loadInfo();
+  });
+});
+el('bIDel').addEventListener('click', function () {
+  if (BUSY || ICUR == null) return;
+  if (!IDELARM) { IDELARM = true; el('bIDel').textContent = 'اضغط مرة ثانية لتأكيد الحذف'; return; }
+  var nm = INFO[ICUR].name; iBusy(true);
+  call({ op: 'info_delete', tok: S, item: { name: nm } }).then(function (d) {
+    iBusy(false);
+    if (!d.ok) { toast(d.error || 'لم يُحذف.', true); return; }
+    closeInfo(); toast('حُذف القسم.'); loadInfo();
+  });
+});
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
