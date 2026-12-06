@@ -53,6 +53,7 @@ button,input,textarea{font:inherit;color:inherit}
 .sw input{width:22px;height:22px;accent-color:#25D366}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .acts .sp{flex:1}
+#bSize{width:100%;margin-bottom:14px}
 .toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#1F2327;color:#fff;border-radius:14px;padding:12px 18px;font-size:.9rem;z-index:20;display:none;max-width:90vw;text-align:center}
 .toast.on{display:block}
 .toast.bad{background:#B3261E}
@@ -162,6 +163,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="veil">
   <form class="sheet" id="frm" autocomplete="off">
     <h2 id="fT"></h2>
+    <p class="imghint hide" id="sizeHint"></p>
     <label class="f"><span>اسم السلعة</span><input id="fName" maxlength="80"></label>
     <div class="row2">
       <label class="f"><span>السعر (ر.ع)</span><input id="fPrice" inputmode="decimal" placeholder="مثل 3.5"></label>
@@ -183,6 +185,7 @@ button,input,textarea{font:inherit;color:inherit}
       <input id="fImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة السلعة">
     </div>
     <p class="imghint" id="imgHint">صورة المنتج وحده، بلا أشخاص. JPG أو PNG.</p>
+    <button class="btn line hide" id="bSize" type="button">أضف حجماً آخر من هذه السلعة</button>
     <div class="acts">
       <button class="btn" id="bSave" type="submit">حفظ</button>
       <button class="btn line" id="bCancel" type="button">إلغاء</button>
@@ -299,10 +302,14 @@ function load() {
     render();
   });
 }
-function openForm(i) {
+function openForm(i, from) {
   CUR = i; DELARM = false;
-  var g = i == null ? { name: '', price: '', unit: '', cat: CAT === LOWKEY ? '' : CAT, details: '', avail: true, qty: '', min: '' } : G[i];
-  el('fT').textContent = i == null ? 'سلعة جديدة' : 'تعديل السلعة';
+  // from: سلعة موجودة يُضاف منها حجم آخر. تُنسخ بياناتها العامة، ويكتب التاجر الوحدة والسعر الجديدين.
+  var g = i == null ? (from ? { name: from.name + ' ', price: '', unit: '', cat: from.cat, details: from.details, avail: true, qty: '', min: '' } : { name: '', price: '', unit: '', cat: CAT === LOWKEY ? '' : CAT, details: '', avail: true, qty: '', min: '' }) : G[i];
+  el('fT').textContent = i == null ? (from ? 'حجم آخر من: ' + from.name : 'سلعة جديدة') : 'تعديل السلعة';
+  el('bSize').className = i == null ? 'btn line hide' : 'btn line';
+  el('sizeHint').className = from ? 'imghint' : 'imghint hide';
+  el('sizeHint').textContent = from ? 'أضف الحجم إلى الاسم ليتميّز، مثل: «' + from.name + ' كيلو». ثم اكتب وحدته وسعره. القسم والتفاصيل منسوخان، والصورة تُضاف بعد الحفظ.' : '';
   el('fName').value = g.name; el('fName').readOnly = i != null;
   el('fPrice').value = g.price === '' || g.price == null ? '' : g.price;
   el('fQty').value = g.qty === '' || g.qty == null ? '' : g.qty; el('fMin').value = g.min === '' || g.min == null ? '' : g.min;
@@ -321,6 +328,7 @@ el('frm').addEventListener('submit', function (e) {
   e.preventDefault(); if (BUSY) return;
   var it = { name: el('fName').value.trim(), price: el('fPrice').value.trim().replace(',', '.'), unit: el('fUnit').value.trim(), cat: el('fCat').value.trim(), details: el('fDet').value.trim(), avail: el('fAv').checked, qty: el('fQty').value.trim(), min: el('fMin').value.trim().replace(',', '.'), isNew: CUR == null };
   if (!it.name) { toast('اكتب اسم السلعة.', true); return; }
+  if (it.isNew && G.some(function (x) { return String(x.name).trim() === it.name; })) { toast('هذا الاسم موجود. أضف الحجم إلى الاسم ليتميّز.', true); el('fName').focus(); return; }
   busy(true);
   call({ op: 'save', tok: S, item: it }).then(function (d) {
     busy(false);
@@ -370,6 +378,12 @@ el('bImgDel').addEventListener('click', function () {
 el('bCancel').addEventListener('click', closeForm);
 el('veil').addEventListener('click', function (e) { if (e.target === el('veil')) closeForm(); });
 el('bAdd').addEventListener('click', function () { openForm(null); });
+el('bSize').addEventListener('click', function () {
+  if (BUSY || CUR == null) return;
+  var src = { name: G[CUR].name, cat: el('fCat').value.trim(), details: el('fDet').value.trim() };
+  clearPhoto(); openForm(null, src);
+  var n = el('fName'); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {}
+});
 el('q').addEventListener('input', function () { Q = el('q').value.trim(); render(); });
 el('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; CAT = b.getAttribute('data-c') || ''; render(); });
 el('list').addEventListener('click', function (e) { var b = e.target.closest('.item'); if (!b) return; openForm(Number(b.getAttribute('data-i'))); });
