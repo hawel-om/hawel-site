@@ -148,6 +148,11 @@ button,input,textarea{font:inherit;color:inherit}
       <label class="f"><span>السعر (ر.ع)</span><input id="fPrice" inputmode="decimal" placeholder="مثل 3.5"></label>
       <label class="f"><span>الوحدة</span><input id="fUnit" maxlength="40" placeholder="قطعة، علبة…"></label>
     </div>
+    <div class="row2">
+      <label class="f"><span>الكمية (اختياري)</span><input id="fQty" inputmode="numeric" placeholder="بلا متابعة"></label>
+      <label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input id="fMin" inputmode="decimal" placeholder="بلا تخفيض"></label>
+    </div>
+    <p class="imghint">الكمية: يخبر المساعد الزبون بالمتبقي، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون، ويستعمله المساعد فقط إذا طلب تخفيضاً.</p>
     <label class="f"><span>القسم</span><input id="fCat" maxlength="40"></label>
     <label class="f"><span>التفاصيل (مقاسات، ألوان…)</span><textarea id="fDet" rows="3" maxlength="400"></textarea></label>
     <label class="sw"><input type="checkbox" id="fAv"><span>متوفر الآن</span></label>
@@ -243,7 +248,7 @@ function render() {
     if (CAT && g.cat !== CAT) continue;
     if (Q && g.name.indexOf(Q) < 0) continue;
     n++;
-    var sub = [g.cat, g.unit, g.img ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
+    var sub = [g.cat, g.unit, g.qty === '' || g.qty == null ? '' : 'المتبقي ' + g.qty, g.img ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
     h += '<button type="button" class="item" data-i="' + i + '"><span class="nm"><b>' + esc(g.name) + '</b><span>' + esc(sub) + '</span></span>'
       + '<span class="tag' + (g.avail ? '' : ' off') + '">' + (g.avail ? 'متوفر' : 'غير متوفر') + '</span>'
       + '<span class="pr">' + esc(price(g.price)) + ' <i>ر.ع</i></span></button>';
@@ -263,10 +268,11 @@ function load() {
 }
 function openForm(i) {
   CUR = i; DELARM = false;
-  var g = i == null ? { name: '', price: '', unit: '', cat: CAT, details: '', avail: true } : G[i];
+  var g = i == null ? { name: '', price: '', unit: '', cat: CAT, details: '', avail: true, qty: '', min: '' } : G[i];
   el('fT').textContent = i == null ? 'سلعة جديدة' : 'تعديل السلعة';
   el('fName').value = g.name; el('fName').readOnly = i != null;
   el('fPrice').value = g.price === '' || g.price == null ? '' : g.price;
+  el('fQty').value = g.qty === '' || g.qty == null ? '' : g.qty; el('fMin').value = g.min === '' || g.min == null ? '' : g.min;
   el('fUnit').value = g.unit; el('fCat').value = g.cat; el('fDet').value = g.details; el('fAv').checked = !!g.avail;
   el('bDel').className = i == null ? 'btn danger hide' : 'btn danger'; el('bDel').textContent = 'حذف';
   el('imgRow').className = i == null ? 'imgrow hide' : 'imgrow'; el('imgHint').className = i == null ? 'imghint hide' : 'imghint';
@@ -280,7 +286,7 @@ function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; 
 function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
 el('frm').addEventListener('submit', function (e) {
   e.preventDefault(); if (BUSY) return;
-  var it = { name: el('fName').value.trim(), price: el('fPrice').value.trim().replace(',', '.'), unit: el('fUnit').value.trim(), cat: el('fCat').value.trim(), details: el('fDet').value.trim(), avail: el('fAv').checked, isNew: CUR == null };
+  var it = { name: el('fName').value.trim(), price: el('fPrice').value.trim().replace(',', '.'), unit: el('fUnit').value.trim(), cat: el('fCat').value.trim(), details: el('fDet').value.trim(), avail: el('fAv').checked, qty: el('fQty').value.trim(), min: el('fMin').value.trim().replace(',', '.'), isNew: CUR == null };
   if (!it.name) { toast('اكتب اسم السلعة.', true); return; }
   busy(true);
   call({ op: 'save', tok: S, item: it }).then(function (d) {
