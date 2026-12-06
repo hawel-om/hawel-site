@@ -237,7 +237,7 @@ el('fFile').addEventListener('change', function () {
       el('bRef').className = 'btn'; el('bNoteX').className = 'btn line';
       if (!d.ok) { el('note').className = 'note hide'; if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُرفع الملف.', true); return; }
       if (d.pending && d.pending.ops && d.pending.ops.length) { el('note').className = 'note hide'; openPreview(d.pending); return; }
-      el('noteT').textContent = 'قرأ النظام الملف ولم يجد فيه جديداً للحفظ: إما أن سلعه موجودة في قائمتك بالبيانات نفسها، أو أنه ليس قائمة سلع وأسعار. التفاصيل في رسالة واتساب عند صاحب المتجر.';
+      el('noteT').textContent = d.msg || 'قرأ النظام الملف ولم يجد فيه جديداً للحفظ. التفاصيل في رسالة واتساب عند صاحب المتجر.';
     });
 });
 var PEND = null;
