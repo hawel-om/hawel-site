@@ -253,10 +253,8 @@ el('bImgDel').addEventListener('click', function () {
   busy(true); el('bSave').textContent = 'حفظ'; el('bImgDel').textContent = 'جارٍ الحذف…';
   call({ op: 'confirm', tok: S, item: { delimg: true, name: g.name } }).then(function (d) {
     if (!d.ok) { busy(false); imgState(!!g.img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُحذف الصورة.', true); return; }
-    // خانة الصورة في جدول المتجر تُحدَّث مع بقاء بيانات السلعة كما هي في الجدول.
-    return call({ op: 'save', tok: S, item: { name: g.name, price: g.price, unit: g.unit, cat: g.cat, details: g.details, avail: g.avail, isNew: false, clearImg: true } }).then(function () {
-      busy(false); g.img = false; imgState(false); render(); toast('حُذفت صورة السلعة.');
-    });
+    // المحرّك يحدّث خانة الصورة في جدول المتجر بنفسه عند حذف الصورة.
+    busy(false); g.img = false; imgState(false); render(); toast('حُذفت صورة السلعة.');
   });
 });
 el('bCancel').addEventListener('click', closeForm);
