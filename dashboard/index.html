@@ -58,6 +58,13 @@ button,input,textarea{font:inherit;color:inherit}
 .toast.bad{background:#B3261E}
 .note{background:#E3F8EB;border:1px solid #BFE9CF;border-radius:18px;padding:16px;margin-bottom:12px}
 .note p{margin:0 0 12px;color:#0E2A18}
+.pv{list-style:none;margin:0 0 14px;padding:0}
+.pv li{border:1px solid #E4E7E2;border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.pv li b{display:block;font-weight:600}
+.pv li span{font-size:.84rem;color:#4A4F55}
+.pv .k{display:inline-block;font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 10px;margin-inline-end:8px;background:#E3F8EB;color:#0F6B31}
+.pv .k.u{background:#E6F1FB;color:#134E7C}
+.pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
 .hide{display:none}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
 </style>
@@ -104,6 +111,17 @@ button,input,textarea{font:inherit;color:inherit}
       <button class="btn danger" id="bDel" type="button">حذف</button>
     </div>
   </form>
+</div>
+<div class="veil" id="pVeil">
+  <div class="sheet" role="dialog" aria-labelledby="pT">
+    <h2 id="pT">هذا ما فهمه النظام من الملف</h2>
+    <p class="pvs" id="pSum"></p>
+    <ul class="pv" id="pList"></ul>
+    <div class="acts">
+      <button class="btn" id="bPYes" type="button">احفظ</button>
+      <button class="btn line" id="bPNo" type="button">إلغاء</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -209,16 +227,58 @@ el('fFile').addEventListener('change', function () {
   if (!f || BUSY) return;
   if (f.size > 5 * 1024 * 1024) { toast('الملف أكبر من 5 ميجابايت.', true); return; }
   var fd = new FormData(); fd.append('op', 'import'); fd.append('tok', S); fd.append('data', f, f.name);
-  BUSY = true; el('bImp').disabled = true; el('bImp').textContent = 'جارٍ الرفع…';
+  BUSY = true; el('bImp').disabled = true; el('bImp').textContent = 'جارٍ قراءة الملف…';
+  el('noteT').textContent = 'النظام يقرأ الملف الآن. قد يأخذ نصف دقيقة، فلا تغلق الصفحة.';
+  el('note').className = 'note'; el('bRef').className = 'btn hide'; el('bNoteX').className = 'btn line hide';
   fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); })
     .catch(function () { return { ok: false, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
     .then(function (d) {
       BUSY = false; el('bImp').disabled = false; el('bImp').textContent = 'استيراد من ملف';
-      if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُرفع الملف.', true); return; }
-      el('noteT').textContent = 'وصل الملف، والنظام يقرؤه الآن. خلال دقيقة تصلك على واتساب قائمة بما فهمه. أرسل «نعم» هناك للحفظ، ثم اضغط «تحديث القائمة» هنا.';
-      el('note').className = 'note';
+      el('bRef').className = 'btn'; el('bNoteX').className = 'btn line';
+      if (!d.ok) { el('note').className = 'note hide'; if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُرفع الملف.', true); return; }
+      if (d.pending && d.pending.ops && d.pending.ops.length) { el('note').className = 'note hide'; openPreview(d.pending); return; }
+      el('noteT').textContent = 'قرأ النظام الملف ولم يجد فيه جديداً للحفظ: إما أن سلعه موجودة في قائمتك بالبيانات نفسها، أو أنه ليس قائمة سلع وأسعار. التفاصيل في رسالة واتساب عند صاحب المتجر.';
     });
 });
+var PEND = null;
+function opLine(o) {
+  var a = [];
+  if (o.price !== null && o.price !== undefined) a.push((o.op === 'add' ? '' : 'السعر ← ') + o.price + ' ر.ع' + (o.op === 'add' && o.unit ? ' / ' + o.unit : ''));
+  else if (o.op === 'add') a.push('بلا سعر ثابت');
+  if (o.op !== 'add' && o.unit) a.push('الوحدة ← ' + o.unit);
+  if (o.cat) a.push('القسم: ' + o.cat);
+  if (o.qty !== null && o.qty !== undefined) a.push('الكمية: ' + o.qty);
+  if (o.min !== null && o.min !== undefined) a.push('تخفيض حتى ' + o.min + ' ر.ع');
+  if (o.avail === false) a.push('غير متوفر');
+  if (o.details) a.push('التفاصيل: ' + o.details);
+  return a.join(' · ');
+}
+function openPreview(p) {
+  PEND = p;
+  var nA = 0, nU = 0, h = '', i;
+  for (i = 0; i < p.ops.length; i++) {
+    var o = p.ops[i], add = o.op === 'add';
+    if (add) nA++; else nU++;
+    h += '<li><b><span class="k' + (add ? '' : ' u') + '">' + (add ? 'جديدة' : 'تحديث') + '</span>' + esc(o.name) + '</b><span>' + esc(opLine(o)) + '</span></li>';
+  }
+  el('pList').innerHTML = h;
+  el('pSum').textContent = [nA ? 'سلع جديدة: ' + nA : '', nU ? 'تحديث سلع موجودة: ' + nU : ''].filter(function (x) { return x; }).join(' · ') + '. لن يُحفظ شيء قبل أن تضغط «احفظ».';
+  pBusy(false);
+  el('pVeil').className = 'veil on'; el('bPYes').focus();
+}
+function pBusy(b) { BUSY = b; el('bPYes').disabled = b; el('bPNo').disabled = b; el('bPYes').textContent = b ? 'جارٍ التنفيذ…' : 'احفظ'; }
+function confirmImport(yes) {
+  if (BUSY || !PEND) return;
+  pBusy(true);
+  call({ op: 'confirm', tok: S, item: { yes: yes, ts: PEND.ts } }).then(function (d) {
+    pBusy(false);
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { el('pVeil').className = 'veil'; needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُنفَّذ.', true); if (d.error && d.error.indexOf('انتهت صلاحية') === 0) { el('pVeil').className = 'veil'; PEND = null; } return; }
+    el('pVeil').className = 'veil'; PEND = null;
+    if (yes) { toast('حُفظت السلع. يراها المساعد على واتساب الآن.'); load(); } else toast('أُلغي الاستيراد ولم يُحفظ شيء.');
+  });
+}
+el('bPYes').addEventListener('click', function () { confirmImport(true); });
+el('bPNo').addEventListener('click', function () { confirmImport(false); });
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
