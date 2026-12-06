@@ -66,8 +66,9 @@ button,input,textarea{font:inherit;color:inherit}
 .pv .k.u{background:#E6F1FB;color:#134E7C}
 .pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
 .btn small{font-weight:400;font-size:.78rem;color:#5d646b}
-.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid #DFE3DD}
-.tab{border:0;background:transparent;padding:12px 14px;min-height:44px;font-weight:600;color:#5d646b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid #DFE3DD;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;white-space:nowrap;border:0;background:transparent;padding:12px 10px;font-size:.95rem;min-height:44px;font-weight:600;color:#5d646b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tab.on{color:#1F2327;border-bottom-color:#25D366}
 .ihint{margin:0 0 12px;font-size:.88rem;color:#4A4F55}
 .icard{width:100%;text-align:right;background:#fff;border:1px solid #E4E7E2;border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:block}
@@ -82,6 +83,13 @@ button,input,textarea{font:inherit;color:inherit}
 .tag.wait{background:#FFF1D6;color:#7A4B00}
 .tag.low{background:#FFF1D6;color:#7A4B00}
 .tag.out{background:#FBE4E2;color:#8C1D18}
+.rcard{background:#fff;border:1px solid #E4E7E2;border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.rcard .rh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rcard .rh b{font-weight:700;font-size:1.05rem}
+.rcard .rh i{font-style:normal;font-size:.78rem;color:#5d646b;flex:1}
+.rcard .rl{display:block;font-size:.86rem;color:#4A4F55}
+.rcard .rl b{font-weight:600;unicode-bidi:isolate}
+.rcard .rr{display:block;font-size:.84rem;color:#7A4B00;margin-top:6px}
 .qmeta{margin:0 0 10px;font-size:.88rem;color:#4A4F55}
 .qmeta b{unicode-bidi:isolate;font-weight:600}
 .qbox{border:1px solid #E4E7E2;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:#F6F7F5}
@@ -112,8 +120,9 @@ button,input,textarea{font:inherit;color:inherit}
   <main class="wrap">
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
-      <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">معلومات المتجر</button>
+      <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
       <button type="button" class="tab" id="tabQ" role="tab" aria-selected="false">الأسئلة</button>
+      <button type="button" class="tab" id="tabR" role="tab" aria-selected="false">الإيصالات</button>
     </div>
     <div id="vGoods">
     <div class="bar">
@@ -138,6 +147,12 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="bar"><button class="btn line" id="bQRef" type="button">تحديث</button></div>
       <div class="count" id="qCnt"></div>
       <div id="qList"></div>
+    </div>
+    <div id="vRec" class="hide">
+      <p class="ihint">الإيصالات التي أرسلها زبائنك وفحصها النظام، الأحدث أولاً. النظام يفحص الإيصال، وما يحتاج مراجعة يظهر مع سببه.</p>
+      <div class="bar"><button class="btn line" id="bRRef" type="button">تحديث</button></div>
+      <div class="count" id="rCnt"></div>
+      <div id="rList"></div>
     </div>
   </main>
 </div>
@@ -432,10 +447,11 @@ el('bPYes').addEventListener('click', function () { confirmImport(true); });
 el('bPNo').addEventListener('click', function () { confirmImport(false); });
 var INFO = [], IMAX = 30, ICUR = null, IDELARM = false, ILOADED = false;
 function showTab(t) {
-  var m = { g: ['tabG', 'vGoods'], i: ['tabI', 'vInfo'], q: ['tabQ', 'vAsks'] }, k;
+  var m = { g: ['tabG', 'vGoods'], i: ['tabI', 'vInfo'], q: ['tabQ', 'vAsks'], r: ['tabR', 'vRec'] }, k;
   for (k in m) { el(m[k][0]).className = k === t ? 'tab on' : 'tab'; el(m[k][0]).setAttribute('aria-selected', k === t ? 'true' : 'false'); el(m[k][1]).className = k === t ? '' : 'hide'; }
   if (t === 'i' && !ILOADED) loadInfo();
   if (t === 'q') loadAsks();
+  if (t === 'r') loadRec();
 }
 function renderInfo() {
   var h = '', i;
@@ -465,6 +481,7 @@ function iBusy(b) { BUSY = b; el('bISave').disabled = b; el('bIDel').disabled = 
 el('tabG').addEventListener('click', function () { showTab('g'); });
 el('tabI').addEventListener('click', function () { showTab('i'); });
 el('tabQ').addEventListener('click', function () { showTab('q'); });
+el('tabR').addEventListener('click', function () { showTab('r'); });
 el('bIAdd').addEventListener('click', function () { openInfo(null); });
 el('iList').addEventListener('click', function (e) { var b = e.target.closest('.icard'); if (!b) return; openInfo(Number(b.getAttribute('data-i'))); });
 el('bICancel').addEventListener('click', closeInfo);
@@ -536,6 +553,28 @@ el('qfrm').addEventListener('submit', function (e) {
     closeAsk(); toast('وصل ردّك الزبون.'); loadAsks();
   });
 });
+var RECS = [];
+function recTag(st) { var c = /مؤكد|تم|مقبول/.test(st) ? '' : /مرفوض|مكرر|مستعمل/.test(st) ? ' out' : ' wait'; return '<span class="tag' + c + '">' + esc(st || '—') + '</span>'; }
+function renderRec(total) {
+  var h = '', i;
+  for (i = 0; i < RECS.length; i++) {
+    var r = RECS[i];
+    h += '<div class="rcard"><span class="rh"><b>' + esc(r.amount === '' ? '—' : r.amount) + ' ر.ع</b><i>' + esc(r.date) + '</i>' + recTag(r.status) + '</span>'
+      + '<span class="rl">' + (r.name ? esc(r.name) + ' · ' : '') + '<b dir="ltr">' + esc(phone(r.buyer)) + '</b></span>'
+      + '<span class="rl">' + [r.bank, r.ref ? 'المرجع: ' + r.ref : ''].filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + (r.reason ? '<span class="rr">' + esc(r.reason) + '</span>' : '') + '</div>';
+  }
+  el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا إيصالات مسجّلة بعد.</p></div>';
+  el('rCnt').textContent = RECS.length ? (total > RECS.length ? 'آخر ' + RECS.length + ' من ' + total + ' إيصالاً' : RECS.length + ' إيصالاً') : '';
+}
+function loadRec() {
+  el('rCnt').textContent = 'جارٍ التحميل…';
+  return call({ op: 'receipts', tok: S }).then(function (d) {
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('rCnt').textContent = ''; toast(d.error || 'تعذّر تحميل الإيصالات.', true); return; }
+    RECS = d.receipts || []; renderRec(d.total || RECS.length);
+  });
+}
+el('bRRef').addEventListener('click', function () { loadRec(); });
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
