@@ -66,6 +66,11 @@ button,input,textarea{font:inherit;color:inherit}
 .pv .k.u{background:#E6F1FB;color:#134E7C}
 .pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
 .btn small{font-weight:400;font-size:.78rem;color:#5d646b}
+.imgbox{margin:0 0 10px;border:1px solid #E4E7E2;border-radius:16px;background:#F6F7F5;min-height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.imgbox img{display:block;max-width:100%;max-height:300px;object-fit:contain}
+.imgbox span{font-size:.84rem;color:#5d646b;padding:18px}
+.imgbox.hide{display:none}
+.imgbox .hide{display:none}
 .imgrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:4px}
 .imgrow span{flex:1 1 100%;font-size:.88rem;color:#4A4F55}
 .imghint{margin:0 0 14px;font-size:.78rem;color:#5d646b}
@@ -108,6 +113,7 @@ button,input,textarea{font:inherit;color:inherit}
     <label class="f"><span>القسم</span><input id="fCat" maxlength="40"></label>
     <label class="f"><span>التفاصيل (مقاسات، ألوان…)</span><textarea id="fDet" rows="3" maxlength="400"></textarea></label>
     <label class="sw"><input type="checkbox" id="fAv"><span>متوفر الآن</span></label>
+    <div class="imgbox hide" id="imgBox"><img id="imgView" alt="صورة السلعة"><span id="imgLoad">جارٍ تحميل الصورة…</span></div>
     <div class="imgrow" id="imgRow">
       <span id="imgSt"></span>
       <button class="btn line" id="bImg" type="button">إضافة صورة</button>
@@ -200,11 +206,12 @@ function openForm(i) {
   el('fUnit').value = g.unit; el('fCat').value = g.cat; el('fDet').value = g.details; el('fAv').checked = !!g.avail;
   el('bDel').className = i == null ? 'btn danger hide' : 'btn danger'; el('bDel').textContent = 'حذف';
   el('imgRow').className = i == null ? 'imgrow hide' : 'imgrow'; el('imgHint').className = i == null ? 'imghint hide' : 'imghint';
-  if (i != null) imgState(!!g.img);
+  clearPhoto();
+  if (i != null) { imgState(!!g.img); if (g.img) showPhoto(g.name); }
   el('veil').className = 'veil on';
   (i == null ? el('fName') : el('fPrice')).focus();
 }
-function closeForm() { el('veil').className = 'veil'; CUR = null; }
+function closeForm() { el('veil').className = 'veil'; CUR = null; clearPhoto(); }
 function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
 function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
 el('frm').addEventListener('submit', function (e) {
@@ -242,7 +249,7 @@ el('fImg').addEventListener('change', function () {
     .then(function (d) {
       busy(false);
       if (!d.ok) { imgState(!!G[idx].img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُرفع الصورة.', true); return; }
-      if (d.saved) { G[idx].img = true; imgState(true); render(); toast(d.msg || 'حُفظت الصورة.'); }
+      if (d.saved) { G[idx].img = true; imgState(true); render(); toast(d.msg || 'حُفظت الصورة.'); if (CUR === idx) showPhoto(nm); }
       else { imgState(!!G[idx].img); el('imgSt').textContent = d.msg || 'لم تُقبل الصورة.'; toast('لم تُقبل الصورة.', true); }
     });
 });
@@ -254,7 +261,7 @@ el('bImgDel').addEventListener('click', function () {
   call({ op: 'confirm', tok: S, item: { delimg: true, name: g.name } }).then(function (d) {
     if (!d.ok) { busy(false); imgState(!!g.img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُحذف الصورة.', true); return; }
     // المحرّك يحدّث خانة الصورة في جدول المتجر بنفسه عند حذف الصورة.
-    busy(false); g.img = false; imgState(false); render(); toast('حُذفت صورة السلعة.');
+    busy(false); g.img = false; imgState(false); clearPhoto(); render(); toast('حُذفت صورة السلعة.');
   });
 });
 el('bCancel').addEventListener('click', closeForm);
@@ -284,6 +291,21 @@ el('fFile').addEventListener('change', function () {
 });
 var PEND = null;
 var IMGDELARM = false;
+var IMGURL = '', IMGREQ = 0;
+function clearPhoto() { IMGREQ++; if (IMGURL) { try { URL.revokeObjectURL(IMGURL); } catch (e) {} IMGURL = ''; } el('imgView').removeAttribute('src'); el('imgView').className = 'hide'; el('imgBox').className = 'imgbox hide'; }
+function showPhoto(name) {
+  clearPhoto();
+  var my = IMGREQ;
+  el('imgBox').className = 'imgbox'; el('imgLoad').className = ''; el('imgLoad').textContent = 'جارٍ تحميل الصورة…';
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'photo', tok: S, item: { name: name } }) })
+    .then(function (r) { var ct = r.headers.get('Content-Type') || ''; if (!r.ok || ct.indexOf('image/') !== 0) throw new Error('x'); return r.blob(); })
+    .then(function (b) {
+      if (my !== IMGREQ) return;
+      IMGURL = URL.createObjectURL(b);
+      el('imgView').src = IMGURL; el('imgView').className = ''; el('imgLoad').className = 'hide';
+    })
+    .catch(function () { if (my !== IMGREQ) return; el('imgLoad').className = ''; el('imgLoad').textContent = 'تعذّر عرض الصورة الآن.'; });
+}
 var IMP_LABEL = el('bImp').innerHTML;
 function opLine(o) {
   var a = [];
