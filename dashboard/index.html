@@ -233,7 +233,8 @@ button,input,textarea{font:inherit;color:inherit}
 <script>
 var API = 'https://shoogp.app.n8n.cloud/webhook/hw-dash-48203eb4a2ef933481/api';
 var T = '';
-(function () { var h = location.hash || ''; var i = h.indexOf('t='); if (i >= 0) { T = h.slice(i + 2); try { history.replaceState(null, '', location.pathname); } catch (e) {} } })();
+var PS = '';
+(function () { var h = location.hash || ''; var i = h.indexOf('t='); var k = h.indexOf('s='); if (i >= 0) { T = h.slice(i + 2); try { history.replaceState(null, '', location.pathname); } catch (e) {} } else if (k >= 0) { PS = h.slice(k + 2); } })();
 var S = '', G = [], MAX = 150, Q = '', CAT = '', CUR = null, DELARM = false, BUSY = false;
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -583,11 +584,12 @@ el('bNoteX').addEventListener('click', function () { el('note').className = 'not
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
 
 // رابط دخول جديد لُصق في تبويب مفتوح: تغيّر ما بعد # لا يعيد التحميل وحده.
-window.addEventListener('hashchange', function () { if ((location.hash || '').indexOf('t=') >= 0) location.reload(); });
+window.addEventListener('hashchange', function () { var hh = location.hash || ''; if (hh.indexOf('t=') >= 0 || hh.indexOf('s=') >= 0) location.reload(); });
 
 (function start() {
   var isTok = /^[0-9a-f]{32,128}$/.test(T);
   S = kept();
+  if (/^[0-9a-f]{32,128}$/.test(PS)) { S = PS; keep(S); }
   if (isTok) {
     showMsg('جارٍ الدخول…', '');
     call({ op: 'login', tok: T }).then(function (d) {
