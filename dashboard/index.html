@@ -66,8 +66,8 @@ button,input,textarea{font:inherit;color:inherit}
 .pv .k.u{background:#E6F1FB;color:#134E7C}
 .pvs{color:#4A4F55;font-size:.9rem;margin:0 0 12px}
 .btn small{font-weight:400;font-size:.78rem;color:#5d646b}
-.imgrow{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.imgrow span{flex:1;font-size:.88rem;color:#4A4F55}
+.imgrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:4px}
+.imgrow span{flex:1 1 100%;font-size:.88rem;color:#4A4F55}
 .imghint{margin:0 0 14px;font-size:.78rem;color:#5d646b}
 .hide{display:none}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
@@ -111,6 +111,7 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="imgrow" id="imgRow">
       <span id="imgSt"></span>
       <button class="btn line" id="bImg" type="button">إضافة صورة</button>
+      <button class="btn danger hide" id="bImgDel" type="button">حذف الصورة</button>
       <input id="fImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة السلعة">
     </div>
     <p class="imghint" id="imgHint">صورة المنتج وحده، بلا أشخاص. JPG أو PNG.</p>
@@ -204,8 +205,8 @@ function openForm(i) {
   (i == null ? el('fName') : el('fPrice')).focus();
 }
 function closeForm() { el('veil').className = 'veil'; CUR = null; }
-function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
-function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; }
+function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
+function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
 el('frm').addEventListener('submit', function (e) {
   e.preventDefault(); if (BUSY) return;
   var it = { name: el('fName').value.trim(), price: el('fPrice').value.trim().replace(',', '.'), unit: el('fUnit').value.trim(), cat: el('fCat').value.trim(), details: el('fDet').value.trim(), avail: el('fAv').checked, isNew: CUR == null };
@@ -245,6 +246,19 @@ el('fImg').addEventListener('change', function () {
       else { imgState(!!G[idx].img); el('imgSt').textContent = d.msg || 'لم تُقبل الصورة.'; toast('لم تُقبل الصورة.', true); }
     });
 });
+el('bImgDel').addEventListener('click', function () {
+  if (BUSY || CUR == null) return;
+  if (!IMGDELARM) { IMGDELARM = true; el('bImgDel').textContent = 'اضغط مرة ثانية لتأكيد حذف الصورة'; return; }
+  var idx = CUR, g = G[idx];
+  busy(true); el('bSave').textContent = 'حفظ'; el('bImgDel').textContent = 'جارٍ الحذف…';
+  call({ op: 'confirm', tok: S, item: { delimg: true, name: g.name } }).then(function (d) {
+    if (!d.ok) { busy(false); imgState(!!g.img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُحذف الصورة.', true); return; }
+    // خانة الصورة في جدول المتجر تُحدَّث مع بقاء بيانات السلعة كما هي في الجدول.
+    return call({ op: 'save', tok: S, item: { name: g.name, price: g.price, unit: g.unit, cat: g.cat, details: g.details, avail: g.avail, isNew: false, clearImg: true } }).then(function () {
+      busy(false); g.img = false; imgState(false); render(); toast('حُذفت صورة السلعة.');
+    });
+  });
+});
 el('bCancel').addEventListener('click', closeForm);
 el('veil').addEventListener('click', function (e) { if (e.target === el('veil')) closeForm(); });
 el('bAdd').addEventListener('click', function () { openForm(null); });
@@ -271,6 +285,7 @@ el('fFile').addEventListener('change', function () {
     });
 });
 var PEND = null;
+var IMGDELARM = false;
 var IMP_LABEL = el('bImp').innerHTML;
 function opLine(o) {
   var a = [];
