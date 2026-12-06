@@ -582,6 +582,9 @@ el('bRef').addEventListener('click', function () { load().then(function () { toa
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
 
+// رابط دخول جديد لُصق في تبويب مفتوح: تغيّر ما بعد # لا يعيد التحميل وحده.
+window.addEventListener('hashchange', function () { if ((location.hash || '').indexOf('t=') >= 0) location.reload(); });
+
 (function start() {
   var isTok = /^[0-9a-f]{32,128}$/.test(T);
   S = kept();
