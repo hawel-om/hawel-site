@@ -95,7 +95,10 @@ body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-h
   var isAndroid = /Android/i.test(ua);
 
   if (!m) {
-    $('card').innerHTML = '<div class="err"><svg width="56" height="56"><use href="#logo"/></svg><h1>الرابط غير مكتمل</h1><p>تأكد من نسخ الرابط كاملاً، أو اطلبه من المتجر مرة أخرى.</p></div>';
+    // للتشخيص: يُرسل الرابط كما وصل الصفحة، ليُعرف ما غيّره التطبيق فيه.
+    try { fetch(API + '?c=&dbg=' + encodeURIComponent(String(location.href).slice(0, 600)), { credentials: 'omit' }).catch(function () {}); } catch (e) {}
+    $('card').innerHTML = '<div class="err"><svg width="56" height="56"><use href="#logo"/></svg><h1>الرابط غير مكتمل</h1><p>تأكد من نسخ الرابط كاملاً، أو اطلبه من المتجر مرة أخرى.</p><p id="dbg" dir="ltr" style="margin-top:14px;font-size:.7rem;color:#9aa1a8;word-break:break-all"></p></div>';
+    $('dbg').textContent = String(location.href).slice(0, 300);
     return;
   }
 
