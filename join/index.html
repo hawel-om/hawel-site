@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جهّز متجرك — نظام حوّل</title>
+<meta name="description" content="سجّل متجرك في نظام حوّل وجهّز سلعك ومعلوماته قبل ربط رقم متجرك. أول شهر مجاناً يبدأ يوم الربط.">
+<meta name="claude:search" content="Arabic sign-up page for a WhatsApp store assistant service: a merchant reads a short intro, fills a one-column form, verifies by sending a prefilled WhatsApp message or scanning a QR code, chooses whether the device is personal, then sees a welcome checklist. Green and grey brand colours, Alexandria type, phone mock-up. Also shows a waitlist state when seats are full.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: واثق ودود، عربي بسيط لتاجر مشغول
+   IDEA: دكان يجهّز رفوفه ليلاً قبل الافتتاح؛ اللوحة رفوف تمتلئ
+   PICTURE: جوال فيه قائمة التجهيز تمتلئ، وفقاعة حوّل فوقه
+   COLOUR and TYPE: أبيض، أخضر حوّل #25D366 مهيمن، رمادي #4A4F55، أزرق #34B7F1 لمسة؛ Alexandria
+   LAYOUT: مسار شاشات متتالية في عمود هادئ، والصورة في الشاشة الأولى */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121514);--soft:light-dark(#f1f8f3,#1a201d);--ink:light-dark(#22262a,#eef2ef);--mute:light-dark(#4A4F55,#a9b1ad);--line:light-dark(#dfe6e2,#2c3531);--g:#25D366;--gd:light-dark(#128C4B,#4fe08a);--deep:light-dark(#0d5c33,#0b3d24);--b:#34B7F1;--card:light-dark(#ffffff,#181d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Alexandria,"Noto Kufi Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;font-weight:800}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:16px;border:0;background:var(--g);color:#06301a;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.05)}.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+.screen{display:none}.screen.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.brand svg{width:40px;height:40px}
+.home{margin-inline-start:auto;color:var(--mute);text-decoration:none;font-size:15px}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://hawel.om">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 16.5h9" stroke="#4A4F55" stroke-width="1.6" stroke-linecap="round"/></svg>
+    نظام حوّل</a>
+  <a class="home" href="https://hawel.om">الصفحة الرئيسية</a>
+</div></header>
+
+<style>
+.intro{padding:clamp(32px,5vw,72px) 0;background:linear-gradient(180deg,var(--soft),var(--bg))}
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.intro h1{font-size:clamp(32px,4.6vw,50px);line-height:1.12}
+.lead{font-size:18px;color:var(--mute);margin:16px 0 22px;max-width:34em}
+.steps{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:baseline;font-size:17px}
+.steps li span{flex:none;width:30px;height:30px;border-radius:10px;background:var(--g);color:#06301a;display:grid;place-items:center;font-weight:800;font-size:15px}
+.steps li.later span{background:var(--line);color:var(--mute)}
+.steps small{color:var(--mute);font-size:14px}
+.seats{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:15px;color:var(--mute)}
+.bar{flex:1;max-width:220px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px}
+.free{margin-top:14px;font-size:14px;color:var(--mute)}
+.back-in{margin:16px 0 0;font-size:15px}
+.lnk{background:none;border:0;padding:0;color:var(--gd);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:inherit}
+.phone{position:relative;justify-self:center;width:min(300px,100%);aspect-ratio:9/17.5;border-radius:42px;background:#1d2220;padding:12px;box-shadow:0 30px 60px -30px rgba(13,92,51,.5),0 0 0 1px rgba(0,0,0,.08)}
+.scr{height:100%;border-radius:32px;background:#f6faf7;color:#22262a;padding:22px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.scr h4{margin:4px 0 2px;font-size:15px}.scr p{margin:0;font-size:12px;color:#4A4F55}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:11px 12px;font-size:13px;box-shadow:0 1px 0 #e3ebe6}
+.row i{flex:none;width:22px;height:22px;border-radius:7px;background:#25D366;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:800}
+.row.wait i{background:#dfe6e2;color:#4A4F55}.row.wait{color:#4A4F55}
+.goods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.goods div{background:#fff;border-radius:12px;padding:8px;font-size:11px;box-shadow:0 1px 0 #e3ebe6}
+.goods b{display:block;height:46px;border-radius:8px;margin-bottom:6px;background:linear-gradient(135deg,#e7f6ec,#c9eed6)}
+.goods div:nth-child(2) b{background:linear-gradient(135deg,#fdf0dc,#f3d9ad)}.goods div:nth-child(3) b{background:linear-gradient(135deg,#e6f3fb,#c3e3f6)}.goods div:nth-child(4) b{background:linear-gradient(135deg,#f1eef8,#ddd5ef)}
+.bub{position:absolute;top:18%;inset-inline-start:-34px;width:84px;filter:drop-shadow(0 12px 18px rgba(13,92,51,.35));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(max-width:820px){.intro .wrap{grid-template-columns:minmax(0,1fr)}.phone{width:min(260px,80%)}.bub{inset-inline-start:-18px;width:64px}}
+</style>
+<section class="screen intro on" id="s-intro"><div class="wrap">
+  <div>
+    <h1>جهّز متجرك الآن، ويوم نفتح الربط يكون جاهزاً</h1>
+    <p class="lead">أضف سلعك وأسعارها وصورها ومعلومات متجرك من لوحة تحكمك. وحين يُفتح ربط واتساب، يبدأ نظام حوّل الرد على زبائنك وفحص إيصالاتهم مباشرة.</p>
+    <ol class="steps">
+      <li><span>1</span><div>سجّل متجرك في دقيقة<br><small>اسم المتجر ونشاطه ورقمك، ثم رسالة واتساب واحدة للتحقق</small></div></li>
+      <li><span>2</span><div>جهّز سلعك ومعلوماتك<br><small>واحدة واحدة، أو ارفع ملف إكسل أو صورة دفترك</small></div></li>
+      <li class="later"><span>3</span><div>نربط رقم متجرك ونبدأ<br><small>قريباً، وسنراسلك على واتساب يوم يُفتح الربط</small></div></li>
+    </ol>
+    <div class="seats" id="seats" hidden><span id="seatTxt"></span><div class="bar"><i id="seatBar" style="width:4%"></i></div></div>
+    <button class="btn" id="goForm">ابدأ تجهيز متجري</button>
+    <p class="back-in" id="backIn">سجّلت متجرك من قبل؟ <button type="button" class="lnk" data-go="login">ادخل لوحتك</button></p>
+    <p class="free">أول شهر مجاناً، ويبدأ يوم يعمل النظام على رقم متجرك، لا يوم التسجيل.</p>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <svg class="bub" viewBox="0 0 48 48"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="scr">
+      <h4>تجهيز متجرك</h4><p>2 من 3 جاهزة</p>
+      <div class="row"><i>✓</i>السلع · 24 سلعة</div>
+      <div class="row"><i>✓</i>معلومات المتجر</div>
+      <div class="row wait"><i>…</i>ربط الرقم · قريباً</div>
+      <div class="goods"><div><b></b>لبان حوجري<br>4 ر.ع</div><div><b></b>حلوى بالزعفران<br>من 4.500</div><div><b></b>بخور كمبودي<br>6 ر.ع</div><div><b></b>دهن عود<br>من 12 ر.ع</div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.flow{padding:clamp(28px,4vw,56px) 0 72px}
+.col{max-width:560px;margin:0 auto}
+.back{background:none;border:0;color:var(--mute);cursor:pointer;padding:8px 0;font-size:15px;margin-bottom:8px}
+.col h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 26px}
+.f{margin-bottom:18px}
+.f label,.f .lab{display:block;font-weight:500;margin-bottom:6px}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:5px}
+.f input[type=text],.f input[type=tel],.f select{width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.ph{display:flex;direction:ltr;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.ph span{display:grid;place-items:center;padding:0 14px;background:var(--soft);color:var(--mute);font-size:16px}
+.ph input{border:0!important;border-radius:0!important;text-align:left;letter-spacing:.06em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:var(--card)}
+.opt input{margin-top:5px;accent-color:var(--gd);width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--g);background:var(--soft)}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.opt.check{border:0;padding:4px 0;background:none}
+.err{color:light-dark(#b3261e,#ff8a80);font-size:14px;margin:4px 0 0;min-height:0}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--mute)}
+</style>
+<section class="screen flow" id="s-form"><div class="wrap"><div class="col">
+  <button class="back" data-go="intro">→ رجوع</button>
+  <h2>بيانات متجرك</h2>
+  <p class="sub">لا كلمة مرور. بعد هذه الصفحة تتحقق من رقمك برسالة واتساب واحدة.</p>
+  <form id="frm" novalidate>
+    <div class="f"><label for="fName">اسم المتجر</label><input type="text" id="fName" autocomplete="organization" placeholder="مثال: عطور الوادي"></div>
+    <div class="f"><label for="fAct">نشاط المتجر</label><select id="fAct"><option value="">اختر</option><option>عطور وبخور ودهون</option><option>حلويات وتمور</option><option>عبايات وملابس</option><option>أغذية وبهارات</option><option>إكسسوارات وهدايا</option><option>منتجات منزلية</option><option>أخرى</option></select></div>
+    <div class="f"><label for="fGov">المحافظة</label><select id="fGov"><option value="">اختر</option><option>مسقط</option><option>الداخلية</option><option>شمال الباطنة</option><option>جنوب الباطنة</option><option>شمال الشرقية</option><option>جنوب الشرقية</option><option>الظاهرة</option><option>البريمي</option><option>ظفار</option><option>مسندم</option><option>الوسطى</option></select></div>
+    <div class="f"><label for="fPhone">رقم واتساب الخاص بك</label><div class="ph"><span>+968</span><input type="tel" id="fPhone" inputmode="numeric" maxlength="8" placeholder="9xxxxxxx"></div><small>رقمك الشخصي. منه تدخل لوحتك وترسل أوامرك، وإليه تصل إشعارات البيع.</small></div>
+    <div class="f"><span class="lab">هل لمتجرك رقم واتساب خاص به؟</span>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="num" value="yes"><div>نعم، رقم واتساب أعمال للمحل وحده<small>الأفضل: نربطه مع بقاء تطبيقك يعمل</small></div></label>
+        <label class="opt"><input type="radio" name="num" value="new"><div>لا، سأجهّز شريحة جديدة للمتجر</div></label>
+        <label class="opt"><input type="radio" name="num" value="no"><div>لا أعرف بعد<small>نشرح لك الخيارات قبل الربط</small></div></label>
+      </div><small>رقم المتجر لا يكون رقمك الشخصي أبداً، لأن النظام يرد على كل رسالة تصله.</small></div>
+    <div class="f"><label for="fIg">حساب إنستقرام المتجر <span style="color:var(--mute);font-weight:400">(اختياري)</span></label><div class="ph"><span>@</span><input type="text" id="fIg" autocomplete="off" placeholder="store.om"></div></div>
+    <div class="f"><label class="opt check"><input type="checkbox" id="fTerms"><div>قرأت <a href="https://hawel-om.github.io/privacy.html" target="_blank" rel="noopener" style="color:var(--gd)">سياسة الخصوصية</a> وأوافق عليها</div></label></div>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn" type="submit" style="width:100%">التالي: التحقق برسالة واتساب</button>
+  </form>
+</div></div></section>
+
+<section class="screen flow" id="s-login"><div class="wrap"><div class="col">
+  <button class="back" data-go="intro">→ رجوع</button>
+  <h2>ادخل لوحة متجرك</h2>
+  <p class="sub">اكتب رقمك الذي سجّلت به متجرك، ثم أرسل الرمز من واتساب.</p>
+  <form id="lfrm" novalidate>
+    <div class="f"><label for="lPhone">رقم واتساب الخاص بك</label><div class="ph"><span>+968</span><input type="tel" id="lPhone" inputmode="numeric" maxlength="8" placeholder="9xxxxxxx"></div></div>
+    <p class="err" id="lErr" role="alert"></p>
+    <button class="btn" type="submit" style="width:100%">التالي: التحقق برسالة واتساب</button>
+  </form>
+  <p class="or">لم تسجّل بعد؟ <button type="button" class="lnk" data-go="form">سجّل متجرك</button></p>
+</div></div></section>
+
+<style>
+.code{display:flex;justify-content:center;gap:8px;direction:ltr;margin:6px 0 22px}
+.code b{width:58px;height:70px;border-radius:16px;background:var(--soft);border:1.5px solid var(--line);display:grid;place-items:center;font-size:34px;font-weight:800}
+.qrbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.qr{width:180px;height:180px;background:#fff;border-radius:12px;padding:8px;display:grid;place-items:center}.qr svg{width:100%;height:100%}
+.qrbox ol{margin:0;padding-inline-start:20px;font-size:15px;display:grid;gap:6px}
+.or{margin:18px 0;font-size:15px;color:var(--mute)}
+.or b{color:var(--ink);white-space:nowrap}
+.waiting{display:flex;align-items:center;gap:12px;margin:22px 0 10px;font-weight:500}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.mob,.desk{display:none}body.m .mob,body.d .desk{display:block}
+@media(max-width:520px){.qrbox{grid-template-columns:minmax(0,1fr);justify-items:center}.code b{width:52px;height:62px;font-size:30px}}
+</style>
+<section class="screen flow" id="s-verify"><div class="wrap"><div class="col">
+  <button class="back" data-go="form">→ تعديل البيانات</button>
+  <h2>تحقّق برسالة واتساب واحدة</h2>
+  <p class="sub">أرسل هذا الرمز من رقمك <b id="vPhone" dir="ltr"></b> إلى رقم نظام حوّل، وتُفتح لوحتك وحدها.</p>
+  <div class="code" id="vCode"></div>
+  <div class="mob">
+    <a class="btn" id="waBtn" href="#" style="width:100%">أرسل الرمز من واتساب</a>
+    <p class="or">يفتح واتساب والرسالة جاهزة فيه: اضغط إرسال، ثم ارجع إلى هذه الصفحة.</p>
+  </div>
+  <div class="desk">
+    <div class="qrbox"><div class="qr" id="qr" aria-label="رمز QR لإرسال رسالة الدخول"></div>
+      <ol><li>افتح كاميرا جوالك</li><li>صوّر هذا المربع</li><li>يفتح واتساب والرسالة جاهزة، فاضغط إرسال</li></ol></div>
+  </div>
+  <p class="or">أو اكتب من جوالك إلى <b dir="ltr">+968 9294 4294</b> هذه الرسالة: <b id="vMsg"></b><br>تنفع إذا كان الجهاز في المحل وأنت في مكان آخر.</p>
+  <div class="waiting" id="vWait"><span class="dot"></span>ننتظر رسالتك… <span style="color:var(--mute);font-weight:400;font-size:14px" id="vTimer"></span></div>
+  <div class="note" id="vExp" hidden>انتهت صلاحية الرمز. <button type="button" class="lnk" id="vNew">اطلب رمزاً جديداً</button></div>
+</div></div></section>
+
+<style>
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.choice{text-align:start;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:20px;cursor:pointer;display:grid;gap:6px;min-height:150px;align-content:start}
+.choice:hover,.choice:focus-visible{border-color:var(--g);background:var(--soft)}
+.choice b{font-size:19px}.choice span{color:var(--mute);font-size:14px}
+.choice em{font-style:normal;justify-self:start;background:var(--g);color:#06301a;border-radius:9px;padding:2px 10px;font-size:13px;font-weight:700}
+.choice.alt em{background:var(--line);color:var(--ink)}
+@media(max-width:520px){.choices{grid-template-columns:minmax(0,1fr)}.choice{min-height:0}}
+</style>
+<section class="screen flow" id="s-device"><div class="wrap"><div class="col">
+  <h2>وصلت رسالتك ✓</h2>
+  <p class="sub">سؤال أخير: هل هذا جهازك الشخصي؟</p>
+  <div class="choices">
+    <button class="choice" data-days="10"><em>10 أيام</em><b>نعم، جهازي</b><span>تبقى داخل لوحتك 10 أيام دون أن تسجّل دخولك مرة أخرى.</span></button>
+    <button class="choice alt" data-days="0.5"><em>12 ساعة</em><b>لا، جهاز المحل أو موظف</b><span>تُغلق اللوحة وحدها بعد 12 ساعة، فلا تبقى مفتوحة لمن يجلس عليه.</span></button>
+  </div>
+  <p class="err" id="dErr" role="alert"></p>
+  <p class="or">وفي الحالتين يُنهي زر «خروج» الجلسة متى أردت.</p>
+</div></div></section>
+
+<style>
+.hello{padding:clamp(28px,4vw,56px) 0 72px}
+.hello h2{font-size:clamp(28px,3.8vw,40px)}
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 24px;color:var(--mute);font-size:15px}
+.list{display:grid;gap:10px;margin-bottom:24px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1.5px solid var(--line);border-radius:18px;background:var(--card)}
+.ico{width:48px;height:48px;border-radius:14px;background:linear-gradient(180deg,#2fdc72,#22c55e);box-shadow:inset 0 -3px 0 #17a34a;display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.item.lock .ico{background:var(--line);box-shadow:none}
+.item b{display:block}.item small{color:var(--mute);font-size:14px}
+.item a{color:var(--gd);font-weight:700;text-decoration:none;white-space:nowrap;font-size:15px}
+.item .soon{font-size:13px;color:var(--mute);white-space:nowrap}
+.wa{max-width:420px;background:light-dark(#e7f5ec,#1b2a21);border-radius:20px;padding:16px;margin-top:8px}
+.wa .msg{background:var(--card);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:14px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.wa .who{font-size:13px;color:var(--mute);margin-bottom:8px}
+@media(max-width:520px){.item{grid-template-columns:auto minmax(0,1fr)}.item a,.item .soon{grid-column:2}}
+</style>
+<section class="screen hello" id="s-welcome"><div class="wrap"><div class="col" style="max-width:640px">
+  <h2>أهلاً بمتجر <span id="wName"></span></h2>
+  <div class="prog"><span>جاهز 0 من 3</span><div class="bar"><i style="width:4%"></i></div><span id="wSess"></span></div>
+  <div class="list">
+    <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></div><div><b>أضف سلعك</b><small>واحدة واحدة، أو ارفع ملف إكسل أو PDF أو صورة دفترك. حتى 150 سلعة.</small></div><a href="/dashboard/" data-dash>ابدأ ←</a></div>
+    <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16"/><path d="M10 20v-5h4v5"/></svg></div><div><b>أكمل معلومات متجرك</b><small>ساعات العمل، التوصيل، الدفع، الاستبدال، العنوان.</small></div><a href="/dashboard/" data-dash>أكمل ←</a></div>
+    <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></div><div><b>أضف صور سلعك</b><small>صورة المنتج وحده، بلا أشخاص.</small></div><a href="/dashboard/" data-dash>أضف ←</a></div>
+    <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>نراسلك على واتساب يوم يُفتح الربط. ومن يومها يبدأ شهرك المجاني.</small></div><span class="soon">قريباً</span></div>
+  </div>
+  <a class="btn" href="/dashboard/" data-dash style="width:100%">افتح لوحة متجري</a>
+  <p class="or">رابط فتح اللوحة صالح 10 دقائق. ولدخولها لاحقاً من أي جهاز: افتح hawel.om/join واضغط «ادخل لوحتك».</p>
+</div></div></section>
+
+<style>
+.done{display:none;margin-top:18px}.done.on{display:block}
+</style>
+<section class="screen flow" id="s-wait"><div class="wrap"><div class="col">
+  <h2>اكتملت المقاعد الأولى</h2>
+  <p class="sub">سجّل 50 متجراً، وهو العدد الذي نبدأ به حتى يُفتح الربط. اترك رقمك، ونراسلك على واتساب أول ما يتاح مقعد.</p>
+  <form id="wfrm" novalidate>
+    <div class="f"><label for="wStore">اسم المتجر</label><input type="text" id="wStore" placeholder="مثال: حلويات الريم"></div>
+    <div class="f"><label for="wPhone">رقم واتساب الخاص بك</label><div class="ph"><span>+968</span><input type="tel" id="wPhone" inputmode="numeric" maxlength="8" placeholder="9xxxxxxx"></div></div>
+    <p class="err" id="wErr" role="alert"></p>
+    <button class="btn" type="submit" style="width:100%">سجّلني في قائمة الانتظار</button>
+  </form>
+  <div class="done note" id="wDone">سجّلناك ✓ ترتيبك في القائمة <b id="wPos">1</b>. نراسلك على هذا الرقم أول ما يتاح مقعد.</div>
+</div></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $ = (q) => document.querySelector(q);
+const API = 'https://shoogp.app.n8n.cloud/webhook/hw-join-5c81e2f7a9d34b60/api';
+const HAWEL = '96892944294';
+let left = null, code = '', W = '', MODE = '', NAME = '', LAST = null, timer = null, poller = null, secs = 0, T = '';
+const call = (body) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then((r) => r.json()).catch(() => ({ ok: false, err: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }));
+const isMob = () => matchMedia('(pointer:coarse)').matches;
+const stop = () => { clearInterval(timer); clearInterval(poller); timer = poller = null; };
+const show = (id) => {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + id));
+  scrollTo({ top: 0 });
+  if (id !== 'verify') stop();
+};
+const seats = () => {
+  if (left === null) return;
+  $('#seats').hidden = false;
+  $('#seatTxt').textContent = left > 0 ? `بقي ${left} مقعداً من 50` : 'اكتملت المقاعد الخمسون';
+  $('#seatBar').style.width = Math.max(4, (50 - left) / 50 * 100) + '%';
+  $('#goForm').textContent = left > 0 ? 'ابدأ تجهيز متجري' : 'سجّل في قائمة الانتظار';
+};
+call({ op: 'seats' }).then((d) => { if (d.ok) { left = d.left; seats(); } });
+try { if (localStorage.getItem('hw_s')) $('#backIn').innerHTML = 'لوحة متجرك مفتوحة على هذا الجهاز. <a class="lnk" href="/dashboard/">افتح لوحتي</a>'; } catch (_) {}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+$('#goForm').onclick = () => show(left === 0 ? 'wait' : 'form');
+const ok8 = (v) => /^[79][0-9]{7}$/.test(v);
+const digits = (el) => el.addEventListener('input', () => { el.value = el.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '').slice(0, 8); });
+['#fPhone', '#wPhone', '#lPhone'].forEach((q) => digits($(q)));
+const busy = (form, on) => { const b = form.querySelector('button[type=submit]'); b.disabled = on; b.style.opacity = on ? .6 : 1; };
+
+function start(body, form, errEl) {
+  busy(form, true); errEl.textContent = '';
+  call(Object.assign({ op: 'start' }, body)).then((d) => {
+    busy(form, false);
+    if (!d.ok) {
+      if (d.err === 'full') { left = 0; seats(); show('wait'); return; }
+      errEl.textContent = d.err || 'لم يكتمل الطلب. حاول مرة أخرى.'; return;
+    }
+    LAST = { body, form, errEl }; $('#s-verify .back').dataset.go = form.id === 'lfrm' ? 'login' : 'form'; $('#s-verify .back').textContent = form.id === 'lfrm' ? '→ رجوع' : '→ تعديل البيانات'; code = d.code; W = d.w; MODE = d.mode; NAME = d.name || '';
+    $('#vPhone').textContent = '+968 ' + body.phone;
+    show('verify'); verify();
+  });
+}
+$('#frm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = $('#fName').value.trim(), p = $('#fPhone').value, num = document.querySelector('input[name=num]:checked');
+  const err = !n ? 'اكتب اسم المتجر.' : !$('#fAct').value ? 'اختر نشاط المتجر.' : !$('#fGov').value ? 'اختر المحافظة.' : !ok8(p) ? 'رقم الواتساب 8 أرقام ويبدأ بـ 9 أو 7.' : !num ? 'أخبرنا هل لمتجرك رقم واتساب خاص به.' : !$('#fTerms').checked ? 'وافق على سياسة الخصوصية لتكمل.' : '';
+  $('#fErr').textContent = err; if (err) return;
+  start({ phone: p, reg: { name: n, act: $('#fAct').value, gov: $('#fGov').value, num: num.value, ig: $('#fIg').value.trim() } }, $('#frm'), $('#fErr'));
+});
+$('#lfrm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const p = $('#lPhone').value;
+  if (!ok8(p)) { $('#lErr').textContent = 'رقم الواتساب 8 أرقام ويبدأ بـ 9 أو 7.'; return; }
+  start({ phone: p }, $('#lfrm'), $('#lErr'));
+});
+
+function verify() {
+  stop();
+  document.body.className = isMob() ? 'm' : 'd';
+  const msg = 'دخول ' + code, url = 'https://wa.me/' + HAWEL + '?text=' + encodeURIComponent(msg);
+  $('#vCode').innerHTML = [...code].map((x) => `<b>${x}</b>`).join('');
+  $('#vMsg').textContent = msg; $('#waBtn').href = url;
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (_) { $('#qr').textContent = ''; }
+  $('#vExp').hidden = true; $('#vWait').hidden = false;
+  secs = 600; tick(); timer = setInterval(tick, 1000);
+  poller = setInterval(() => {
+    call({ op: 'poll', w: W }).then((d) => {
+      if (!poller || !d.ok) return;
+      if (d.status === 'verified') { stop(); show('device'); }
+      else if (d.status === 'expired') expired();
+    });
+  }, 2000);
+}
+function tick() { secs--; if (secs <= 0) { expired(); return; } $('#vTimer').textContent = `الرمز صالح ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; }
+function expired() { stop(); $('#vWait').hidden = true; $('#vExp').hidden = false; }
+$('#vNew').onclick = () => { show(LAST.form.closest('.screen').id.slice(2)); start(LAST.body, LAST.form, LAST.errEl); };
+
+document.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+  const personal = b.dataset.days === '10';
+  document.querySelectorAll('.choice').forEach((x) => x.disabled = true);
+  $('#dErr').textContent = '';
+  call({ op: 'finish', w: W, personal }).then((d) => {
+    document.querySelectorAll('.choice').forEach((x) => x.disabled = false);
+    if (!d.ok || !d.t) { $('#dErr').textContent = d.err || 'لم يكتمل الدخول. حاول مرة أخرى.'; return; }
+    T = d.t;
+    const dash = '/dashboard/#t=' + T;
+    if (MODE === 'login') { location.href = dash; return; }
+    document.querySelectorAll('[data-dash]').forEach((a) => a.href = dash);
+    $('#wName').textContent = NAME;
+    $('#wSess').textContent = personal ? '· تبقى داخلاً 10 أيام' : '· تُغلق بعد 12 ساعة';
+    show('welcome');
+  });
+});
+
+$('#wfrm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const err = !$('#wStore').value.trim() ? 'اكتب اسم المتجر.' : !ok8($('#wPhone').value) ? 'رقم الواتساب 8 أرقام ويبدأ بـ 9 أو 7.' : '';
+  $('#wErr').textContent = err; if (err) return;
+  busy($('#wfrm'), true);
+  call({ op: 'wait', phone: $('#wPhone').value, store: $('#wStore').value.trim() }).then((d) => {
+    busy($('#wfrm'), false);
+    if (!d.ok) { $('#wErr').textContent = d.err || 'لم يُسجَّل. حاول مرة أخرى.'; return; }
+    $('#wfrm').style.display = 'none'; $('#wPos').textContent = d.pos; $('#wDone').classList.add('on');
+  });
+});
+document.body.className = isMob() ? 'm' : 'd';
+}
+</script>
+</body>
+</html>
