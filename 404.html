@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>نظام حوّل</title>
+<script>
+// روابط السلع القصيرة بصيغة hawel.om/s/92944294-yd92 (رقم المتجر ثم رمز السلعة).
+// إنستقرام على الأندرويد يحذف الجزء بعد «?» من الروابط، فصار الرمز في المسار نفسه.
+// GitHub Pages لا يعرف هذا المسار فيعرض هذه الصفحة، وهي تحوّله فوراً إلى صفحة الرابط القصير.
+(function () {
+  var m = location.pathname.match(/^\/s\/(\d{8}(?:-[0-9a-zA-Z]{4})?)\/?$/);
+  if (m) location.replace('/s/#' + m[1].toLowerCase());
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Alexandria',system-ui,sans-serif;background:#3f444a;color:#1F2327;padding:16px;box-sizing:border-box}
+.c{background:#fff;border-radius:24px;padding:28px 22px;max-width:380px;width:100%;text-align:center}
+h1{font-size:1.2rem;margin:10px 0}
+p{color:#5d646b;margin:0 0 16px}
+a{display:inline-block;background:#25D366;color:#08200f;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 22px}
+</style>
+</head>
+<body>
+<div class="c">
+  <h1>الصفحة غير موجودة</h1>
+  <p>ربما تغيّر الرابط أو كُتب ناقصاً.</p>
+  <a href="https://hawel.om/">إلى نظام حوّل</a>
+</div>
+</body>
+</html>

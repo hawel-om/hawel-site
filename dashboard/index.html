@@ -378,7 +378,7 @@ function openForm(i) {
 // بصمة الاسم نفسها في المحرّك (عقدة «رابط السلعة») وفي مسار «حوّل — الرابط القصير»؛ أي تغيير هنا يُغيَّر هناك.
 var PHONE = '';
 function hcode(name) { var h = 5381, s = String(name || '').trim(); for (var i = 0; i < s.length; i++) { var cp = s.codePointAt(i); if (cp > 0xffff) i++; h = ((Math.imul(h, 33) >>> 0) ^ cp) >>> 0; } return ('0000' + h.toString(36)).slice(-4); }
-function itemLink(name) { return PHONE.length >= 8 && name ? 'https://hawel.om/s/?' + PHONE.slice(-8) + '-' + hcode(name) : ''; }
+function itemLink(name) { return PHONE.length >= 8 && name ? 'https://hawel.om/s/' + PHONE.slice(-8) + '-' + hcode(name) : ''; }
 function showLink(name) {
   var u = itemLink(name);
   el('lnkBox').className = u ? 'lnk' : 'lnk hide';
