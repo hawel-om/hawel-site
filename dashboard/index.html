@@ -131,6 +131,7 @@ button,input,textarea{font:inherit;color:inherit}
     <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C12.4 4 3 12.5 3 23c0 4.3 1.6 8.3 4.3 11.5L5 44l10.2-3.1c2.7 1.1 5.7 1.7 8.8 1.7 11.6 0 21-8.5 21-19S35.6 4 24 4z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.7 2-2.6-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 19.5l2 2 3.5-3.5M19 26l2 2 3.500-3.500" fill="none" stroke="#1D9BF0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b id="sName">لوحة المتجر</b><small>نظام حوّل · نسخة تجريبية</small></div>
     <span class="sp"></span>
+    <button class="btn ghost" id="bTop" type="button" title="تحديث">تحديث</button>
     <button class="btn ghost" id="bOut" type="button">خروج</button>
   </header>
   <main class="wrap">
@@ -742,6 +743,11 @@ function loadRec() {
 el('bRRef').addEventListener('click', function () { loadRec(); });
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
+el('bTop').addEventListener('click', function () {
+  var t = el('tabI').className.indexOf('on') >= 0 ? 'i' : el('tabQ').className.indexOf('on') >= 0 ? 'q' : el('tabR').className.indexOf('on') >= 0 ? 'r' : 'g';
+  if (t === 'i') loadInfo(); else if (t === 'q') loadAsks(); else if (t === 'r') loadRec();
+  load().then(function () { toast('حُدّثت البيانات.'); });
+});
 el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
 
 // رابط دخول جديد لُصق في تبويب مفتوح: تغيّر ما بعد # لا يعيد التحميل وحده.
