@@ -168,13 +168,11 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div id="vAsks" class="hide">
       <p class="ihint">أسئلة لم يجد المساعد جوابها في معلومات متجرك فأحالها إليك، خلال آخر 24 ساعة. ردّك يصل الزبون من رقم المتجر.</p>
-      <div class="bar"><button class="btn line" id="bQRef" type="button">تحديث</button></div>
       <div class="count" id="qCnt"></div>
       <div id="qList"></div>
     </div>
     <div id="vRec" class="hide">
       <p class="ihint">الإيصالات التي أرسلها زبائنك وفحصها النظام، الأحدث أولاً. النظام يفحص الإيصال، وما يحتاج مراجعة يظهر مع سببه.</p>
-      <div class="bar"><button class="btn line" id="bRRef" type="button">تحديث</button></div>
       <div class="count" id="rCnt"></div>
       <div id="rList"></div>
     </div>
@@ -704,7 +702,6 @@ function openAsk(i) {
 function closeAsk() { el('qVeil').className = 'veil'; QCUR = null; }
 function qBusy(b) { BUSY = b; el('bQSend').disabled = b; el('bQCancel').disabled = b; el('bQSend').textContent = b ? 'جارٍ الإرسال…' : 'إرسال الرد'; }
 el('qList').addEventListener('click', function (e) { var b = e.target.closest('.qcard'); if (!b) return; openAsk(Number(b.getAttribute('data-i'))); });
-el('bQRef').addEventListener('click', function () { loadAsks(); });
 el('bQCancel').addEventListener('click', function () { if (!BUSY) closeAsk(); });
 el('qVeil').addEventListener('click', function (e) { if (e.target === el('qVeil') && !BUSY) closeAsk(); });
 el('qfrm').addEventListener('submit', function (e) {
@@ -740,7 +737,6 @@ function loadRec() {
     RECS = d.receipts || []; renderRec(d.total || RECS.length);
   });
 }
-el('bRRef').addEventListener('click', function () { loadRec(); });
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bTop').addEventListener('click', function () {
