@@ -58,6 +58,10 @@ button,input,textarea{font:inherit;color:inherit}
 .szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
 .szx{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
 #bSzAdd{width:100%;margin-bottom:12px}
+.setc{display:flex;flex-direction:column;gap:8px;border:1px solid #E4E7E2;border-radius:16px;padding:14px;margin:0 0 14px;background:#FAFBF9}
+.setc>span{font-size:.88rem;color:#4A4F55}
+.rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
+.rad input{margin-top:4px;accent-color:#25D366}
 .lnk{border:1px solid #CDEFD9;background:#F2FBF5;border-radius:16px;padding:12px 12px 4px;margin:6px 0 14px}
 .lnk>span{display:block;font-size:.85rem;font-weight:700;color:#0F6B31;margin-bottom:8px}
 .lnkrow{display:flex;gap:8px;flex-wrap:wrap}
@@ -149,6 +153,13 @@ button,input,textarea{font:inherit;color:inherit}
     <div id="list"></div>
     </div>
     <div id="vInfo" class="hide">
+      <div class="setc" id="bulkSet">
+        <b>سعر الجملة</b>
+        <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
+        <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
+        <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
+        <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
+      </div>
       <p class="ihint">يجيب المساعد زبائنك من هذه المعلومات: ساعات العمل، التوصيل، طريقة الدفع، الاستبدال، العنوان، وما تضيفه من أقسام.</p>
       <div class="bar"><button class="btn" id="bIAdd" type="button">إضافة قسم</button></div>
       <div class="count" id="iCnt"></div>
@@ -178,7 +189,7 @@ button,input,textarea{font:inherit;color:inherit}
     <h3 class="szt" id="szT">السعر والوحدة</h3>
     <div id="szList"></div>
     <button class="btn line" id="bSzAdd" type="button">أضف خياراً آخر</button>
-    <p class="imghint">للسلعة التي يختلف سعرها بحسب الحجم أو الوزن أو الطول أو المقاس (ربع تولة وتولة، نصف كيلو وكيلو، متر و3 أمتار…) أضف كل خيار بسعره. والألوان التي لا تغيّر السعر تُكتب في التفاصيل. الكمية: تتابع بها ما بقي عندك، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ.</p>
+    <p class="imghint">للسلعة التي يختلف سعرها بحسب الحجم أو الوزن أو الطول أو المقاس (ربع تولة وتولة، نصف كيلو وكيلو، متر و3 أمتار…) أضف كل خيار بسعره. والألوان التي لا تغيّر السعر تُكتب في التفاصيل. الكمية: تتابع بها ما بقي عندك، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ. سعر الجملة: من يطلب هذا العدد فأكثر يُحسب له هذا السعر للوحدة، وهو آخر سعر ينزل إليه المساعد. يذكره المساعد للزبون أو يصمت عنه بحسب اختيارك في تبويب «المعلومات».</p>
     <div class="imgbox hide" id="imgBox"><img id="imgView" alt="صورة السلعة"><span id="imgLoad">جارٍ تحميل الصورة…</span></div>
     <div class="imgrow" id="imgRow">
       <span id="imgSt"></span>
@@ -339,6 +350,7 @@ function readSizes() {
   for (var k = 0; k < bl.length && k < SZ.length; k++) {
     SZ[k].unit = bl[k].querySelector('.zU').value.replace(/\s+/g, ' ').trim(); SZ[k].price = bl[k].querySelector('.zP').value.trim().replace(',', '.');
     SZ[k].qty = bl[k].querySelector('.zQ').value.trim(); SZ[k].min = bl[k].querySelector('.zM').value.trim().replace(',', '.'); SZ[k].avail = bl[k].querySelector('.zA').checked;
+    SZ[k].bq = bl[k].querySelector('.zBQ').value.trim(); SZ[k].bp = bl[k].querySelector('.zBP').value.trim().replace(',', '.');
   }
 }
 function drawSizes() {
@@ -350,6 +362,8 @@ function drawSizes() {
       + '<label class="f"><span>السعر (ر.ع)</span><input class="zP" inputmode="decimal" placeholder="مثل 3.5" value="' + esc(v0(z.price)) + '"></label></div>'
       + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
       + '<label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input class="zM" inputmode="decimal" placeholder="بلا تخفيض" value="' + esc(v0(z.min)) + '"></label></div>'
+      + '<div class="row2"><label class="f"><span>سعر الجملة: من كم (اختياري)</span><input class="zBQ" inputmode="numeric" placeholder="مثل 10" value="' + esc(v0(z.bq)) + '"></label>'
+      + '<label class="f"><span>سعر الوحدة عندها (ر.ع)</span><input class="zBP" inputmode="decimal" placeholder="بلا سعر جملة" value="' + esc(v0(z.bp)) + '"></label></div>'
       + '<label class="sw"><input type="checkbox" class="zA"' + (z.avail ? ' checked' : '') + '><span>متوفر الآن</span></label></div>';
   }
   el('szList').innerHTML = h;
@@ -362,7 +376,7 @@ function openForm(i) {
   el('fT').textContent = p ? 'تعديل السلعة' : 'سلعة جديدة';
   el('fName').value = p ? p.key : ''; el('fName').readOnly = !!p;
   el('fCat').value = g.cat; el('fDet').value = g.details;
-  SZ = p ? p.rows.map(function (r) { return { row: r.name, unit: r.unit, price: r.price, qty: r.qty, min: r.min, avail: !!r.avail }; }) : [{ row: null, unit: '', price: '', qty: '', min: '', avail: true }];
+  SZ = p ? p.rows.map(function (r) { return { row: r.name, unit: r.unit, price: r.price, qty: r.qty, min: r.min, bq: r.bq, bp: r.bp, avail: !!r.avail }; }) : [{ row: null, unit: '', price: '', qty: '', min: '', bq: '', bp: '', avail: true }];
   // حجم السلعة الأساسي (الصف الذي يحمل اسمها) يُعرض أولاً.
   if (p) SZ.sort(function (a, b) { return (a.row === p.base.name ? 0 : 1) - (b.row === p.base.name ? 0 : 1); });
   drawSizes();
@@ -401,7 +415,7 @@ function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة 
 el('bSzAdd').addEventListener('click', function () {
   if (BUSY) return; readSizes();
   if (SZ.length >= 12) { toast('الحد 12 خياراً للسلعة.', true); return; }
-  SZ.push({ row: null, unit: '', price: '', qty: '', min: '', avail: true }); drawSizes();
+  SZ.push({ row: null, unit: '', price: '', qty: '', min: '', bq: '', bp: '', avail: true }); drawSizes();
   var u = el('szList').querySelectorAll('.zU'); u[u.length - 1].focus();
 });
 el('szList').addEventListener('click', function (e) {
@@ -436,7 +450,7 @@ el('frm').addEventListener('submit', function (e) {
   var adds = [], baseOp = null, upds = [], dels = [], kept = {};
   kept[baseName] = 1;
   for (k = 0; k < SZ.length; k++) {
-    var z = SZ[k], it = { price: z.price, unit: z.unit, cat: cat, details: det, avail: z.avail, qty: z.qty, min: z.min };
+    var z = SZ[k], it = { price: z.price, unit: z.unit, cat: cat, details: det, avail: z.avail, qty: z.qty, min: z.min, bq: z.bq, bp: z.bp };
     if (grp !== undefined) it.group = grp;
     if (k === bi) {
       it.name = baseName; it.isNew = isNew; baseOp = { op: 'save', item: it };
@@ -580,6 +594,22 @@ function confirmImport(yes) {
 el('bPYes').addEventListener('click', function () { confirmImport(true); });
 el('bPNo').addEventListener('click', function () { confirmImport(false); });
 var INFO = [], IMAX = 30, ICUR = null, IDELARM = false, ILOADED = false;
+// إعدادات المتجر تُحفظ أقساماً في «معلومات المتجر» تبدأ بـ«إعداد:»، ولا تظهر في قائمة الأقسام. المحرّك يقرؤها ولا يعرضها للمساعد.
+var BULKSET = 'إعداد: سعر الجملة', SETS = [];
+function isSet(x) { return /^\s*إعداد\s*:/.test(String(x.name || '')); }
+function bulkMode() { var x = SETS.filter(function (s) { return s.name === BULKSET; })[0]; return x && /معلن/.test(x.content) ? 'معلن' : 'صامت'; }
+function drawBulkSet() { var r = document.querySelectorAll('input[name=bulkM]'); for (var i = 0; i < r.length; i++) r[i].checked = r[i].value === bulkMode(); }
+document.querySelectorAll('input[name=bulkM]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    if (!r.checked) return;
+    var had = SETS.some(function (s) { return s.name === BULKSET; });
+    call({ op: 'info_save', tok: S, item: { name: BULKSET, content: r.value, isNew: !had } }).then(function (d) {
+      if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); drawBulkSet(); return; }
+      SETS = SETS.filter(function (s) { return s.name !== BULKSET; }).concat([{ name: BULKSET, content: r.value }]);
+      toast(r.value === 'معلن' ? 'سيذكر المساعد سعر الجملة مع سعر السلعة.' : 'لن يذكر المساعد سعر الجملة إلا لمن يكاسر حتى آخر سعر.');
+    });
+  });
+});
 function showTab(t) {
   var m = { g: ['tabG', 'vGoods'], i: ['tabI', 'vInfo'], q: ['tabQ', 'vAsks'], r: ['tabR', 'vRec'] }, k;
   for (k in m) { el(m[k][0]).className = k === t ? 'tab on' : 'tab'; el(m[k][0]).setAttribute('aria-selected', k === t ? 'true' : 'false'); el(m[k][1]).className = k === t ? '' : 'hide'; }
@@ -598,7 +628,7 @@ function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'info_list', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
-    INFO = d.info || []; IMAX = d.max || 30; ILOADED = true; renderInfo();
+    var all = d.info || []; SETS = all.filter(isSet); INFO = all.filter(function (x) { return !isSet(x); }); IMAX = (d.max || 30) - SETS.length; ILOADED = true; drawBulkSet(); renderInfo();
   });
 }
 function openInfo(i) {
