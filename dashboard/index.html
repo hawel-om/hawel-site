@@ -170,10 +170,10 @@ button,input,textarea{font:inherit;color:inherit}
     <label class="f"><span>اسم السلعة</span><input id="fName" maxlength="80"></label>
     <label class="f"><span>القسم</span><input id="fCat" maxlength="40"></label>
     <label class="f"><span>التفاصيل (ألوان، مكوّنات…)</span><textarea id="fDet" rows="3" maxlength="400"></textarea></label>
-    <h3 class="szt" id="szT">الحجم والسعر</h3>
+    <h3 class="szt" id="szT">السعر والوحدة</h3>
     <div id="szList"></div>
-    <button class="btn line" id="bSzAdd" type="button">أضف حجماً آخر</button>
-    <p class="imghint">للسلعة التي تُباع بأكثر من حجم أو عبوة (نصف كيلو، كيلو، 3 كيلو…) أضف كل حجم بسعره. الكمية: تتابع بها ما بقي عندك، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ.</p>
+    <button class="btn line" id="bSzAdd" type="button">أضف خياراً آخر</button>
+    <p class="imghint">للسلعة التي يختلف سعرها بحسب الحجم أو الوزن أو الطول أو المقاس (ربع تولة وتولة، نصف كيلو وكيلو، متر و3 أمتار…) أضف كل خيار بسعره. والألوان التي لا تغيّر السعر تُكتب في التفاصيل. الكمية: تتابع بها ما بقي عندك، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ.</p>
     <div class="imgbox hide" id="imgBox"><img id="imgView" alt="صورة السلعة"><span id="imgLoad">جارٍ تحميل الصورة…</span></div>
     <div class="imgrow" id="imgRow">
       <span id="imgSt"></span>
@@ -275,7 +275,7 @@ function pLow(p) { return p.rows.some(isLow); }
 function stockTag(p) {
   var anyAv = p.rows.some(function (g) { return g.avail && !(tracked(g) && Number(g.qty) === 0); });
   if (!anyAv) return p.rows.every(function (g) { return tracked(g) && Number(g.qty) === 0; }) ? '<span class="tag out">نفدت</span>' : '<span class="tag off">غير متوفر</span>';
-  if (pLow(p)) return '<span class="tag low">' + (p.rows.length > 1 ? 'حجم قارب على النفاد' : 'قاربت على النفاد') + '</span>';
+  if (pLow(p)) return '<span class="tag low">' + (p.rows.length > 1 ? 'خيار قارب على النفاد' : 'قاربت على النفاد') + '</span>';
   return '<span class="tag">متوفر</span>';
 }
 function price(p) { return p === '' || p == null ? '—' : String(p); }
@@ -296,7 +296,7 @@ function render() {
     if (Q && p.key.indexOf(Q) < 0) continue;
     n++;
     var hasImg = p.rows.some(function (x) { return x.img; });
-    var sub = [g.cat, multi ? (p.rows.length === 2 ? 'حجمان' : p.rows.length <= 10 ? p.rows.length + ' أحجام' : p.rows.length + ' حجماً') : g.unit, multi || g.qty === '' || g.qty == null ? '' : 'المتبقي ' + g.qty, hasImg ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
+    var sub = [g.cat, multi ? (p.rows.length === 2 ? 'خياران' : p.rows.length <= 10 ? p.rows.length + ' خيارات' : p.rows.length + ' خياراً') : g.unit, multi || g.qty === '' || g.qty == null ? '' : 'المتبقي ' + g.qty, hasImg ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
     var prs = p.rows.map(function (x) { return x.price; }).filter(function (x) { return !(x === '' || x == null); });
     var ptxt = multi ? (prs.length ? 'من ' + Math.min.apply(null, prs) : '—') : price(g.price);
     h += '<button type="button" class="item" data-i="' + i + '"><span class="nm"><b>' + esc(p.key) + '</b><span>' + esc(sub) + '</span></span>'
@@ -316,7 +316,7 @@ function load() {
     render();
   });
 }
-// SZ: أحجام السلعة المفتوحة في النافذة. row: اسم صفها في الجدول إن كانت محفوظة.
+// SZ: خيارات السلعة المفتوحة في النافذة (ما يختلف سعره: حجم، وزن، طول، مقاس). row: اسم صفها في الجدول إن كانت محفوظة.
 var SZ = [];
 function v0(x) { return x === '' || x == null ? '' : x; }
 function readSizes() {
@@ -330,15 +330,15 @@ function drawSizes() {
   var multi = SZ.length > 1, h = '';
   for (var k = 0; k < SZ.length; k++) {
     var z = SZ[k];
-    h += '<div class="sz">' + (multi ? '<div class="szhd"><b>الحجم ' + (k + 1) + '</b><button type="button" class="szx" data-x="' + k + '">حذف هذا الحجم</button></div>' : '')
-      + '<div class="row2"><label class="f"><span>' + (multi ? 'الحجم (مثل: علبة كيلو)' : 'الوحدة أو الحجم') + '</span><input class="zU" maxlength="40" placeholder="قطعة، علبة كيلو…" value="' + esc(z.unit) + '"></label>'
+    h += '<div class="sz">' + (multi ? '<div class="szhd"><b>الخيار ' + (k + 1) + '</b><button type="button" class="szx" data-x="' + k + '">حذف هذا الخيار</button></div>' : '')
+      + '<div class="row2"><label class="f"><span>' + (multi ? 'الخيار (حجم، وزن، طول، مقاس)' : 'الوحدة') + '</span><input class="zU" maxlength="40" placeholder="' + (multi ? 'ربع تولة، علبة كيلو، 3 أمتار…' : 'قطعة، علبة، كيلو…') + '" value="' + esc(z.unit) + '"></label>'
       + '<label class="f"><span>السعر (ر.ع)</span><input class="zP" inputmode="decimal" placeholder="مثل 3.5" value="' + esc(v0(z.price)) + '"></label></div>'
       + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
       + '<label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input class="zM" inputmode="decimal" placeholder="بلا تخفيض" value="' + esc(v0(z.min)) + '"></label></div>'
       + '<label class="sw"><input type="checkbox" class="zA"' + (z.avail ? ' checked' : '') + '><span>متوفر الآن</span></label></div>';
   }
   el('szList').innerHTML = h;
-  el('szT').textContent = multi ? 'الأحجام والأسعار (' + SZ.length + ')' : 'الحجم والسعر';
+  el('szT').textContent = multi ? 'الخيارات والأسعار (' + SZ.length + ')' : 'السعر والوحدة';
 }
 function openForm(i) {
   CUR = i; DELARM = false;
@@ -363,7 +363,7 @@ function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; 
 function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
 el('bSzAdd').addEventListener('click', function () {
   if (BUSY) return; readSizes();
-  if (SZ.length >= 12) { toast('الحد 12 حجماً للسلعة.', true); return; }
+  if (SZ.length >= 12) { toast('الحد 12 خياراً للسلعة.', true); return; }
   SZ.push({ row: null, unit: '', price: '', qty: '', min: '', avail: true }); drawSizes();
   var u = el('szList').querySelectorAll('.zU'); u[u.length - 1].focus();
 });
@@ -383,12 +383,12 @@ el('frm').addEventListener('submit', function (e) {
   var isNew = CUR == null, p = isNew ? null : P[CUR];
   var name = isNew ? el('fName').value.replace(/\s+/g, ' ').trim() : p.key, cat = el('fCat').value.trim(), det = el('fDet').value.trim();
   if (!name) { toast('اكتب اسم السلعة.', true); el('fName').focus(); return; }
-  if (isNew && G.some(function (x) { return nkey(x.name) === nkey(name) || nkey(x.group) === nkey(name); })) { toast('توجد سلعة بهذا الاسم. افتحها وأضف الحجم الجديد داخلها.', true); return; }
+  if (isNew && G.some(function (x) { return nkey(x.name) === nkey(name) || nkey(x.group) === nkey(name); })) { toast('توجد سلعة بهذا الاسم. افتحها وأضف الخيار الجديد داخلها.', true); return; }
   var multi = SZ.length > 1, k, seen = {};
-  if (!SZ.length) { toast('أضف حجماً واحداً على الأقل.', true); return; }
+  if (!SZ.length) { toast('أضف خياراً واحداً على الأقل.', true); return; }
   for (k = 0; k < SZ.length; k++) {
-    if (multi && !SZ[k].unit) { toast('اكتب اسم الحجم ' + (k + 1) + ' (مثل: علبة كيلو).', true); return; }
-    if (multi && seen[nkey(SZ[k].unit)]) { toast('حجمان بالاسم نفسه: ' + SZ[k].unit, true); return; }
+    if (multi && !SZ[k].unit) { toast('اكتب الخيار ' + (k + 1) + ' (مثل: علبة كيلو، ربع تولة).', true); return; }
+    if (multi && seen[nkey(SZ[k].unit)]) { toast('خياران بالاسم نفسه: ' + SZ[k].unit, true); return; }
     seen[nkey(SZ[k].unit)] = 1;
   }
   var baseName = isNew ? name : p.base.name;
@@ -425,7 +425,7 @@ el('frm').addEventListener('submit', function (e) {
 });
 el('bDel').addEventListener('click', function () {
   if (BUSY || CUR == null) return;
-  if (!DELARM) { DELARM = true; el('bDel').textContent = P[CUR].rows.length > 1 ? 'اضغط مرة ثانية لحذف السلعة بكل أحجامها' : 'اضغط مرة ثانية لتأكيد الحذف'; return; }
+  if (!DELARM) { DELARM = true; el('bDel').textContent = P[CUR].rows.length > 1 ? 'اضغط مرة ثانية لحذف السلعة بكل خياراتها' : 'اضغط مرة ثانية لتأكيد الحذف'; return; }
   var ops = P[CUR].rows.map(function (r) { return { op: 'delete', item: { name: r.name } }; }); busy(true);
   runOps(ops, 0, function (err) {
     busy(false);
