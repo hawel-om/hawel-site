@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4A4F55">
+<title>اطلب عبر واتساب — نظام حوّل</title>
+<meta property="og:title" content="اطلب عبر واتساب">
+<meta property="og:description" content="محادثة مباشرة مع المتجر على واتساب، برسالة جاهزة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-height:1.6;-webkit-font-smoothing:antialiased;
+  background:#4A4F55 radial-gradient(120% 60% at 50% 0%,#5b6168 0%,#3f444a 55%,#33373c 100%) fixed;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+.card{width:100%;max-width:400px;background:#fff;border-radius:28px;padding:28px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28);position:relative}
+.store{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px}
+.av{width:64px;height:64px;border-radius:50%;background:#E3F8EB;color:#0F6B31;display:grid;place-items:center;font-weight:800;font-size:1.6rem;border:3px solid #25D366}
+.store b{font-weight:700;font-size:1.05rem}
+.store small{display:flex;align-items:center;gap:6px;color:#5d646b;font-size:.78rem;margin-top:-6px}
+.store small svg{width:14px;height:14px}
+.item{background:#F6F7F5;border:1px solid #E4E7E2;border-radius:20px;padding:16px;margin-bottom:18px}
+.item h1{margin:0;font-size:1.35rem;font-weight:800;line-height:1.35}
+.item .pr{margin-top:6px;font-weight:700;color:#0F6B31}
+.item .pr i{font-style:normal;font-weight:400;color:#5d646b;font-size:.85rem}
+.item .off{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:600;background:#EEF0EC;color:#4A4F55;border-radius:999px;padding:3px 12px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:18px;background:#25D366;color:#08200f;font:inherit;font-weight:800;font-size:1.08rem;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px rgba(37,211,102,.35);-webkit-tap-highlight-color:transparent}
+.go:active{transform:scale(.98)}
+.go svg{width:24px;height:24px}
+.pre{margin:14px 0 0;font-size:.82rem;color:#5d646b}
+.pre q{quotes:"«" "»";color:#1F2327;font-weight:600}
+.help{display:none;margin-top:16px;text-align:right;background:#FFF8E6;border:1px solid #F1DFA8;border-radius:16px;padding:14px 16px;font-size:.86rem;color:#5b4a14}
+.help.on{display:block}
+.help b{display:block;margin-bottom:4px;color:#3d3209}
+.help a{color:#0F6B31;font-weight:700}
+.sk{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,#eef0ec 25%,#f6f7f5 50%,#eef0ec 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin:6px auto}
+@keyframes sh{to{background-position:-200% 0}}
+.foot{margin-top:18px;display:flex;align-items:center;gap:8px;color:#C9CED3;font-size:.78rem;text-decoration:none}
+.foot svg{width:22px;height:22px}
+.err h1{font-size:1.15rem;margin:8px 0}
+.err p{color:#5d646b;margin:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <path d="M32 4C16.5 4 4 15.6 4 30c0 7 3 13.4 7.9 18.1L9 60l12.6-5.6C24.8 55.4 28.3 56 32 56c15.5 0 28-11.6 28-26S47.5 4 32 4z" fill="#25D366"/>
+    <path d="M20.5 15h23v27.5l-3.8-2.7-3.8 2.7-3.9-2.7-3.8 2.7-3.9-2.7-3.8 2.7z" fill="#fff"/>
+    <path d="M24.5 21h15M24.5 25.5h10" stroke="#C9D1CC" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 32.2l2.6 2.6 5-5.4M30 34.8l1 1 5-5.4" stroke="#34B7F1" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3z"/></symbol>
+  <symbol id="tk" viewBox="0 0 16 10"><path d="M1 5.2l2.6 2.6L9 2.2M6.4 7.8l.9.9 5.6-6.5" stroke="#34B7F1" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main class="card" id="card">
+  <div class="store">
+    <div class="av" id="av">·</div>
+    <div><b id="store"><span class="sk" style="width:140px"></span></b></div>
+    <small><svg><use href="#tk"/></svg> يرد على واتساب ليلاً ونهاراً</small>
+  </div>
+  <div class="item" id="itemBox" hidden>
+    <h1 id="item"></h1>
+    <div class="pr" id="price"></div>
+    <span class="off" id="off" hidden>غير متوفرة حالياً، اسأل المتجر عنها</span>
+  </div>
+  <a class="go" id="go" href="#" role="button"><svg><use href="#wa"/></svg> افتح المحادثة في واتساب</a>
+  <p class="pre" id="pre"></p>
+  <div class="help" id="help">
+    <b>لم يُفتح واتساب؟</b>
+    اضغط ⋯ في أعلى الشاشة، ثم اختر «افتح في المتصفح» أو «Open in browser»، ثم اضغط الزر مرة أخرى.
+    <div style="margin-top:8px">أو <a id="alt" href="#" rel="noopener">افتح المحادثة عبر موقع واتساب</a></div>
+  </div>
+</main>
+<a class="foot" href="https://hawel.om" rel="noopener"><svg><use href="#logo"/></svg> يعمل بنظام حوّل</a>
+
+<script>
+(function () {
+  var API = 'https://shoogp.app.n8n.cloud/webhook/hw-link-7c41e9a2d05b';
+  var raw = (location.search.slice(1) || location.hash.slice(1) || '').split('&')[0];
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  var code = raw.trim().toLowerCase();
+  var m = code.match(/^(\d{8})(?:-([0-9a-z]{4}))?$/);
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+
+  if (!m) {
+    $('card').innerHTML = '<div class="err"><svg width="56" height="56"><use href="#logo"/></svg><h1>الرابط غير مكتمل</h1><p>تأكد من نسخ الرابط كاملاً، أو اطلبه من المتجر مرة أخرى.</p></div>';
+    return;
+  }
+
+  var state = { phone: '968' + m[1], store: '', item: '' };
+
+  function om(n) {
+    if (n === null || n === undefined || isNaN(n)) return '';
+    return (Math.round(n * 1000) % 1000 === 0 ? String(Math.round(n)) : Number(n).toFixed(3)) + ' ر.ع';
+  }
+  function text() { return state.item ? 'السلام عليكم، أريد: ' + state.item : 'السلام عليكم'; }
+  function links() {
+    var t = encodeURIComponent(text());
+    var web = 'https://api.whatsapp.com/send?phone=' + state.phone + '&text=' + t;
+    var app = isAndroid
+      ? 'intent://send/?phone=' + state.phone + '&text=' + t + '#Intent;scheme=whatsapp;S.browser_fallback_url=' + encodeURIComponent(web) + ';end'
+      : 'whatsapp://send?phone=' + state.phone + '&text=' + t;
+    $('go').href = app;
+    $('alt').href = web;
+    $('pre').innerHTML = 'سيفتح واتساب ورسالتك جاهزة: <q></q><br>اضغط زر الإرسال فيه.';
+    $('pre').querySelector('q').textContent = text();
+  }
+  function paint(d) {
+    state.store = (d && d.store) || '';
+    if (d && d.phone) state.phone = String(d.phone);
+    $('store').textContent = state.store || 'المتجر على واتساب';
+    $('av').textContent = (state.store.replace(/^(متجر|محل|دار)\s+/, '').trim().charAt(0)) || '·';
+    if (state.store) document.title = state.store + ' — اطلب عبر واتساب';
+    if (d && d.item) {
+      state.item = d.item;
+      $('item').textContent = d.item;
+      var p = om(d.price);
+      $('price').innerHTML = p ? (d.many ? '<i>يبدأ من</i> ' : '') + p + (d.unit && !d.many ? ' <i>/ ' + d.unit.replace(/[<>&]/g, '') + '</i>' : '') : '';
+      $('off').hidden = d.available !== false;
+      $('itemBox').hidden = false;
+    }
+    links();
+  }
+
+  links();
+  var done = false;
+  var timer = setTimeout(function () { if (!done) paint(null); }, 6000);
+  fetch(API + '?c=' + encodeURIComponent(code), { credentials: 'omit' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { done = true; clearTimeout(timer); paint(d && d.ok ? d : null); })
+    .catch(function () { done = true; clearTimeout(timer); paint(null); });
+
+  $('go').addEventListener('click', function () {
+    var t0 = Date.now();
+    setTimeout(function () {
+      if (document.visibilityState === 'visible' && Date.now() - t0 < 4000) $('help').classList.add('on');
+    }, 1800);
+  });
+})();
+</script>
+</body>
+</html>
