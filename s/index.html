@@ -84,10 +84,12 @@ body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-h
 <script>
 (function () {
   var API = 'https://shoogp.app.n8n.cloud/webhook/hw-link-7c41e9a2d05b';
-  var raw = (location.search.slice(1) || location.hash.slice(1) || '').split('&')[0];
+  // إنستقرام ومنصات أخرى قد تعدّل الرابط: تضيف «=» بعد الرمز، أو معاملات تتبّع مثل fbclid وigsh.
+  // فيُلتقط الرمز (٨ أرقام ثم «-» وأربع خانات) من أي مكان في الرابط.
+  var raw = (location.search || '') + ' ' + (location.hash || '');
   try { raw = decodeURIComponent(raw); } catch (e) {}
-  var code = raw.trim().toLowerCase();
-  var m = code.match(/^(\d{8})(?:-([0-9a-z]{4}))?$/);
+  var m = raw.toLowerCase().match(/(?:^|[?&#\s])(\d{8})(?:-([0-9a-z]{4}))?(?=$|[=&#\s])/);
+  var code = m ? m[1] + (m[2] ? '-' + m[2] : '') : '';
   var $ = function (id) { return document.getElementById(id); };
   var ua = navigator.userAgent || '';
   var isAndroid = /Android/i.test(ua);
