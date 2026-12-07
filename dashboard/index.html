@@ -53,7 +53,11 @@ button,input,textarea{font:inherit;color:inherit}
 .sw input{width:22px;height:22px;accent-color:#25D366}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .acts .sp{flex:1}
-#bSize{width:100%;margin-bottom:14px}
+.szt{margin:6px 0 10px;font-size:.95rem}
+.sz{border:1px solid #E4E7E2;border-radius:16px;padding:12px 12px 2px;margin-bottom:10px;background:#FAFBF9}
+.szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
+.szx{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
+#bSzAdd{width:100%;margin-bottom:12px}
 .toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#1F2327;color:#fff;border-radius:14px;padding:12px 18px;font-size:.9rem;z-index:20;display:none;max-width:90vw;text-align:center}
 .toast.on{display:block}
 .toast.bad{background:#B3261E}
@@ -163,20 +167,13 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="veil">
   <form class="sheet" id="frm" autocomplete="off">
     <h2 id="fT"></h2>
-    <p class="imghint hide" id="sizeHint"></p>
     <label class="f"><span>اسم السلعة</span><input id="fName" maxlength="80"></label>
-    <div class="row2">
-      <label class="f"><span>السعر (ر.ع)</span><input id="fPrice" inputmode="decimal" placeholder="مثل 3.5"></label>
-      <label class="f"><span>الوحدة</span><input id="fUnit" maxlength="40" placeholder="قطعة، علبة…"></label>
-    </div>
-    <div class="row2">
-      <label class="f"><span>الكمية (اختياري)</span><input id="fQty" inputmode="numeric" placeholder="بلا متابعة"></label>
-      <label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input id="fMin" inputmode="decimal" placeholder="بلا تخفيض"></label>
-    </div>
-    <p class="imghint">الكمية: تتابع بها ما بقي عندك، ويخبر المساعد الزبون به، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد السلعة به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ. ومن لم يكاسر يدفع السعر المعلن.</p>
     <label class="f"><span>القسم</span><input id="fCat" maxlength="40"></label>
-    <label class="f"><span>التفاصيل (مقاسات، ألوان…)</span><textarea id="fDet" rows="3" maxlength="400"></textarea></label>
-    <label class="sw"><input type="checkbox" id="fAv"><span>متوفر الآن</span></label>
+    <label class="f"><span>التفاصيل (ألوان، مكوّنات…)</span><textarea id="fDet" rows="3" maxlength="400"></textarea></label>
+    <h3 class="szt" id="szT">الحجم والسعر</h3>
+    <div id="szList"></div>
+    <button class="btn line" id="bSzAdd" type="button">أضف حجماً آخر</button>
+    <p class="imghint">للسلعة التي تُباع بأكثر من حجم أو عبوة (نصف كيلو، كيلو، 3 كيلو…) أضف كل حجم بسعره. الكمية: تتابع بها ما بقي عندك، والصفر يعني غير متوفر. أقل سعر: لا يراه الزبون. إن وضعته فقد يبيع المساعد به أو بسعر بينه وبين السعر المعلن لمن يكاسر، ويُقبل إيصاله بذلك المبلغ.</p>
     <div class="imgbox hide" id="imgBox"><img id="imgView" alt="صورة السلعة"><span id="imgLoad">جارٍ تحميل الصورة…</span></div>
     <div class="imgrow" id="imgRow">
       <span id="imgSt"></span>
@@ -185,7 +182,6 @@ button,input,textarea{font:inherit;color:inherit}
       <input id="fImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة السلعة">
     </div>
     <p class="imghint" id="imgHint">صورة المنتج وحده، بلا أشخاص. JPG أو PNG.</p>
-    <button class="btn line hide" id="bSize" type="button">أضف حجماً آخر من هذه السلعة</button>
     <div class="acts">
       <button class="btn" id="bSave" type="submit">حفظ</button>
       <button class="btn line" id="bCancel" type="button">إلغاء</button>
@@ -261,89 +257,179 @@ function needLink(reason) {
 var LOWKEY = '__low', LOWMAX = 3;
 function tracked(g) { return !(g.qty === '' || g.qty == null); }
 function isLow(g) { return tracked(g) && Number(g.qty) <= LOWMAX; }
-function stockTag(g) {
-  if (tracked(g) && Number(g.qty) === 0) return '<span class="tag out">نفدت</span>';
-  if (!g.avail) return '<span class="tag off">غير متوفر</span>';
-  if (isLow(g)) return '<span class="tag low">قاربت على النفاد</span>';
+// السلعة قد يكون لها أكثر من حجم: كل حجم صف في الجدول، وتجمعها خانة «السلعة» (group). P: السلع كما يراها التاجر.
+var P = [];
+function buildP() {
+  var map = {}, i; P = [];
+  for (i = 0; i < G.length; i++) {
+    var g = G[i], k = g.group || g.name;
+    if (!map[k]) { map[k] = { key: k, rows: [], base: null }; P.push(map[k]); }
+    map[k].rows.push(g);
+  }
+  for (i = 0; i < P.length; i++) {
+    var pr = P[i]; pr.base = pr.rows[0];
+    for (var j = 0; j < pr.rows.length; j++) { if (pr.rows[j].name === pr.key) pr.base = pr.rows[j]; }
+  }
+}
+function pLow(p) { return p.rows.some(isLow); }
+function stockTag(p) {
+  var anyAv = p.rows.some(function (g) { return g.avail && !(tracked(g) && Number(g.qty) === 0); });
+  if (!anyAv) return p.rows.every(function (g) { return tracked(g) && Number(g.qty) === 0; }) ? '<span class="tag out">نفدت</span>' : '<span class="tag off">غير متوفر</span>';
+  if (pLow(p)) return '<span class="tag low">' + (p.rows.length > 1 ? 'حجم قارب على النفاد' : 'قاربت على النفاد') + '</span>';
   return '<span class="tag">متوفر</span>';
 }
 function price(p) { return p === '' || p == null ? '—' : String(p); }
 function render() {
   var cats = [], i;
-  for (i = 0; i < G.length; i++) { if (G[i].cat && cats.indexOf(G[i].cat) < 0) cats.push(G[i].cat); }
+  for (i = 0; i < P.length; i++) { var c0 = P[i].base.cat; if (c0 && cats.indexOf(c0) < 0) cats.push(c0); }
   var nLow = 0;
-  for (i = 0; i < G.length; i++) { if (isLow(G[i])) nLow++; }
+  for (i = 0; i < P.length; i++) { if (pLow(P[i])) nLow++; }
   if (!nLow && CAT === LOWKEY) CAT = '';
   var ch = '<button type="button" class="chip' + (CAT === '' ? ' on' : '') + '" data-c="">الكل</button>';
   if (nLow) ch += '<button type="button" class="chip' + (CAT === LOWKEY ? ' on' : '') + '" data-c="' + LOWKEY + '">القليل والنافد (' + nLow + ')</button>';
   for (i = 0; i < cats.length; i++) ch += '<button type="button" class="chip' + (CAT === cats[i] ? ' on' : '') + '" data-c="' + esc(cats[i]) + '">' + esc(cats[i]) + '</button>';
   el('chips').innerHTML = ch;
   var h = '', n = 0;
-  for (i = 0; i < G.length; i++) {
-    var g = G[i];
-    if (CAT === LOWKEY ? !isLow(g) : (CAT && g.cat !== CAT)) continue;
-    if (Q && g.name.indexOf(Q) < 0) continue;
+  for (i = 0; i < P.length; i++) {
+    var p = P[i], g = p.base, multi = p.rows.length > 1;
+    if (CAT === LOWKEY ? !pLow(p) : (CAT && g.cat !== CAT)) continue;
+    if (Q && p.key.indexOf(Q) < 0) continue;
     n++;
-    var sub = [g.cat, g.unit, g.qty === '' || g.qty == null ? '' : 'المتبقي ' + g.qty, g.img ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
-    h += '<button type="button" class="item" data-i="' + i + '"><span class="nm"><b>' + esc(g.name) + '</b><span>' + esc(sub) + '</span></span>'
-      + stockTag(g)
-      + '<span class="pr">' + esc(price(g.price)) + ' <i>ر.ع</i></span></button>';
+    var hasImg = p.rows.some(function (x) { return x.img; });
+    var sub = [g.cat, multi ? (p.rows.length === 2 ? 'حجمان' : p.rows.length <= 10 ? p.rows.length + ' أحجام' : p.rows.length + ' حجماً') : g.unit, multi || g.qty === '' || g.qty == null ? '' : 'المتبقي ' + g.qty, hasImg ? 'لها صورة' : ''].filter(function (x) { return x; }).join(' · ');
+    var prs = p.rows.map(function (x) { return x.price; }).filter(function (x) { return !(x === '' || x == null); });
+    var ptxt = multi ? (prs.length ? 'من ' + Math.min.apply(null, prs) : '—') : price(g.price);
+    h += '<button type="button" class="item" data-i="' + i + '"><span class="nm"><b>' + esc(p.key) + '</b><span>' + esc(sub) + '</span></span>'
+      + stockTag(p)
+      + '<span class="pr">' + esc(ptxt) + ' <i>ر.ع</i></span></button>';
   }
   el('list').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا توجد سلع مطابقة.</p></div>';
-  el('cnt').textContent = G.length + ' من ' + MAX + ' سلعة' + (n !== G.length ? ' · المعروض ' + n : '');
-  el('bAdd').disabled = G.length >= MAX;
+  el('cnt').textContent = P.length + ' من ' + MAX + ' سلعة' + (n !== P.length ? ' · المعروض ' + n : '');
+  el('bAdd').disabled = P.length >= MAX;
 }
 function load() {
   return call({ op: 'list', tok: S }).then(function (d) {
     if (!d.ok) { needLink('انتهت الجلسة'); return; }
-    G = d.goods || []; MAX = d.max || 150;
+    G = d.goods || []; MAX = d.max || 150; buildP();
     el('sName').textContent = d.store || 'لوحة المتجر';
     el('vMsg').className = 'wrap hide'; el('vApp').className = '';
     render();
   });
 }
-function openForm(i, from) {
+// SZ: أحجام السلعة المفتوحة في النافذة. row: اسم صفها في الجدول إن كانت محفوظة.
+var SZ = [];
+function v0(x) { return x === '' || x == null ? '' : x; }
+function readSizes() {
+  var bl = el('szList').querySelectorAll('.sz');
+  for (var k = 0; k < bl.length && k < SZ.length; k++) {
+    SZ[k].unit = bl[k].querySelector('.zU').value.replace(/\s+/g, ' ').trim(); SZ[k].price = bl[k].querySelector('.zP').value.trim().replace(',', '.');
+    SZ[k].qty = bl[k].querySelector('.zQ').value.trim(); SZ[k].min = bl[k].querySelector('.zM').value.trim().replace(',', '.'); SZ[k].avail = bl[k].querySelector('.zA').checked;
+  }
+}
+function drawSizes() {
+  var multi = SZ.length > 1, h = '';
+  for (var k = 0; k < SZ.length; k++) {
+    var z = SZ[k];
+    h += '<div class="sz">' + (multi ? '<div class="szhd"><b>الحجم ' + (k + 1) + '</b><button type="button" class="szx" data-x="' + k + '">حذف هذا الحجم</button></div>' : '')
+      + '<div class="row2"><label class="f"><span>' + (multi ? 'الحجم (مثل: علبة كيلو)' : 'الوحدة أو الحجم') + '</span><input class="zU" maxlength="40" placeholder="قطعة، علبة كيلو…" value="' + esc(z.unit) + '"></label>'
+      + '<label class="f"><span>السعر (ر.ع)</span><input class="zP" inputmode="decimal" placeholder="مثل 3.5" value="' + esc(v0(z.price)) + '"></label></div>'
+      + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
+      + '<label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input class="zM" inputmode="decimal" placeholder="بلا تخفيض" value="' + esc(v0(z.min)) + '"></label></div>'
+      + '<label class="sw"><input type="checkbox" class="zA"' + (z.avail ? ' checked' : '') + '><span>متوفر الآن</span></label></div>';
+  }
+  el('szList').innerHTML = h;
+  el('szT').textContent = multi ? 'الأحجام والأسعار (' + SZ.length + ')' : 'الحجم والسعر';
+}
+function openForm(i) {
   CUR = i; DELARM = false;
-  // from: سلعة موجودة يُضاف منها حجم آخر. تُنسخ بياناتها العامة، ويكتب التاجر الوحدة والسعر الجديدين.
-  var g = i == null ? (from ? { name: from.name + ' ', price: '', unit: '', cat: from.cat, details: from.details, avail: true, qty: '', min: '' } : { name: '', price: '', unit: '', cat: CAT === LOWKEY ? '' : CAT, details: '', avail: true, qty: '', min: '' }) : G[i];
-  el('fT').textContent = i == null ? (from ? 'حجم آخر من: ' + from.name : 'سلعة جديدة') : 'تعديل السلعة';
-  el('bSize').className = i == null ? 'btn line hide' : 'btn line';
-  el('sizeHint').className = from ? 'imghint' : 'imghint hide';
-  el('sizeHint').textContent = from ? 'أضف الحجم إلى الاسم ليتميّز، مثل: «' + from.name + ' كيلو». ثم اكتب وحدته وسعره. القسم والتفاصيل منسوخان، والصورة تُضاف بعد الحفظ.' : '';
-  el('fName').value = g.name; el('fName').readOnly = i != null;
-  el('fPrice').value = g.price === '' || g.price == null ? '' : g.price;
-  el('fQty').value = g.qty === '' || g.qty == null ? '' : g.qty; el('fMin').value = g.min === '' || g.min == null ? '' : g.min;
-  el('fUnit').value = g.unit; el('fCat').value = g.cat; el('fDet').value = g.details; el('fAv').checked = !!g.avail;
-  el('bDel').className = i == null ? 'btn danger hide' : 'btn danger'; el('bDel').textContent = 'حذف';
-  el('imgRow').className = i == null ? 'imgrow hide' : 'imgrow'; el('imgHint').className = i == null ? 'imghint hide' : 'imghint';
+  var p = i == null ? null : P[i];
+  var g = p ? p.base : { cat: CAT === LOWKEY ? '' : CAT, details: '' };
+  el('fT').textContent = p ? 'تعديل السلعة' : 'سلعة جديدة';
+  el('fName').value = p ? p.key : ''; el('fName').readOnly = !!p;
+  el('fCat').value = g.cat; el('fDet').value = g.details;
+  SZ = p ? p.rows.map(function (r) { return { row: r.name, unit: r.unit, price: r.price, qty: r.qty, min: r.min, avail: !!r.avail }; }) : [{ row: null, unit: '', price: '', qty: '', min: '', avail: true }];
+  // حجم السلعة الأساسي (الصف الذي يحمل اسمها) يُعرض أولاً.
+  if (p) SZ.sort(function (a, b) { return (a.row === p.base.name ? 0 : 1) - (b.row === p.base.name ? 0 : 1); });
+  drawSizes();
+  el('bDel').className = p ? 'btn danger' : 'btn danger hide'; el('bDel').textContent = 'حذف';
+  el('imgRow').className = p ? 'imgrow' : 'imgrow hide'; el('imgHint').className = p ? 'imghint' : 'imghint hide';
   clearPhoto();
-  if (i != null) { imgState(!!g.img); if (g.img) showPhoto(g.name); }
+  if (p) { imgState(!!p.base.img); if (p.base.img) showPhoto(p.base.name); }
   el('veil').className = 'veil on';
-  (i == null ? el('fName') : el('fPrice')).focus();
+  (p ? el('szList').querySelector('.zP') : el('fName')).focus();
 }
 function closeForm() { el('veil').className = 'veil'; CUR = null; clearPhoto(); }
-function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
+function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSzAdd').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
 function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
+el('bSzAdd').addEventListener('click', function () {
+  if (BUSY) return; readSizes();
+  if (SZ.length >= 12) { toast('الحد 12 حجماً للسلعة.', true); return; }
+  SZ.push({ row: null, unit: '', price: '', qty: '', min: '', avail: true }); drawSizes();
+  var u = el('szList').querySelectorAll('.zU'); u[u.length - 1].focus();
+});
+el('szList').addEventListener('click', function (e) {
+  var b = e.target.closest('.szx'); if (!b || BUSY) return;
+  readSizes(); SZ.splice(Number(b.getAttribute('data-x')), 1); drawSizes();
+});
+// ينفّذ عمليات الحفظ واحدة بعد الأخرى، ويتوقف عند أول خطأ.
+function runOps(ops, k, done) {
+  if (k >= ops.length) { done(null); return; }
+  call({ op: ops[k].op, tok: S, item: ops[k].item }).then(function (d) { if (!d.ok) { done(d.error || 'لم يُحفظ.'); return; } runOps(ops, k + 1, done); });
+}
+function nkey(t) { return String(t || '').replace(/[ً-ْـ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ +/g, ' ').trim(); }
 el('frm').addEventListener('submit', function (e) {
   e.preventDefault(); if (BUSY) return;
-  var it = { name: el('fName').value.trim(), price: el('fPrice').value.trim().replace(',', '.'), unit: el('fUnit').value.trim(), cat: el('fCat').value.trim(), details: el('fDet').value.trim(), avail: el('fAv').checked, qty: el('fQty').value.trim(), min: el('fMin').value.trim().replace(',', '.'), isNew: CUR == null };
-  if (!it.name) { toast('اكتب اسم السلعة.', true); return; }
-  if (it.isNew && G.some(function (x) { return String(x.name).trim() === it.name; })) { toast('هذا الاسم موجود. أضف الحجم إلى الاسم ليتميّز.', true); el('fName').focus(); return; }
+  readSizes();
+  var isNew = CUR == null, p = isNew ? null : P[CUR];
+  var name = isNew ? el('fName').value.replace(/\s+/g, ' ').trim() : p.key, cat = el('fCat').value.trim(), det = el('fDet').value.trim();
+  if (!name) { toast('اكتب اسم السلعة.', true); el('fName').focus(); return; }
+  if (isNew && G.some(function (x) { return nkey(x.name) === nkey(name) || nkey(x.group) === nkey(name); })) { toast('توجد سلعة بهذا الاسم. افتحها وأضف الحجم الجديد داخلها.', true); return; }
+  var multi = SZ.length > 1, k, seen = {};
+  if (!SZ.length) { toast('أضف حجماً واحداً على الأقل.', true); return; }
+  for (k = 0; k < SZ.length; k++) {
+    if (multi && !SZ[k].unit) { toast('اكتب اسم الحجم ' + (k + 1) + ' (مثل: علبة كيلو).', true); return; }
+    if (multi && seen[nkey(SZ[k].unit)]) { toast('حجمان بالاسم نفسه: ' + SZ[k].unit, true); return; }
+    seen[nkey(SZ[k].unit)] = 1;
+  }
+  var baseName = isNew ? name : p.base.name;
+  var hadGroup = !isNew && p.rows.some(function (r) { return !!r.group; });
+  var grp = multi ? name : (hadGroup ? '' : undefined);
+  var bi = 0;
+  for (k = 0; k < SZ.length; k++) { if (SZ[k].row === baseName) bi = k; }
+  var adds = [], baseOp = null, upds = [], dels = [], kept = {};
+  kept[baseName] = 1;
+  for (k = 0; k < SZ.length; k++) {
+    var z = SZ[k], it = { price: z.price, unit: z.unit, cat: cat, details: det, avail: z.avail, qty: z.qty, min: z.min };
+    if (grp !== undefined) it.group = grp;
+    if (k === bi) {
+      it.name = baseName; it.isNew = isNew; baseOp = { op: 'save', item: it };
+      // حُذف الحجم الأساسي وحلّ هذا الحجم محلّه في صفّه: يُحذف صفّه القديم.
+      if (z.row && z.row !== baseName) dels.push(z.row);
+    } else {
+      var nm = name + ' (' + z.unit + ')';
+      it.name = nm;
+      if (z.row && nkey(z.row) === nkey(nm)) { it.isNew = false; upds.push({ op: 'save', item: it }); kept[z.row] = 1; }
+      else { it.isNew = true; adds.push({ op: 'save', item: it }); if (z.row) dels.push(z.row); }
+    }
+  }
+  if (!isNew) p.rows.forEach(function (r) { if (!kept[r.name] && dels.indexOf(r.name) < 0 && !SZ.some(function (z) { return z.row === r.name; })) dels.push(r.name); });
+  // الترتيب: الإضافات أولاً، ثم الصف الأساسي، ثم التعديلات، ثم الحذف. فلا يُحذف شيء قبل أن يُحفظ بديله.
+  var ops = (isNew ? [baseOp].concat(adds) : adds.concat([baseOp])).concat(upds, dels.map(function (n) { return { op: 'delete', item: { name: n } }; }));
   busy(true);
-  call({ op: 'save', tok: S, item: it }).then(function (d) {
+  runOps(ops, 0, function (err) {
     busy(false);
-    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); return; }
+    if (err) { if (err.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(err, true); load(); return; }
     closeForm(); toast('تم الحفظ. يراه المساعد على واتساب الآن.');
     load();
   });
 });
 el('bDel').addEventListener('click', function () {
   if (BUSY || CUR == null) return;
-  if (!DELARM) { DELARM = true; el('bDel').textContent = 'اضغط مرة ثانية لتأكيد الحذف'; return; }
-  var nm = G[CUR].name; busy(true);
-  call({ op: 'delete', tok: S, item: { name: nm } }).then(function (d) {
+  if (!DELARM) { DELARM = true; el('bDel').textContent = P[CUR].rows.length > 1 ? 'اضغط مرة ثانية لحذف السلعة بكل أحجامها' : 'اضغط مرة ثانية لتأكيد الحذف'; return; }
+  var ops = P[CUR].rows.map(function (r) { return { op: 'delete', item: { name: r.name } }; }); busy(true);
+  runOps(ops, 0, function (err) {
     busy(false);
-    if (!d.ok) { toast(d.error || 'لم يُحذف.', true); return; }
+    if (err) { toast(err, true); load(); return; }
     closeForm(); toast('حُذفت السلعة.'); load();
   });
 });
@@ -352,22 +438,22 @@ el('fImg').addEventListener('change', function () {
   var f = el('fImg').files && el('fImg').files[0];
   if (!f || BUSY || CUR == null) return;
   if (f.size > 5 * 1024 * 1024) { toast('الصورة أكبر من 5 ميجابايت.', true); return; }
-  var idx = CUR, nm = G[idx].name;
+  var idx = CUR, bs = P[idx].base, nm = bs.name;
   var fd = new FormData(); fd.append('op', 'image'); fd.append('tok', S); fd.append('name', nm); fd.append('data', f, f.name);
   busy(true); el('bSave').textContent = 'حفظ'; el('bImg').textContent = 'جارٍ فحص الصورة…';
   fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); })
     .catch(function () { return { ok: false, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
     .then(function (d) {
       busy(false);
-      if (!d.ok) { imgState(!!G[idx].img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُرفع الصورة.', true); return; }
-      if (d.saved) { G[idx].img = true; imgState(true); render(); toast(d.msg || 'حُفظت الصورة.'); if (CUR === idx) showPhoto(nm); }
-      else { imgState(!!G[idx].img); el('imgSt').textContent = d.msg || 'لم تُقبل الصورة.'; toast('لم تُقبل الصورة.', true); }
+      if (!d.ok) { imgState(!!bs.img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُرفع الصورة.', true); return; }
+      if (d.saved) { bs.img = true; imgState(true); render(); toast(d.msg || 'حُفظت الصورة.'); if (CUR === idx) showPhoto(nm); }
+      else { imgState(!!bs.img); el('imgSt').textContent = d.msg || 'لم تُقبل الصورة.'; toast('لم تُقبل الصورة.', true); }
     });
 });
 el('bImgDel').addEventListener('click', function () {
   if (BUSY || CUR == null) return;
   if (!IMGDELARM) { IMGDELARM = true; el('bImgDel').textContent = 'اضغط مرة ثانية لتأكيد حذف الصورة'; return; }
-  var idx = CUR, g = G[idx];
+  var idx = CUR, g = P[idx].base;
   busy(true); el('bSave').textContent = 'حفظ'; el('bImgDel').textContent = 'جارٍ الحذف…';
   call({ op: 'confirm', tok: S, item: { delimg: true, name: g.name } }).then(function (d) {
     if (!d.ok) { busy(false); imgState(!!g.img); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُحذف الصورة.', true); return; }
@@ -378,12 +464,6 @@ el('bImgDel').addEventListener('click', function () {
 el('bCancel').addEventListener('click', closeForm);
 el('veil').addEventListener('click', function (e) { if (e.target === el('veil')) closeForm(); });
 el('bAdd').addEventListener('click', function () { openForm(null); });
-el('bSize').addEventListener('click', function () {
-  if (BUSY || CUR == null) return;
-  var src = { name: G[CUR].name, cat: el('fCat').value.trim(), details: el('fDet').value.trim() };
-  clearPhoto(); openForm(null, src);
-  var n = el('fName'); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {}
-});
 el('q').addEventListener('input', function () { Q = el('q').value.trim(); render(); });
 el('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; CAT = b.getAttribute('data-c') || ''; render(); });
 el('list').addEventListener('click', function (e) { var b = e.target.closest('.item'); if (!b) return; openForm(Number(b.getAttribute('data-i'))); });
