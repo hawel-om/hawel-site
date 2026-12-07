@@ -58,6 +58,11 @@ button,input,textarea{font:inherit;color:inherit}
 .szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
 .szx{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
 #bSzAdd{width:100%;margin-bottom:12px}
+.lnk{border:1px solid #CDEFD9;background:#F2FBF5;border-radius:16px;padding:12px 12px 4px;margin:6px 0 14px}
+.lnk>span{display:block;font-size:.85rem;font-weight:700;color:#0F6B31;margin-bottom:8px}
+.lnkrow{display:flex;gap:8px;flex-wrap:wrap}
+.lnkrow .btn{flex:1}
+.lnkrow input{flex:1 1 100%;min-height:44px;border:1px solid #C9CED3;border-radius:12px;padding:8px 12px;background:#fff;font-size:.85rem;color:#1F2327}
 .toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#1F2327;color:#fff;border-radius:14px;padding:12px 18px;font-size:.9rem;z-index:20;display:none;max-width:90vw;text-align:center}
 .toast.on{display:block}
 .toast.bad{background:#B3261E}
@@ -182,6 +187,15 @@ button,input,textarea{font:inherit;color:inherit}
       <input id="fImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة السلعة">
     </div>
     <p class="imghint" id="imgHint">صورة المنتج وحده، بلا أشخاص. JPG أو PNG.</p>
+    <div class="lnk hide" id="lnkBox">
+      <span>رابط السلعة</span>
+      <div class="lnkrow">
+        <input id="lnkUrl" readonly dir="ltr" aria-label="رابط السلعة">
+        <button class="btn line" id="bLnkCopy" type="button">نسخ</button>
+        <button class="btn line" id="bLnkShare" type="button">مشاركة</button>
+      </div>
+      <p class="imghint">ضعه في ملصق الرابط في قصة إنستقرام، أو أرسله لزبون في الرسائل الخاصة. من يضغطه يُفتح له واتساب متجرك واسم السلعة جاهز في الرسالة.</p>
+    </div>
     <div class="acts">
       <button class="btn" id="bSave" type="submit">حفظ</button>
       <button class="btn line" id="bCancel" type="button">إلغاء</button>
@@ -312,6 +326,7 @@ function load() {
     if (!d.ok) { needLink('انتهت الجلسة'); return; }
     G = d.goods || []; MAX = d.max || 150; buildP();
     el('sName').textContent = d.store || 'لوحة المتجر';
+    PHONE = String(d.phone || '').replace(/\D/g, '');
     el('vMsg').className = 'wrap hide'; el('vApp').className = '';
     render();
   });
@@ -355,9 +370,31 @@ function openForm(i) {
   el('imgRow').className = p ? 'imgrow' : 'imgrow hide'; el('imgHint').className = p ? 'imghint' : 'imghint hide';
   clearPhoto();
   if (p) { imgState(!!p.base.img); if (p.base.img) showPhoto(p.base.name); }
+  showLink(p ? p.key : '');
   el('veil').className = 'veil on';
   (p ? el('szList').querySelector('.zP') : el('fName')).focus();
 }
+// رابط السلعة القصير: صفحة hawel.om/s تفتح واتساب المتجر برسالة جاهزة باسم السلعة.
+// بصمة الاسم نفسها في المحرّك (عقدة «رابط السلعة») وفي مسار «حوّل — الرابط القصير»؛ أي تغيير هنا يُغيَّر هناك.
+var PHONE = '';
+function hcode(name) { var h = 5381, s = String(name || '').trim(); for (var i = 0; i < s.length; i++) { var cp = s.codePointAt(i); if (cp > 0xffff) i++; h = ((Math.imul(h, 33) >>> 0) ^ cp) >>> 0; } return ('0000' + h.toString(36)).slice(-4); }
+function itemLink(name) { return PHONE.length >= 8 && name ? 'https://hawel.om/s/?' + PHONE.slice(-8) + '-' + hcode(name) : ''; }
+function showLink(name) {
+  var u = itemLink(name);
+  el('lnkBox').className = u ? 'lnk' : 'lnk hide';
+  el('lnkUrl').value = u;
+}
+el('bLnkCopy').addEventListener('click', function () {
+  var u = el('lnkUrl').value; if (!u) return;
+  var ok = function () { toast('نُسخ رابط السلعة.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { el('lnkUrl').select(); document.execCommand('copy'); ok(); });
+  else { el('lnkUrl').select(); document.execCommand('copy'); ok(); }
+});
+el('bLnkShare').addEventListener('click', function () {
+  var u = el('lnkUrl').value; if (!u) return;
+  if (navigator.share) navigator.share({ url: u }).catch(function () {});
+  else el('bLnkCopy').click();
+});
 function closeForm() { el('veil').className = 'veil'; CUR = null; clearPhoto(); }
 function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSzAdd').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
 function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }

@@ -32,6 +32,7 @@ body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-h
 .item .off{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:600;background:#EEF0EC;color:#4A4F55;border-radius:999px;padding:3px 12px}
 .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:18px;background:#25D366;color:#08200f;font:inherit;font-weight:800;font-size:1.08rem;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px rgba(37,211,102,.35);-webkit-tap-highlight-color:transparent}
 .go:active{transform:scale(.98)}
+.go.wait{background:#B9EFCD;box-shadow:none;pointer-events:none;color:#2c5a3c}
 .go svg{width:24px;height:24px}
 .pre{margin:14px 0 0;font-size:.82rem;color:#5d646b}
 .pre q{quotes:"«" "»";color:#1F2327;font-weight:600}
@@ -70,7 +71,7 @@ body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-h
     <div class="pr" id="price"></div>
     <span class="off" id="off" hidden>غير متوفرة حالياً، اسأل المتجر عنها</span>
   </div>
-  <a class="go" id="go" href="#" role="button"><svg><use href="#wa"/></svg> افتح المحادثة في واتساب</a>
+  <a class="go wait" id="go" href="#" role="button" aria-disabled="true"><svg><use href="#wa"/></svg> <span id="goT">جارٍ تجهيز المحادثة…</span></a>
   <p class="pre" id="pre"></p>
   <div class="help" id="help">
     <b>لم يُفتح واتساب؟</b>
@@ -129,15 +130,17 @@ body{margin:0;font-family:'Alexandria',system-ui,sans-serif;color:#1F2327;line-h
       $('itemBox').hidden = false;
     }
     links();
+    $('go').classList.remove('wait'); $('go').removeAttribute('aria-disabled');
+    $('goT').textContent = 'افتح المحادثة في واتساب';
   }
 
   links();
   var done = false;
-  var timer = setTimeout(function () { if (!done) paint(null); }, 6000);
+  var timer = setTimeout(function () { if (!done) { done = true; paint(null); } }, 9000);
   fetch(API + '?c=' + encodeURIComponent(code), { credentials: 'omit' })
     .then(function (r) { return r.json(); })
-    .then(function (d) { done = true; clearTimeout(timer); paint(d && d.ok ? d : null); })
-    .catch(function () { done = true; clearTimeout(timer); paint(null); });
+    .then(function (d) { if (done) return; done = true; clearTimeout(timer); paint(d && d.ok ? d : null); })
+    .catch(function () { if (done) return; done = true; clearTimeout(timer); paint(null); });
 
   $('go').addEventListener('click', function () {
     var t0 = Date.now();
