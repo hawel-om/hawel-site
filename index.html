@@ -185,6 +185,7 @@
 
   @media(min-width:760px){
     .cards{grid-template-columns:repeat(2,1fr)}
+    .cards>.card:nth-child(5){grid-column:span 2}
     .steps{grid-template-columns:repeat(3,1fr)}
     .try{grid-template-columns:1.4fr 1fr;padding:56px 54px}
     .try .btn{justify-self:end}
@@ -194,7 +195,9 @@
     .hero{padding-top:80px}
     .hero-grid{grid-template-columns:1.15fr 1fr;align-items:center}
     .phone-stage{margin-bottom:-90px}
-    .cards{grid-template-columns:repeat(4,1fr)}
+    .cards{grid-template-columns:repeat(6,1fr)}
+    .cards>.card{grid-column:span 2}
+    .cards>.card:nth-child(n+4){grid-column:span 3}
     .features{padding-top:80px}
   }
 </style>
@@ -512,6 +515,13 @@
           <p>السؤال الذي لا يجد جوابه يصلك على هاتفك، فترد عليه برسالة قصيرة ويوصلها هو للزبون.</p>
           <span class="chip">رد 3: نعم متوفر</span>
           <button class="watch" type="button" data-vid="assets/videos/yuhil.mp4" data-poster="assets/videos/yuhil.jpg"><i></i> شاهد كيف</button>
+        </article>
+        <article class="card">
+          <div class="ic"><img src="assets/icons/haggle.jpg" alt="" width="120" height="120" loading="lazy"></div>
+          <h3>يكاسر بحدودك</h3>
+          <p>تحدد لكل سلعة «أقل سعر» تقبله، فيكاسر المساعد الزبون على خطوتين، ولا يكشفه ولا ينزل تحته. ويعرض سعر الكمية إن حددته، ومن يكاسر في سلعة بلا أقل سعر يُحال إليك.</p>
+          <span class="chip">آخر سعر 10 ريال</span>
+          <button class="watch" type="button" data-vid="assets/videos/yukasir.mp4" data-poster="assets/videos/yukasir.jpg"><i></i> شاهد كيف</button>
         </article>
       </div>
     </div>
