@@ -58,6 +58,12 @@ button,input,textarea{font:inherit;color:inherit}
 .szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
 .szx{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
 #bSzAdd{width:100%;margin-bottom:12px}
+.dz{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dz li{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #E4E7E2;border-radius:12px;padding:8px 12px;font-size:.9rem}
+.dz li i{font-style:normal;color:#4A4F55;white-space:nowrap}
+.zrow{border:1px solid #E4E7E2;border-radius:16px;padding:10px 12px 4px;margin-bottom:10px;background:#FAFBF9}
+.zrow .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
+.zfree{display:flex;align-items:center;gap:6px;font-size:.85rem;margin:-4px 0 8px}
 .setc{display:flex;flex-direction:column;gap:8px;border:1px solid #E4E7E2;border-radius:16px;padding:14px;margin:0 0 14px;background:#FAFBF9}
 .setc>span{font-size:.88rem;color:#4A4F55}
 .rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
@@ -161,6 +167,13 @@ button,input,textarea{font:inherit;color:inherit}
         <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
         <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
       </div>
+      <div class="setc" id="dlvSet">
+        <b>التوصيل</b>
+        <span>اكتب الولايات التي توصّل إليها، ورسوم كل ولاية ومدة التوصيل. يذكرها المساعد للزبون، ويضيف الرسوم إلى قيمة الطلب عند فحص الإيصال.</span>
+        <ul class="dz" id="dzList"></ul>
+        <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
+        <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
+      </div>
       <p class="ihint">يجيب المساعد زبائنك من هذه المعلومات: ساعات العمل، التوصيل، طريقة الدفع، الاستبدال، العنوان، وما تضيفه من أقسام.</p>
       <div class="bar"><button class="btn" id="bIAdd" type="button">إضافة قسم</button></div>
       <div class="count" id="iCnt"></div>
@@ -224,6 +237,19 @@ button,input,textarea{font:inherit;color:inherit}
       <button class="btn line" id="bICancel" type="button">إلغاء</button>
       <span class="sp"></span>
       <button class="btn danger" id="bIDel" type="button">حذف</button>
+    </div>
+  </form>
+</div>
+<div class="veil" id="zVeil">
+  <form class="sheet" id="zfrm" autocomplete="off">
+    <h2>ولايات التوصيل</h2>
+    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها.</p>
+    <div id="zRows"></div>
+    <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
+    <datalist id="wilayat"></datalist>
+    <div class="acts">
+      <button class="btn" id="bZSave" type="submit">حفظ</button>
+      <button class="btn line" id="bZCancel" type="button">إلغاء</button>
     </div>
   </form>
 </div>
@@ -609,6 +635,76 @@ document.querySelectorAll('input[name=bulkM]').forEach(function (r) {
     });
   });
 });
+// جدول التوصيل: قسم «جدول التوصيل» في معلومات المتجر، سطر لكل ولاية «الولاية | الرسوم | المدة». المحرّك يقرؤه للرد وللإيصال، ولا يظهر في قائمة الأقسام.
+var DZNAME = 'جدول التوصيل', DZROW = null, ZR = [];
+var WILAYAT = ['مسقط','مطرح','بوشر','السيب','العامرات','قريات','صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح','خصب','دبا','بخا','مدحاء','البريمي','محضة','السنينة','نزوى','بهلاء','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر','صحار','شناص','لوى','صحم','الخابورة','السويق','الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة','صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة','إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو','عبري','ينقل','ضنك','هيماء','محوت','الدقم','الجازر'];
+el('wilayat').innerHTML = WILAYAT.map(function (w) { return '<option value="' + esc(w) + '">'; }).join('');
+function isDz(x) { return String(x.name || '').trim() === DZNAME; }
+function latn(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/[٫,،]/g, '.'); }
+function parseDz(t) {
+  var out = [];
+  String(t || '').split(/\n+/).forEach(function (ln) {
+    ln = ln.replace(/^[\s•\-*◦·]+/, '').trim(); if (!ln) return;
+    var p = ln.split(/\s*[|｜]\s*/);
+    if (p.length < 2) { var m = ln.match(/^(.+?)\s*[:：]\s*(.+)$/); p = m ? [m[1]].concat(m[2].split(/\s*[،,]\s*/)) : [ln]; }
+    var area = String(p[0] || '').trim(), fs = String(p[1] || ''), free = /مجان/.test(fs), fee = parseFloat(latn(fs).replace(/[^\d.]/g, ''));
+    if (!area || /^(الولاية|المنطقة)$/.test(area) || (!free && isNaN(fee))) return;
+    out.push({ area: area, fee: free ? '' : String(fee), free: free, dur: p.slice(2).join(' ').trim() });
+  });
+  return out;
+}
+function drawDz() {
+  var z = parseDz(DZROW ? DZROW.content : '');
+  el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
+  el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
+}
+function readZ() {
+  ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
+    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim() };
+  });
+}
+function drawZ() {
+  el('zRows').innerHTML = ZR.map(function (z, i) {
+    return '<div class="zrow"><div class="zh"><span>ولاية ' + (i + 1) + '</span><button type="button" class="szx" data-i="' + i + '">حذف</button></div>'
+      + '<label class="f"><span>الولاية أو المنطقة</span><input class="zA" list="wilayat" maxlength="40" placeholder="اكتب أو اختر، مثل: مسقط" value="' + esc(z.area) + '"></label>'
+      + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
+      + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، يومان…" value="' + esc(z.dur) + '"></label></div>'
+      + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label></div>';
+  }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
+}
+el('bDz').addEventListener('click', function () {
+  ZR = parseDz(DZROW ? DZROW.content : '');
+  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '' }];
+  drawZ(); el('zVeil').className = 'veil on';
+});
+el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
+el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
+el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) f.value = ''; } });
+el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
+el('zVeil').addEventListener('click', function (e) { if (e.target === el('zVeil')) el('zVeil').className = 'veil'; });
+el('zfrm').addEventListener('submit', function (e) {
+  e.preventDefault(); if (BUSY) return; readZ();
+  var rows = ZR.filter(function (z) { return z.area || z.fee || z.dur; }), seen = {}, lines = [], i, z, f;
+  for (i = 0; i < rows.length; i++) {
+    z = rows[i];
+    if (!z.area) { toast('اكتب اسم الولاية في السطر ' + (i + 1) + '.', true); return; }
+    if (/[|｜\n]/.test(z.area + z.dur)) { toast('لا تستعمل الرمز | في الأسماء.', true); return; }
+    if (seen[nkey(z.area)]) { toast('الولاية «' + z.area + '» مكررة.', true); return; } seen[nkey(z.area)] = 1;
+    f = parseFloat(latn(z.fee));
+    if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
+    lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : ''));
+  }
+  var content = lines.join('\n');
+  if (content.length > 1500) { toast('القائمة طويلة جداً. اختصر المدة أو اجمع المناطق.', true); return; }
+  BUSY = true; el('bZSave').disabled = true; el('bZSave').textContent = 'جارٍ الحفظ…';
+  var req = lines.length ? call({ op: 'info_save', tok: S, item: { name: DZNAME, content: content, isNew: !DZROW } })
+    : (DZROW ? call({ op: 'info_delete', tok: S, item: { name: DZNAME } }) : Promise.resolve({ ok: true }));
+  req.then(function (d) {
+    BUSY = false; el('bZSave').disabled = false; el('bZSave').textContent = 'حفظ';
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { el('zVeil').className = 'veil'; needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); return; }
+    el('zVeil').className = 'veil'; toast(lines.length ? 'حُفظت ولايات التوصيل. يذكرها المساعد الآن.' : 'أُزيلت ولايات التوصيل.'); loadInfo();
+  });
+});
 function showTab(t) {
   var m = { g: ['tabG', 'vGoods'], i: ['tabI', 'vInfo'], q: ['tabQ', 'vAsks'], r: ['tabR', 'vRec'] }, k;
   for (k in m) { el(m[k][0]).className = k === t ? 'tab on' : 'tab'; el(m[k][0]).setAttribute('aria-selected', k === t ? 'true' : 'false'); el(m[k][1]).className = k === t ? '' : 'hide'; }
@@ -627,7 +723,7 @@ function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'info_list', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
-    var all = d.info || []; SETS = all.filter(isSet); INFO = all.filter(function (x) { return !isSet(x); }); IMAX = (d.max || 30) - SETS.length; ILOADED = true; drawBulkSet(); renderInfo();
+    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz();
   });
 }
 function openInfo(i) {
