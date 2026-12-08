@@ -128,7 +128,7 @@ button,input,select{font:inherit}
   <p class="sub">لا كلمة مرور. بعد هذه الصفحة تتحقق من رقمك برسالة واتساب واحدة.</p>
   <form id="frm" novalidate>
     <div class="f"><label for="fName">اسم المتجر</label><input type="text" id="fName" autocomplete="organization" placeholder="مثال: عطور الوادي"></div>
-    <div class="f"><label for="fAct">نشاط المتجر</label><select id="fAct"><option value="">اختر</option><option>عطور وبخور ودهون</option><option>حلويات وتمور</option><option>عبايات وملابس</option><option>أغذية وبهارات</option><option>إكسسوارات وهدايا</option><option>منتجات منزلية</option><option>أخرى</option></select></div>
+    <div class="f"><label for="fAct">نشاط المتجر</label><select id="fAct"><option value="">اختر</option><option>عطور وبخور ودهون</option><option>حلويات وتمور</option><option>عبايات وملابس</option><option>أغذية وبهارات</option><option>إكسسوارات وهدايا</option><option>منتجات منزلية</option><option>أخرى</option></select><input type="text" id="fActO" maxlength="40" autocomplete="off" placeholder="اكتب نشاط متجرك، مثال: مجسّمات ثلاثية الأبعاد" hidden style="margin-top:10px"></div>
     <div class="f"><label for="fGov">المحافظة</label><select id="fGov"><option value="">اختر</option><option>مسقط</option><option>الداخلية</option><option>شمال الباطنة</option><option>جنوب الباطنة</option><option>شمال الشرقية</option><option>جنوب الشرقية</option><option>الظاهرة</option><option>البريمي</option><option>ظفار</option><option>مسندم</option><option>الوسطى</option></select></div>
     <div class="f"><label for="fPhone">رقم واتساب الخاص بك</label><div class="ph"><span>+968</span><input type="tel" id="fPhone" inputmode="numeric" maxlength="8" placeholder="9xxxxxxx"></div><small>رقمك الشخصي. منه تدخل لوحتك وترسل أوامرك، وإليه تصل إشعارات البيع.</small></div>
     <div class="f"><span class="lab">هل لمتجرك رقم واتساب خاص به؟</span>
@@ -297,12 +297,14 @@ function start(body, form, errEl) {
     show('verify'); verify();
   });
 }
+$('#fAct').addEventListener('change', () => { const o = $('#fAct').value === 'أخرى'; $('#fActO').hidden = !o; if (o) $('#fActO').focus(); });
 $('#frm').addEventListener('submit', (e) => {
   e.preventDefault();
   const n = $('#fName').value.trim(), p = $('#fPhone').value, num = document.querySelector('input[name=num]:checked');
-  const err = !n ? 'اكتب اسم المتجر.' : !$('#fAct').value ? 'اختر نشاط المتجر.' : !$('#fGov').value ? 'اختر المحافظة.' : !ok8(p) ? 'رقم الواتساب 8 أرقام ويبدأ بـ 9 أو 7.' : !num ? 'أخبرنا هل لمتجرك رقم واتساب خاص به.' : !$('#fTerms').checked ? 'وافق على سياسة الخصوصية لتكمل.' : '';
+  const oth = $('#fAct').value === 'أخرى', act = oth ? $('#fActO').value.trim() : $('#fAct').value;
+  const err = !n ? 'اكتب اسم المتجر.' : !$('#fAct').value ? 'اختر نشاط المتجر.' : !act ? 'اكتب نشاط متجرك.' : !$('#fGov').value ? 'اختر المحافظة.' : !ok8(p) ? 'رقم الواتساب 8 أرقام ويبدأ بـ 9 أو 7.' : !num ? 'أخبرنا هل لمتجرك رقم واتساب خاص به.' : !$('#fTerms').checked ? 'وافق على سياسة الخصوصية لتكمل.' : '';
   $('#fErr').textContent = err; if (err) return;
-  start({ phone: p, reg: { name: n, act: $('#fAct').value, gov: $('#fGov').value, num: num.value, ig: $('#fIg').value.trim() } }, $('#frm'), $('#fErr'));
+  start({ phone: p, reg: { name: n, act: act, gov: $('#fGov').value, num: num.value, ig: $('#fIg').value.trim() } }, $('#frm'), $('#fErr'));
 });
 $('#lfrm').addEventListener('submit', (e) => {
   e.preventDefault();
