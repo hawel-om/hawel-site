@@ -169,12 +169,20 @@ button,input,textarea{font:inherit;color:inherit}
       <input id="fFile" type="file" class="hide" accept=".xlsx,.xls,.csv,.pdf,image/png,image/jpeg" aria-label="ملف السلع">
     </div>
     <div class="note hide" id="note"><p id="noteT"></p><div class="acts"><button class="btn" id="bRef" type="button">تحديث القائمة</button><button class="btn line" id="bNoteX" type="button">إخفاء</button></div></div>
+    <div class="setc shut hide" id="bulkSet">
+        <b role="button" tabindex="0" aria-expanded="false">سعر الجملة</b>
+        <span class="ssum" id="bulkSum"></span>
+        <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
+        <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
+        <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
+        <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
+      </div>
     <div class="count" id="cnt"></div>
     <div class="chips" id="chips"></div>
     <div id="list"></div>
     </div>
     <div id="vInfo" class="hide">
-      <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: التوصيل، وسعر الجملة، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
+      <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: التوصيل، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
       <div class="setc shut" id="dlvSet">
         <b role="button" tabindex="0" aria-expanded="false">التوصيل</b>
         <span class="ssum" id="dzSum"></span>
@@ -182,14 +190,6 @@ button,input,textarea{font:inherit;color:inherit}
         <ul class="dz" id="dzList"></ul>
         <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
         <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
-      </div>
-      <div class="setc shut" id="bulkSet">
-        <b role="button" tabindex="0" aria-expanded="false">سعر الجملة</b>
-        <span class="ssum" id="bulkSum"></span>
-        <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
-        <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
-        <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
-        <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
       </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
       <div id="iList"></div>
@@ -348,6 +348,8 @@ function stockTag(p) {
 function price(p) { return p === '' || p == null ? '—' : String(p); }
 function render() {
   var cats = [], i;
+  // إعداد سعر الجملة يظهر فقط لمن عنده سلعة لها سعر جملة.
+  el('bulkSet').classList.toggle('hide', !G.some(function (g) { return Number(g.bq) > 0 && Number(g.bp) > 0; }));
   for (i = 0; i < P.length; i++) { var c0 = P[i].base.cat; if (c0 && cats.indexOf(c0) < 0) cats.push(c0); }
   var nLow = 0;
   for (i = 0; i < P.length; i++) { if (pLow(P[i])) nLow++; }
@@ -382,6 +384,7 @@ function load() {
     PHONE = String(d.phone || '').replace(/\D/g, '');
     el('vMsg').className = 'wrap hide'; el('vApp').className = '';
     render();
+    if (!ILOADED) loadInfo();
   });
 }
 // SZ: خيارات السلعة المفتوحة في النافذة (ما يختلف سعره: حجم، وزن، طول، مقاس). row: اسم صفها في الجدول إن كانت محفوظة.
