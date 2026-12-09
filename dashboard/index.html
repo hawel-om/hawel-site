@@ -93,6 +93,7 @@ button,input,textarea{font:inherit;color:inherit}
 .lnkrow input{flex:1 1 100%;min-height:44px;border:1px solid #C9CED3;border-radius:12px;padding:8px 12px;background:#fff;font-size:.85rem;color:#1F2327}
 .toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#1F2327;color:#fff;border-radius:14px;padding:12px 18px;font-size:.9rem;z-index:20;display:none;max-width:90vw;text-align:center}
 .toast.on{display:block}
+.rloc{display:inline-flex;align-items:center;gap:4px;min-height:36px;color:#128C4B;font-weight:700;text-decoration:none}
 .toast.bad{background:#B3261E}
 .note{background:#E3F8EB;border:1px solid #BFE9CF;border-radius:18px;padding:16px;margin-bottom:12px}
 .note p{margin:0 0 12px;color:#0E2A18}
@@ -961,7 +962,8 @@ function renderRec(total) {
     var r = RECS[i];
     h += '<div class="rcard"><span class="rh"><b>' + esc(r.amount === '' ? '—' : r.amount) + ' ر.ع</b><i>' + esc(r.date) + '</i>' + recTag(r.status) + '</span>'
       + '<span class="rl">' + (r.name ? esc(r.name) + ' · ' : '') + '<b dir="ltr">' + esc(phone(r.buyer)) + '</b></span>'
-      + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, 'الدفع عند الاستلام', r.area ? 'التوصيل إلى ' + r.area : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, r.bank === 'ثواني' ? 'الدفع بالبطاقة' : 'الدفع عند الاستلام', r.area ? 'التوصيل إلى ' + r.area : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + (r.loc ? '<span class="rl"><a class="rloc" href="' + esc(r.loc) + '" target="_blank" rel="noopener">📍 موقع الزبون على الخريطة</a></span>' : '')
       + (r.items ? '<span class="ri"><b>ما بِيع:</b> ' + esc(r.items) + '</span>' : '')
       + (r.reason && !r.ord ? '<span class="rr">' + esc(r.reason) + '</span>' : '')
       + (r.ord && r.status === 'بانتظار التسليم' ? '<span class="ract"><button type="button" class="btn" data-o="' + r.ord + '" data-a="done">تم التسليم</button><button type="button" class="btn line" data-o="' + r.ord + '" data-a="cancel">إلغاء الطلب</button></span>' : '') + '</div>';
