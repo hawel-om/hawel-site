@@ -305,7 +305,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="zVeil">
   <form class="sheet" id="zfrm" autocomplete="off">
     <h2>ولايات التوصيل</h2>
-    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام.</p>
+    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام. إن لم تعرف المدة بالضبط فاكتب تقديرك، مثل: 2–3 أيام. يذكرها المساعد للزبون كما كتبتها.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
@@ -755,7 +755,7 @@ function drawZ() {
     return '<div class="zrow"><div class="zh"><span>ولاية ' + (i + 1) + '</span><button type="button" class="szx" data-i="' + i + '">حذف</button></div>'
       + '<label class="f"><span>الولاية أو المنطقة</span><input class="zA" list="wilayat" maxlength="40" placeholder="اكتب أو اختر، مثل: مسقط" value="' + esc(z.area) + '"></label>'
       + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
-      + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، يومان…" value="' + esc(z.dur) + '"></label></div>'
+      + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، 2–3 أيام…" value="' + esc(z.dur) + '"></label></div>'
       + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label>'
       + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label></div>';
   }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
@@ -782,7 +782,7 @@ el('zfrm').addEventListener('submit', function (e) {
     f = parseFloat(latn(z.fee));
     if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
     if (/عند\s*الاستلام/.test(z.dur)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
-    if (z.cod && !z.dur) { toast('اكتب مدة التوصيل إلى «' + z.area + '»: بها يُذكَّر بطلبات الدفع عند الاستلام.', true); return; }
+    if (!z.dur) { toast('اكتب مدة التوصيل إلى «' + z.area + '». إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام.', true); return; }
     lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : '') + (z.cod ? ' | عند الاستلام' : ''));
   }
   var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
