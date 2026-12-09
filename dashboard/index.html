@@ -228,6 +228,15 @@ button,input,textarea{font:inherit;color:inherit}
           <div class="gwacts"><button class="btn line" id="bGwReq" type="button">أبلغنا بها</button></div>
         </div>
       </div>
+      <div class="setc shut" id="locSet">
+        <b role="button" tabindex="0" aria-expanded="false">موقع المحل</b>
+        <span class="ssum" id="locSum"></span>
+        <span>يرسله المساعد دبوساً على الخريطة لكل زبون يسأل عن مكان محلك، أو يختار أن يستلم طلبه من المحل.</span>
+        <div class="gwst off" id="locSt">لم يُحفظ بعد</div>
+        <div class="gwacts"><button class="btn" id="bLocHere" type="button">📍 أنا في المحل الآن: احفظ موقعي</button></div>
+        <label class="f"><span>أو الصق رابط موقع المحل من خرائط جوجل</span><input id="locUrl" dir="ltr" placeholder="https://maps.app.goo.gl/…" autocomplete="off" spellcheck="false"></label>
+        <div class="gwacts"><button class="btn line" id="bLocUrl" type="button">احفظ من الرابط</button><button class="btn danger hide" id="bLocDel" type="button">حذف الموقع</button></div>
+      </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
       <div id="iList"></div>
       <button class="iadd" id="bIAdd" type="button">+ إضافة قسم</button>
@@ -862,11 +871,80 @@ el('bGwReq').addEventListener('click', function () {
     toast('وصلنا اهتمامك ببوابة ' + d.requested + '.'); el('gwProv').value = GW ? 'thawani' : ''; el('gwOth').value = ''; gwProv();
   });
 });
+// موقع المحل: قسم «إعداد: موقع المحل» = «خط العرض,خط الطول». يرسله المساعد دبوساً لمن يسأل عن المحل أو يختار الاستلام منه.
+var LOCSET = 'إعداد: موقع المحل', LOCARM = false;
+function locVal() { var x = SETS.filter(function (s) { return s.name === LOCSET; })[0]; var m = x && String(x.content).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); return m ? { lat: +m[1], lng: +m[2] } : null; }
+function drawLoc() {
+  var v = locVal(); LOCARM = false;
+  el('locSum').textContent = v ? 'محفوظ، يرسله المساعد لمن يسأل عن المحل' : 'لم يُحفظ بعد';
+  el('locSt').className = 'gwst ' + (v ? '' : 'off');
+  el('locSt').innerHTML = v ? '✓ محفوظ · <a href="https://maps.google.com/?q=' + v.lat + ',' + v.lng + '" target="_blank" rel="noopener">افتحه على الخريطة</a>' : 'لم يُحفظ بعد';
+  el('bLocDel').className = v ? 'btn danger' : 'btn danger hide'; el('bLocDel').textContent = 'حذف الموقع';
+  el('bLocHere').textContent = v ? '📍 أنا في المحل الآن: حدّث موقعي' : '📍 أنا في المحل الآن: احفظ موقعي';
+  if (!('locSet' in SETOPEN)) setShut(el('locSet'), !!v);
+}
+function locBusy(b) { BUSY = b; ['bLocHere', 'bLocUrl', 'bLocDel'].forEach(function (i) { el(i).disabled = b; }); }
+function locErr(d, m) { if (d && d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast((d && d.error) || m, true); }
+function saveLoc(lat, lng) {
+  var had = SETS.some(function (s) { return s.name === LOCSET; });
+  var content = Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6);
+  locBusy(true);
+  return call({ op: 'info_save', tok: S, item: { name: LOCSET, content: content, isNew: !had } }).then(function (d) {
+    locBusy(false);
+    if (!d.ok) { locErr(d, 'لم يُحفظ الموقع.'); return; }
+    SETS = SETS.filter(function (s) { return s.name !== LOCSET; }).concat([{ name: LOCSET, content: content }]);
+    el('locUrl').value = ''; drawLoc();
+    toast('حُفظ موقع المحل. يرسله المساعد لمن يسأل عن مكانكم.');
+  });
+}
+function pickLoc(t) {
+  t = String(t || ''); try { t = decodeURIComponent(t); } catch (e) {}
+  var pats = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /[?&](?:q|ll|query|destination|center|daddr)=(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/, /(?:^|[^\d.])(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/];
+  for (var i = 0; i < pats.length; i++) { var m = t.match(pats[i]); if (m) { var la = +m[1], ln = +m[2]; if (la > 15 && la < 28 && ln > 50 && ln < 61) return { lat: la, lng: ln }; } }
+  return null;
+}
+el('bLocHere').addEventListener('click', function () {
+  if (BUSY) return;
+  if (!navigator.geolocation) { toast('متصفحك لا يتيح تحديد الموقع. الصق رابط خرائط جوجل بدلاً منه.', true); return; }
+  locBusy(true); el('bLocHere').textContent = 'جارٍ تحديد موقعك…';
+  navigator.geolocation.getCurrentPosition(function (p) {
+    locBusy(false); var c = p.coords;
+    if (!(c.latitude > 15 && c.latitude < 28 && c.longitude > 50 && c.longitude < 61)) { drawLoc(); toast('الموقع الذي حدده جهازك خارج عُمان. الصق رابط خرائط جوجل بدلاً منه.', true); return; }
+    saveLoc(c.latitude, c.longitude);
+  }, function (e) {
+    locBusy(false); drawLoc();
+    toast(e && e.code === 1 ? 'لم تسمح للصفحة بمعرفة موقعك. اسمح بها من المتصفح، أو الصق رابط خرائط جوجل.' : 'تعذّر تحديد موقعك الآن. الصق رابط خرائط جوجل بدلاً منه.', true);
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+el('bLocUrl').addEventListener('click', function () {
+  if (BUSY) return;
+  var u = el('locUrl').value.trim();
+  if (!u) { toast('الصق رابط موقع المحل من خرائط جوجل أولاً.', true); el('locUrl').focus(); return; }
+  var g = pickLoc(u);
+  if (g) { saveLoc(g.lat, g.lng); return; }
+  locBusy(true);
+  call({ op: 'gw_loc', tok: S, item: { url: u } }).then(function (d) {
+    locBusy(false);
+    if (!d.ok) { locErr(d, 'لم أستطع قراءة الموقع من هذا الرابط.'); return; }
+    saveLoc(d.lat, d.lng);
+  });
+});
+el('bLocDel').addEventListener('click', function () {
+  if (BUSY) return;
+  if (!LOCARM) { LOCARM = true; el('bLocDel').textContent = 'اضغط مرة أخرى للحذف'; return; }
+  locBusy(true);
+  call({ op: 'info_delete', tok: S, item: { name: LOCSET } }).then(function (d) {
+    locBusy(false);
+    if (!d.ok) { locErr(d, 'لم يُحذف.'); drawLoc(); return; }
+    SETS = SETS.filter(function (s) { return s.name !== LOCSET; }); drawLoc();
+    toast('حُذف موقع المحل. لن يرسله المساعد بعد الآن.');
+  });
+});
 function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'info_list', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
-    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); loadGw();
+    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); drawLoc(); loadGw();
   });
 }
 function openInfo(i) {
