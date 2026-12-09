@@ -174,15 +174,7 @@ button,input,textarea{font:inherit;color:inherit}
     <div id="list"></div>
     </div>
     <div id="vInfo" class="hide">
-      <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: سعر الجملة، والتوصيل، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
-      <div class="setc shut" id="bulkSet">
-        <b role="button" tabindex="0" aria-expanded="false">سعر الجملة</b>
-        <span class="ssum" id="bulkSum"></span>
-        <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
-        <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
-        <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
-        <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
-      </div>
+      <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: التوصيل، وسعر الجملة، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
       <div class="setc shut" id="dlvSet">
         <b role="button" tabindex="0" aria-expanded="false">التوصيل</b>
         <span class="ssum" id="dzSum"></span>
@@ -190,6 +182,14 @@ button,input,textarea{font:inherit;color:inherit}
         <ul class="dz" id="dzList"></ul>
         <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
         <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
+      </div>
+      <div class="setc shut" id="bulkSet">
+        <b role="button" tabindex="0" aria-expanded="false">سعر الجملة</b>
+        <span class="ssum" id="bulkSum"></span>
+        <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
+        <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
+        <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
+        <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
       </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
       <div id="iList"></div>
