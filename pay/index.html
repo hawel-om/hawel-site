@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>الدفع — نظام حوّل</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6f5;font-family:Alexandria,system-ui,sans-serif;color:#4A4F55}
+.c{background:#fff;max-width:360px;margin:20px;padding:32px 24px;border-radius:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.07);border-top:6px solid #25D366}
+h1{font-size:19px;margin:0 0 10px}p{font-size:14px;line-height:1.9;margin:0}small{display:block;margin-top:18px;color:#9aa0a6;font-size:11px}
+</style>
+</head>
+<body>
+<div class="c"><h1 id="t">جارٍ فتح صفحة الدفع…</h1><p id="p">لحظات وتنتقل إلى صفحة الدفع الآمنة.</p><small>نظام حوّل</small></div>
+<script>
+// الرابط القصير hawel.om/pay/#رمز (يصل في رسالة المتجر إن تعذّر زر «ادفع بالبطاقة»): يُرسل الرمز إلى نظام حوّل فيحوّل الزبون إلى صفحة دفع ثواني.
+(function () {
+  var c = (location.hash || '').replace(/^#/, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
+  if (!c) { document.getElementById('t').textContent = 'الرابط غير صحيح'; document.getElementById('p').textContent = 'تأكد من الرابط في رسالة المتجر.'; return; }
+  location.replace('https://shoogp.app.n8n.cloud/webhook/hw-pay-7d3e91c4b2a85f60/go?c=' + encodeURIComponent(c));
+})();
+</script>
+</body>
+</html>
