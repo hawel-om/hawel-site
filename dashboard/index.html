@@ -24,7 +24,7 @@ button,input,textarea{font:inherit;color:inherit}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .bar input{flex:1 1 180px;min-height:44px;border:1px solid #C9CED3;border-radius:14px;padding:8px 14px;background:#fff}
 .count{font-size:.85rem;color:#4A4F55;margin-bottom:10px}
-.ihead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 2px;padding-top:18px;border-top:1px solid #DDE3DC}
+.ihead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .ihead h3{margin:0;font-size:1.08rem;font-weight:700;color:#1F2327}
 .ihead .count{margin:0}
 .iadd{display:block;width:100%;min-height:56px;margin:2px 0 10px;border:2px dashed #8EE0AE;border-radius:18px;background:#F3FBF6;color:#0F6B31;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
@@ -168,6 +168,7 @@ button,input,textarea{font:inherit;color:inherit}
     <div id="list"></div>
     </div>
     <div id="vInfo" class="hide">
+      <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: سعر الجملة، والتوصيل، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
       <div class="setc" id="bulkSet">
         <b>سعر الجملة</b>
         <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
@@ -183,7 +184,6 @@ button,input,textarea{font:inherit;color:inherit}
         <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
       </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
-      <p class="ihint">يجيب المساعد زبائنك من هذه الأقسام: ساعات العمل، طريقة الدفع، الاستبدال، العنوان، وما تضيفه أنت.</p>
       <div id="iList"></div>
       <button class="iadd" id="bIAdd" type="button">+ إضافة قسم</button>
     </div>
@@ -735,7 +735,8 @@ function renderInfo() {
   var h = '', i;
   for (i = 0; i < INFO.length; i++) h += '<button type="button" class="icard" data-i="' + i + '"><b>' + esc(INFO[i].name) + '</b><span>' + esc(INFO[i].content) + '</span></button>';
   el('iList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا أقسام بعد. أضف أول قسم، مثل ساعات العمل.</p></div>';
-  el('iCnt').textContent = INFO.length + ' من ' + IMAX + ' قسماً';
+  // العدد وحده، والحد الأقصى لا يُذكر إلا حين يقترب التاجر منه.
+  el('iCnt').textContent = (INFO.length === 1 ? 'قسم واحد' : INFO.length === 2 ? 'قسمان' : INFO.length + (INFO.length >= 3 && INFO.length <= 10 ? ' أقسام' : ' قسماً')) + (IMAX - INFO.length <= 5 ? ' · يبقى ' + Math.max(0, IMAX - INFO.length) + ' من الحد' : '');
   el('bIAdd').disabled = INFO.length >= IMAX;
 }
 function loadInfo() {
