@@ -50,7 +50,13 @@ button,input,textarea{font:inherit;color:inherit}
 .sheet h2{margin:0 0 14px;font-size:1.15rem}
 .f{display:block;margin-bottom:12px}
 .f span{display:block;font-size:.82rem;color:#4A4F55;margin-bottom:4px}
-.f input,.f textarea{width:100%;min-height:46px;border:1px solid #C9CED3;border-radius:14px;padding:10px 14px;background:#fff}
+.f input,.f textarea,.f select{width:100%;min-height:46px;border:1px solid #C9CED3;border-radius:14px;padding:10px 14px;background:#fff}
+.f select{font:inherit;color:#1F2327}
+.gwst{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:#0F6B31;background:#E3F8EB;border-radius:12px;padding:8px 12px}
+.gwst.off{color:#4A4F55;background:#F1F2EF}
+.gwrow{display:flex;gap:16px;flex-wrap:wrap}
+.gwacts{display:flex;gap:8px;flex-wrap:wrap}
+.gwacts .btn{flex:1}
 .f input[readonly]{background:#F1F2EF;color:#4A4F55}
 .row2{display:flex;gap:10px}
 .row2 .f{flex:1}
@@ -190,6 +196,36 @@ button,input,textarea{font:inherit;color:inherit}
         <ul class="dz" id="dzList"></ul>
         <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
         <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
+      </div>
+      <div class="setc shut" id="paySet">
+        <b role="button" tabindex="0" aria-expanded="false">الدفع الإلكتروني</b>
+        <span class="ssum" id="gwSum"></span>
+        <span>اربط بوابة الدفع التي معك، فيعرض المساعد على زبونك الدفع بالبطاقة: يرسل له رابط دفع بمبلغ الطلب، ويؤكد الطلب ويبلغك حين يتم الدفع. رسوم البوابة بينك وبين مزوّدها.</span>
+        <div class="gwst off" id="gwSt">غير مربوطة</div>
+        <label class="f"><span>بوابة الدفع</span><select id="gwProv">
+          <option value="">اختر بوابتك</option>
+          <option value="thawani">ثواني</option>
+          <option value="amwalpay">أموال باي</option>
+          <option value="bankmuscat">بوابة بنك مسقط</option>
+          <option value="nbo">البنك الوطني العماني</option>
+          <option value="sohar">صحار الدولي</option>
+          <option value="other">بوابة أخرى</option>
+        </select></label>
+        <div id="gwThw" class="hide">
+          <span class="ihint" style="display:block;margin:0 0 10px">انسخ المفتاحين من حسابك التجاري في ثواني (مفاتيح الربط API). المفتاح السري لا يظهر هنا بعد حفظه.</span>
+          <label class="f"><span>المفتاح السري (Secret Key)</span><input id="gwSec" autocomplete="off" spellcheck="false" dir="ltr"></label>
+          <label class="f"><span>المفتاح المنشور (Publishable Key)</span><input id="gwPub" autocomplete="off" spellcheck="false" dir="ltr"></label>
+          <div class="gwrow" style="margin-bottom:10px">
+            <label class="rad"><input type="radio" name="gwMode" value="test" checked> تجريبي (مفاتيح الاختبار)</label>
+            <label class="rad"><input type="radio" name="gwMode" value="live"> حقيقي</label>
+          </div>
+          <div class="gwacts"><button class="btn" id="bGwSave" type="button">حفظ وربط</button><button class="btn danger hide" id="bGwDel" type="button">إيقاف الدفع بالبطاقة</button></div>
+        </div>
+        <div id="gwOther" class="hide">
+          <span class="ihint" style="display:block;margin:0 0 10px">هذه البوابة غير متاحة بعد في نظام حوّل. أبلغنا بها لنعرف البوابات التي يستعملها التجار.</span>
+          <label class="f hide" id="gwOthL"><span>اسم البوابة</span><input id="gwOth" maxlength="60"></label>
+          <div class="gwacts"><button class="btn line" id="bGwReq" type="button">أبلغنا بها</button></div>
+        </div>
       </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
       <div id="iList"></div>
@@ -768,11 +804,68 @@ function renderInfo() {
   el('iCnt').textContent = (INFO.length === 1 ? 'قسم واحد' : INFO.length === 2 ? 'قسمان' : INFO.length + (INFO.length >= 3 && INFO.length <= 10 ? ' أقسام' : ' قسماً')) + (IMAX - INFO.length <= 5 ? ' · يبقى ' + Math.max(0, IMAX - INFO.length) + ' من الحد' : '');
   el('bIAdd').disabled = INFO.length >= IMAX;
 }
+// الدفع الإلكتروني: بوابة المتجر (ثواني الآن). المفاتيح تُحفظ في النظام لا في معلومات المتجر، ويُعاد منها آخر 4 أحرف فقط.
+var GW = null;
+function gwBusy(b) { BUSY = b; ['bGwSave', 'bGwDel', 'bGwReq'].forEach(function (k) { el(k).disabled = b; }); el('bGwSave').textContent = b ? 'جارٍ التحقق من المفاتيح…' : 'حفظ وربط'; }
+function drawGw() {
+  var on = !!(GW && GW.provider);
+  el('gwSt').className = on ? 'gwst' : 'gwst off';
+  el('gwSt').textContent = on ? '✓ مربوطة: ثواني · ' + (GW.mode === 'live' ? 'حقيقي' : 'تجريبي') : 'غير مربوطة';
+  el('gwSum').textContent = on ? 'ثواني · ' + (GW.mode === 'live' ? 'حقيقي' : 'تجريبي') + ' · يعرض المساعد الدفع بالبطاقة' : 'غير مربوطة';
+  if (on) { el('gwProv').value = 'thawani'; el('gwSec').value = GW.secret; el('gwPub').value = GW.pub; document.querySelectorAll('input[name=gwMode]').forEach(function (r) { r.checked = r.value === GW.mode; }); }
+  el('bGwDel').className = on ? 'btn danger' : 'btn danger hide';
+  gwProv();
+}
+function gwProv() {
+  var v = el('gwProv').value;
+  el('gwThw').className = v === 'thawani' ? '' : 'hide';
+  el('gwOther').className = v && v !== 'thawani' ? '' : 'hide';
+  el('gwOthL').className = v === 'other' ? 'f' : 'f hide';
+}
+el('gwProv').addEventListener('change', gwProv);
+['gwSec', 'gwPub'].forEach(function (k) { el(k).addEventListener('focus', function () { if (/^•/.test(el(k).value)) el(k).select(); }); });
+function loadGw() {
+  return call({ op: 'gw_get', tok: S }).then(function (d) { if (!d.ok) return; GW = d.provider ? d : null; drawGw(); });
+}
+function gwErr(d, m) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || m, true); }
+el('bGwSave').addEventListener('click', function () {
+  if (BUSY) return;
+  var sec = el('gwSec').value.trim(), pub = el('gwPub').value.trim(), mode = (document.querySelector('input[name=gwMode]:checked') || {}).value || 'test';
+  if (!sec || !pub) { toast('الصق المفتاحين: السري والمنشور.', true); return; }
+  gwBusy(true);
+  call({ op: 'gw_save', tok: S, item: { provider: 'thawani', secret: sec, pub: pub, mode: mode } }).then(function (d) {
+    gwBusy(false);
+    if (!d.ok) { gwErr(d, 'لم يُحفظ.'); return; }
+    GW = d; drawGw(); toast('رُبطت ثواني. يعرض المساعد الدفع بالبطاقة الآن.');
+  });
+});
+var GWDELARM = false;
+el('bGwDel').addEventListener('click', function () {
+  if (BUSY) return;
+  if (!GWDELARM) { GWDELARM = true; el('bGwDel').textContent = 'اضغط مرة أخرى للإيقاف'; setTimeout(function () { GWDELARM = false; el('bGwDel').textContent = 'إيقاف الدفع بالبطاقة'; }, 4000); return; }
+  GWDELARM = false; gwBusy(true);
+  call({ op: 'gw_delete', tok: S }).then(function (d) {
+    gwBusy(false); el('bGwDel').textContent = 'إيقاف الدفع بالبطاقة';
+    if (!d.ok) { gwErr(d, 'لم يتوقف.'); return; }
+    GW = null; el('gwSec').value = ''; el('gwPub').value = ''; el('gwProv').value = ''; drawGw(); toast('أُوقف الدفع بالبطاقة، وحُذفت المفاتيح.');
+  });
+});
+el('bGwReq').addEventListener('click', function () {
+  if (BUSY) return;
+  var v = el('gwProv').value, o = el('gwOth').value.trim();
+  if (v === 'other' && !o) { toast('اكتب اسم البوابة.', true); return; }
+  gwBusy(true);
+  call({ op: 'gw_request', tok: S, item: { provider: v, other: o } }).then(function (d) {
+    gwBusy(false);
+    if (!d.ok) { gwErr(d, 'لم يُرسل.'); return; }
+    toast('وصلنا اهتمامك ببوابة ' + d.requested + '.'); el('gwProv').value = GW ? 'thawani' : ''; el('gwOth').value = ''; gwProv();
+  });
+});
 function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'info_list', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
-    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz();
+    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); loadGw();
   });
 }
 function openInfo(i) {
