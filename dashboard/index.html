@@ -196,7 +196,7 @@ button,input,textarea{font:inherit;color:inherit}
         <span>اكتب الولايات التي توصّل إليها، ورسوم كل ولاية ومدة التوصيل. يذكرها المساعد للزبون، ويضيف الرسوم إلى قيمة الطلب عند فحص الإيصال.</span>
         <ul class="dz" id="dzList"></ul>
         <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
-        <span class="ihint" style="margin:0">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
+        <span class="ihint" style="margin:0" id="dzOther">الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.</span>
       </div>
       <div class="setc shut" id="paySet">
         <b role="button" tabindex="0" aria-expanded="false">الدفع الإلكتروني</b>
@@ -305,10 +305,11 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="zVeil">
   <form class="sheet" id="zfrm" autocomplete="off">
     <h2>ولايات التوصيل</h2>
-    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام. إن لم تعرف المدة بالضبط فاكتب تقديرك، مثل: 2–3 أيام. يذكرها المساعد للزبون كما كتبتها.</p>
+    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام. المدة اختيارية: إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام، ويذكرها المساعد للزبون كما كتبتها.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
+    <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
     <datalist id="wilayat"></datalist>
     <div class="acts">
       <button class="btn" id="bZSave" type="submit">حفظ</button>
@@ -743,8 +744,12 @@ function drawDz() {
   if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
   el('dzSum').textContent = sumDz(z);
+  el('dzOther').textContent = otherNo() ? 'الولاية غير المكتوبة هنا لا توصيل إليها: يعتذر المساعد للزبون ويعرض الاستلام من المحل.' : 'الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.';
   if (!('dlvSet' in SETOPEN)) setShut(el('dlvSet'), z.length > 0);
 }
+// «إعداد: الولايات غير المذكورة» = «لا توصيل»؛ غيابه = «اسألني عنها» (الإحالة).
+var OTHSET = 'إعداد: الولايات غير المذكورة';
+function otherNo() { return SETS.some(function (s) { return s.name === OTHSET && /لا\s*توصيل/.test(String(s.content)); }); }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
     return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked };
@@ -763,6 +768,7 @@ function drawZ() {
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
+  el('zOther').value = otherNo() ? 'no' : 'ask';
   if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: false }];
   drawZ(); el('zVeil').className = 'veil on';
 });
@@ -782,7 +788,7 @@ el('zfrm').addEventListener('submit', function (e) {
     f = parseFloat(latn(z.fee));
     if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
     if (/عند\s*الاستلام/.test(z.dur)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
-    if (!z.dur) { toast('اكتب مدة التوصيل إلى «' + z.area + '». إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام.', true); return; }
+    if (z.cod && !z.dur) { toast('اكتب مدة التوصيل إلى «' + z.area + '»: بها يُذكَّر بطلبات الدفع عند الاستلام. إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام.', true); return; }
     lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : '') + (z.cod ? ' | عند الاستلام' : ''));
   }
   var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
@@ -793,6 +799,16 @@ el('zfrm').addEventListener('submit', function (e) {
   BUSY = true; el('bZSave').disabled = true; el('bZSave').textContent = 'جارٍ الحفظ…';
   var req = lines.length ? call({ op: 'info_save', tok: S, item: { name: DZNAME, content: content, isNew: !DZROW } })
     : (DZROW ? call({ op: 'info_delete', tok: S, item: { name: DZNAME } }) : Promise.resolve({ ok: true }));
+  var wantNo = el('zOther').value === 'no', hadOth = SETS.some(function (s) { return s.name === OTHSET; });
+  req = req.then(function (d) {
+    if (!d.ok || wantNo === otherNo()) return d;
+    var r2 = wantNo ? call({ op: 'info_save', tok: S, item: { name: OTHSET, content: 'لا توصيل', isNew: !hadOth } })
+      : call({ op: 'info_delete', tok: S, item: { name: OTHSET } });
+    return r2.then(function (d2) {
+      if (d2.ok) SETS = SETS.filter(function (s) { return s.name !== OTHSET; }).concat(wantNo ? [{ name: OTHSET, content: 'لا توصيل' }] : []);
+      return d2;
+    });
+  });
   req.then(function (d) {
     BUSY = false; el('bZSave').disabled = false; el('bZSave').textContent = 'حفظ';
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { el('zVeil').className = 'veil'; needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); return; }
