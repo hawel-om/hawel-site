@@ -246,6 +246,7 @@ button,input,textarea{font:inherit;color:inherit}
     <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
+    <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
     <datalist id="wilayat"></datalist>
     <div class="acts">
       <button class="btn" id="bZSave" type="submit">حفظ</button>
@@ -647,6 +648,7 @@ function parseDz(t) {
     ln = ln.replace(/^[\s•\-*◦·]+/, '').trim(); if (!ln) return;
     var p = ln.split(/\s*[|｜]\s*/);
     if (p.length < 2) { var m = ln.match(/^(.+?)\s*[:：]\s*(.+)$/); p = m ? [m[1]].concat(m[2].split(/\s*[،,]\s*/)) : [ln]; }
+    if (/^مجاني\s*فوق/.test(String(p[0] || '').trim())) { var fo = parseFloat(latn(p[1] || String(p[0]).replace(/^مجاني\s*فوق/, '')).replace(/[^\d.]/g, '')); if (fo > 0) out.freeOver = fo; return; }
     var area = String(p[0] || '').trim(), fs = String(p[1] || ''), free = /مجان/.test(fs), fee = parseFloat(latn(fs).replace(/[^\d.]/g, ''));
     if (!area || /^(الولاية|المنطقة)$/.test(area) || (!free && isNaN(fee))) return;
     out.push({ area: area, fee: free ? '' : String(fee), free: free, dur: p.slice(2).join(' ').trim() });
@@ -656,6 +658,7 @@ function parseDz(t) {
 function drawDz() {
   var z = parseDz(DZROW ? DZROW.content : '');
   el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
+  if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
 }
 function readZ() {
@@ -674,6 +677,7 @@ function drawZ() {
 }
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
+  el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
   if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '' }];
   drawZ(); el('zVeil').className = 'veil on';
 });
@@ -694,6 +698,9 @@ el('zfrm').addEventListener('submit', function (e) {
     if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
     lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : ''));
   }
+  var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
+  if (fov && !(fon > 0)) { toast('اكتب مبلغ التوصيل المجاني رقماً، أو اتركه فارغاً.', true); return; }
+  if (fon > 0 && lines.length) lines.push('مجاني فوق | ' + String(Math.round(fon * 1000) / 1000));
   var content = lines.join('\n');
   if (content.length > 1500) { toast('القائمة طويلة جداً. اختصر المدة أو اجمع المناطق.', true); return; }
   BUSY = true; el('bZSave').disabled = true; el('bZSave').textContent = 'جارٍ الحفظ…';
