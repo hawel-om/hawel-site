@@ -70,7 +70,13 @@ button,input,textarea{font:inherit;color:inherit}
 .zrow .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
 .zfree{display:flex;align-items:center;gap:6px;font-size:.85rem;margin:-4px 0 8px}
 .setc{display:flex;flex-direction:column;gap:8px;border:1px solid #8FDDB0;border-radius:16px;padding:0 14px 14px;margin:0 0 14px;background:#FAFBF9;overflow:hidden}
-.setc>b{margin:0 -14px 4px;padding:10px 14px;background:#4CC986;color:#fff;font-weight:700}
+.setc>b{margin:0 -14px 4px;padding:10px 14px;background:#4CC986;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+.setc>b::after{content:'';flex:none;width:8px;height:8px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(135deg);margin:4px 4px 0;transition:transform .2s}
+.setc.shut>b::after{transform:rotate(-45deg);margin-top:-4px}
+.setc.shut{padding-bottom:0}
+.setc.shut>*:not(b):not(.ssum){display:none}
+.setc>span.ssum{display:none;font-size:.9rem;color:#1F2327;padding:2px 0 12px}
+.setc.shut>span.ssum{display:block}
 .setc>span{font-size:.88rem;color:#4A4F55}
 .rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
 .rad input{margin-top:4px;accent-color:#25D366}
@@ -169,15 +175,17 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div id="vInfo" class="hide">
       <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: سعر الجملة، والتوصيل، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
-      <div class="setc" id="bulkSet">
-        <b>سعر الجملة</b>
+      <div class="setc shut" id="bulkSet">
+        <b role="button" tabindex="0" aria-expanded="false">سعر الجملة</b>
+        <span class="ssum" id="bulkSum"></span>
         <span>للسلع التي وضعت لها سعر جملة. هل يذكره المساعد للزبون؟</span>
         <label class="rad"><input type="radio" name="bulkM" value="صامت" checked><span>لا يذكره، إلا لمن يكاسر حتى آخر سعر ويطلب أقل</span></label>
         <label class="rad"><input type="radio" name="bulkM" value="معلن"><span>يذكره مع سعر السلعة من البداية</span></label>
         <span class="ihint" style="margin:0">ومن يطلب العدد المطلوب فأكثر يُحسب له سعر الجملة في الحالتين.</span>
       </div>
-      <div class="setc" id="dlvSet">
-        <b>التوصيل</b>
+      <div class="setc shut" id="dlvSet">
+        <b role="button" tabindex="0" aria-expanded="false">التوصيل</b>
+        <span class="ssum" id="dzSum"></span>
         <span>اكتب الولايات التي توصّل إليها، ورسوم كل ولاية ومدة التوصيل. يذكرها المساعد للزبون، ويضيف الرسوم إلى قيمة الطلب عند فحص الإيصال.</span>
         <ul class="dz" id="dzList"></ul>
         <div><button class="btn line" id="bDz" type="button">تعديل ولايات التوصيل</button></div>
@@ -632,14 +640,30 @@ var INFO = [], IMAX = 30, ICUR = null, IDELARM = false, ILOADED = false;
 var BULKSET = 'إعداد: سعر الجملة', SETS = [];
 function isSet(x) { return /^\s*إعداد\s*:/.test(String(x.name || '')); }
 function bulkMode() { var x = SETS.filter(function (s) { return s.name === BULKSET; })[0]; return x && /معلن/.test(x.content) ? 'معلن' : 'صامت'; }
-function drawBulkSet() { var r = document.querySelectorAll('input[name=bulkM]'); for (var i = 0; i < r.length; i++) r[i].checked = r[i].value === bulkMode(); }
+function drawBulkSet() { var r = document.querySelectorAll('input[name=bulkM]'); for (var i = 0; i < r.length; i++) r[i].checked = r[i].value === bulkMode(); sumBulk(); }
+// بطاقتا الإعداد (سعر الجملة، التوصيل) منكمشتان: العنوان وسطر يلخّص الإعداد، والضغط على العنوان يفتحهما. وبطاقة التوصيل تبقى مفتوحة ما دام لا ولايات فيها.
+var SETOPEN = {};
+function setShut(c, shut) { c.classList.toggle('shut', shut); c.querySelector('b').setAttribute('aria-expanded', shut ? 'false' : 'true'); }
+document.querySelectorAll('.setc>b').forEach(function (b) {
+  function tog() { var c = b.parentNode; setShut(c, !c.classList.contains('shut')); SETOPEN[c.id] = !c.classList.contains('shut'); }
+  b.addEventListener('click', tog);
+  b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+});
+function sumBulk() { el('bulkSum').textContent = bulkMode() === 'معلن' ? 'يذكره المساعد مع سعر السلعة من البداية' : 'لا يذكره المساعد إلا لمن يكاسر حتى آخر سعر'; }
+function sumDz(z) {
+  if (!z.length) return 'لم تضف ولايات بعد';
+  var n = z.length, c = z.filter(function (x) { return x.cod; }).map(function (x) { return x.area; });
+  return (n === 1 ? 'ولاية واحدة' : n === 2 ? 'ولايتان' : n + (n <= 10 ? ' ولايات' : ' ولاية'))
+    + (c.length ? ' · الدفع عند الاستلام في ' + (c.length <= 2 ? c.join(' و') : c.length + ' ولايات') : '')
+    + (z.freeOver ? ' · مجاني فوق ' + z.freeOver + ' ر.ع' : '');
+}
 document.querySelectorAll('input[name=bulkM]').forEach(function (r) {
   r.addEventListener('change', function () {
     if (!r.checked) return;
     var had = SETS.some(function (s) { return s.name === BULKSET; });
     call({ op: 'info_save', tok: S, item: { name: BULKSET, content: r.value, isNew: !had } }).then(function (d) {
       if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); drawBulkSet(); return; }
-      SETS = SETS.filter(function (s) { return s.name !== BULKSET; }).concat([{ name: BULKSET, content: r.value }]);
+      SETS = SETS.filter(function (s) { return s.name !== BULKSET; }).concat([{ name: BULKSET, content: r.value }]); sumBulk();
       toast(r.value === 'معلن' ? 'سيذكر المساعد سعر الجملة مع سعر السلعة.' : 'لن يذكر المساعد سعر الجملة إلا لمن يكاسر حتى آخر سعر.');
     });
   });
@@ -669,6 +693,8 @@ function drawDz() {
   el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + (x.cod ? ' · الدفع عند الاستلام' : '') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
   if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
+  el('dzSum').textContent = sumDz(z);
+  if (!('dlvSet' in SETOPEN)) setShut(el('dlvSet'), z.length > 0);
 }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
