@@ -108,6 +108,8 @@ button,input,textarea{font:inherit;color:inherit}
 .rcard .rh b{font-weight:700;font-size:1.05rem}
 .rcard .rh i{font-style:normal;font-size:.78rem;color:#5d646b;flex:1}
 .rcard .rl{display:block;font-size:.86rem;color:#4A4F55}
+.rcard .ract{display:flex;gap:8px;margin-top:10px}
+.rcard .ract .btn{flex:1;min-height:40px;padding:0 10px;font-size:.88rem}
 .rcard .rl b{font-weight:600;unicode-bidi:isolate}
 .rcard .ri{display:block;font-size:.9rem;color:#1F2327;margin-top:6px}
 .rcard .ri b{font-weight:600;color:#0F6B31}
@@ -145,7 +147,7 @@ button,input,textarea{font:inherit;color:inherit}
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
       <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
       <button type="button" class="tab" id="tabQ" role="tab" aria-selected="false">الأسئلة</button>
-      <button type="button" class="tab" id="tabR" role="tab" aria-selected="false">الإيصالات</button>
+      <button type="button" class="tab" id="tabR" role="tab" aria-selected="false">الطلبات</button>
     </div>
     <div id="vGoods">
     <div class="bar">
@@ -185,7 +187,7 @@ button,input,textarea{font:inherit;color:inherit}
       <div id="qList"></div>
     </div>
     <div id="vRec" class="hide">
-      <p class="ihint">الإيصالات التي أرسلها زبائنك وفحصها النظام، الأحدث أولاً. النظام يفحص الإيصال، وما يحتاج مراجعة يظهر مع سببه.</p>
+      <p class="ihint">طلبات زبائنك، الأحدث أولاً: الإيصالات التي فحصها النظام، وطلبات الدفع عند الاستلام. ما يحتاج مراجعة يظهر مع سببه، وطلب الدفع عند الاستلام تحدّث حالته هنا أو من واتساب.</p>
       <div class="count" id="rCnt"></div>
       <div id="rList"></div>
     </div>
@@ -243,7 +245,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="zVeil">
   <form class="sheet" id="zfrm" autocomplete="off">
     <h2>ولايات التوصيل</h2>
-    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها.</p>
+    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
@@ -651,19 +653,20 @@ function parseDz(t) {
     if (/^مجاني\s*فوق/.test(String(p[0] || '').trim())) { var fo = parseFloat(latn(p[1] || String(p[0]).replace(/^مجاني\s*فوق/, '')).replace(/[^\d.]/g, '')); if (fo > 0) out.freeOver = fo; return; }
     var area = String(p[0] || '').trim(), fs = String(p[1] || ''), free = /مجان/.test(fs), fee = parseFloat(latn(fs).replace(/[^\d.]/g, ''));
     if (!area || /^(الولاية|المنطقة)$/.test(area) || (!free && isNaN(fee))) return;
-    out.push({ area: area, fee: free ? '' : String(fee), free: free, dur: p.slice(2).join(' ').trim() });
+    var rest = p.slice(2).map(function (x) { return String(x).trim(); }), cod = rest.some(function (x) { return /^عند\s*الاستلام$/.test(x); });
+    out.push({ area: area, fee: free ? '' : String(fee), free: free, dur: rest.filter(function (x) { return x && !/^عند\s*الاستلام$/.test(x); }).join(' '), cod: cod });
   });
   return out;
 }
 function drawDz() {
   var z = parseDz(DZROW ? DZROW.content : '');
-  el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
+  el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + (x.cod ? ' · الدفع عند الاستلام' : '') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
   if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
 }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
-    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim() };
+    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked };
   });
 }
 function drawZ() {
@@ -672,16 +675,17 @@ function drawZ() {
       + '<label class="f"><span>الولاية أو المنطقة</span><input class="zA" list="wilayat" maxlength="40" placeholder="اكتب أو اختر، مثل: مسقط" value="' + esc(z.area) + '"></label>'
       + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
       + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، يومان…" value="' + esc(z.dur) + '"></label></div>'
-      + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label></div>';
+      + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label>'
+      + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label></div>';
   }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
 }
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
-  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '' }];
+  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: false }];
   drawZ(); el('zVeil').className = 'veil on';
 });
-el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
+el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: false }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
 el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
 el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) f.value = ''; } });
 el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
@@ -696,7 +700,9 @@ el('zfrm').addEventListener('submit', function (e) {
     if (seen[nkey(z.area)]) { toast('الولاية «' + z.area + '» مكررة.', true); return; } seen[nkey(z.area)] = 1;
     f = parseFloat(latn(z.fee));
     if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
-    lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : ''));
+    if (/عند\s*الاستلام/.test(z.dur)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
+    if (z.cod && !z.dur) { toast('اكتب مدة التوصيل إلى «' + z.area + '»: بها يُذكَّر بطلبات الدفع عند الاستلام.', true); return; }
+    lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : '') + (z.cod ? ' | عند الاستلام' : ''));
   }
   var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
   if (fov && !(fon > 0)) { toast('اكتب مبلغ التوصيل المجاني رقماً، أو اتركه فارغاً.', true); return; }
@@ -819,27 +825,41 @@ el('qfrm').addEventListener('submit', function (e) {
   });
 });
 var RECS = [];
-function recTag(st) { var c = /مؤكد|تم|مقبول/.test(st) ? '' : /مرفوض|مكرر|مستعمل/.test(st) ? ' out' : ' wait'; return '<span class="tag' + c + '">' + esc(st || '—') + '</span>'; }
+function recTag(st) { var c = /مؤكد|تم|مقبول|سُلّم/.test(st) ? '' : /مرفوض|مكرر|مستعمل|أُلغي/.test(st) ? ' out' : ' wait'; return '<span class="tag' + c + '">' + esc(st || '—') + '</span>'; }
 function renderRec(total) {
   var h = '', i;
   for (i = 0; i < RECS.length; i++) {
     var r = RECS[i];
     h += '<div class="rcard"><span class="rh"><b>' + esc(r.amount === '' ? '—' : r.amount) + ' ر.ع</b><i>' + esc(r.date) + '</i>' + recTag(r.status) + '</span>'
       + '<span class="rl">' + (r.name ? esc(r.name) + ' · ' : '') + '<b dir="ltr">' + esc(phone(r.buyer)) + '</b></span>'
-      + '<span class="rl">' + [r.bank, r.ref ? 'المرجع: ' + r.ref : ''].filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, 'الدفع عند الاستلام', r.area ? 'التوصيل إلى ' + r.area : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
       + (r.items ? '<span class="ri"><b>ما بِيع:</b> ' + esc(r.items) + '</span>' : '')
-      + (r.reason ? '<span class="rr">' + esc(r.reason) + '</span>' : '') + '</div>';
+      + (r.reason && !r.ord ? '<span class="rr">' + esc(r.reason) + '</span>' : '')
+      + (r.ord && r.status === 'بانتظار التسليم' ? '<span class="ract"><button type="button" class="btn" data-o="' + r.ord + '" data-a="done">تم التسليم</button><button type="button" class="btn line" data-o="' + r.ord + '" data-a="cancel">إلغاء الطلب</button></span>' : '') + '</div>';
   }
-  el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا إيصالات مسجّلة بعد.</p></div>';
-  el('rCnt').textContent = RECS.length ? (total > RECS.length ? 'آخر ' + RECS.length + ' من ' + total + ' إيصالاً' : RECS.length + ' إيصالاً') : '';
+  el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا طلبات مسجّلة بعد.</p></div>';
+  el('rCnt').textContent = RECS.length ? (total > RECS.length ? 'آخر ' + RECS.length + ' من ' + total + ' طلباً' : RECS.length + ' طلباً') : '';
 }
 function loadRec() {
   el('rCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'receipts', tok: S }).then(function (d) {
-    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('rCnt').textContent = ''; toast(d.error || 'تعذّر تحميل الإيصالات.', true); return; }
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('rCnt').textContent = ''; toast(d.error || 'تعذّر تحميل الطلبات.', true); return; }
     RECS = d.receipts || []; renderRec(d.total || RECS.length);
   });
 }
+// طلب بالدفع عند الاستلام: «تم التسليم» أو «إلغاء». يمرّ بالمحرّك كأنه أمر من واتساب، فيُبلَّغ الزبون وتعود كميات الطلب الملغى إلى المخزون.
+el('rList').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-o]'); if (!b || BUSY) return;
+  var n = Number(b.getAttribute('data-o')), a = b.getAttribute('data-a');
+  if (a === 'cancel' && !confirm('إلغاء الطلب رقم ' + n + '؟ تعود كمياته إلى المخزون، ويصل الزبون إشعار بالإلغاء.')) return;
+  BUSY = true; var bs = b.parentNode.querySelectorAll('button'); Array.prototype.forEach.call(bs, function (x) { x.disabled = true; }); b.textContent = 'جارٍ التحديث…';
+  call({ op: 'order_set', tok: S, item: { n: n, act: a } }).then(function (d) {
+    BUSY = false;
+    if (d.receipts) { RECS = d.receipts; renderRec(d.total || RECS.length); }
+    if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } if (!d.receipts) renderRec(RECS.length); toast(d.error || 'لم يتغيّر الطلب.', true); return; }
+    toast(a === 'done' ? 'سُجّل الطلب رقم ' + n + ' مُسلَّماً.' : 'أُلغي الطلب رقم ' + n + '.');
+  });
+});
 el('bRef').addEventListener('click', function () { load().then(function () { toast('حُدّثت القائمة.'); }); });
 el('bNoteX').addEventListener('click', function () { el('note').className = 'note hide'; });
 el('bTop').addEventListener('click', function () {
