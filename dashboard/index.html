@@ -79,6 +79,13 @@ button,input,textarea{font:inherit;color:inherit}
 .ship b{display:block;color:#128C4B;margin-bottom:4px}
 .ship pre{margin:0 0 6px;font:inherit;white-space:pre-wrap;line-height:1.7}
 .ship .btn{min-height:36px;padding:0 14px}
+.ship .sl{display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:0;border-bottom:1px solid #E3EFE7;background:none;padding:9px 2px;font:inherit;color:inherit;cursor:pointer;line-height:1.5}
+.ship .sl:last-of-type{border-bottom:0}
+.ship .sl span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ship .sl i{font-style:normal;color:#5C6670}
+.ship .sl em{flex:none;font-style:normal;font-size:.78rem;color:#128C4B;border:1px solid #BFD9C8;border-radius:999px;padding:2px 10px;background:#fff}
+.ship .sl.ok em{background:#25D366;border-color:#25D366;color:#fff}
+.ship .sh{display:block;color:#5C6670;font-size:.78rem;margin:-2px 0 4px}
 .setc{display:flex;flex-direction:column;gap:8px;border:1px solid #8FDDB0;border-radius:16px;padding:0 14px 14px;margin:0 0 14px;background:#FAFBF9;overflow:hidden}
 .setc>b{margin:0 -14px 4px;padding:10px 14px;background:#4CC986;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
 .setc>b::after{content:'';flex:none;width:8px;height:8px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(135deg);margin:4px 4px 0;transition:transform .2s}
@@ -1127,14 +1134,22 @@ function renderRec(total) {
 // بيانات الشحنة بترتيب نموذج «إضافة شحنة» في جيناكم (قرار 10/12/2026): لطلب توصيل مقبول أو بانتظار التسليم، إن كانت ولايته تُوصَّل عبر جيناكم.
 var GOV = { 'مسقط': ['مسقط','مطرح','بوشر','السيب','العامرات','قريات'], 'ظفار': ['صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح'], 'مسندم': ['خصب','دبا','بخا','مدحاء'], 'البريمي': ['البريمي','محضة','السنينة'], 'الداخلية': ['نزوى','بهلاء','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر'], 'شمال الباطنة': ['صحار','شناص','لوى','صحم','الخابورة','السويق'], 'جنوب الباطنة': ['الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة'], 'جنوب الشرقية': ['صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة'], 'شمال الشرقية': ['إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو'], 'الظاهرة': ['عبري','ينقل','ضنك'], 'الوسطى': ['هيماء','محوت','الدقم','الجازر'] };
 function govOf(w) { var k = nkey(w), g; for (g in GOV) if (GOV[g].some(function (x) { return nkey(x) === k; })) return g; return ''; }
-function shipText(r) {
+// أسطر بيانات الشحنة [العنوان، القيمة]. كل سطر يُنسخ وحده بلمسة (قرار 10/12/2026)، وزر «نسخ الكل» تحتها.
+function shipRows(r) {
   var ph = String(r.buyer || '').replace(/^968/, ''), cod = r.status === 'بانتظار التسليم';
-  return ['رقم هاتف المستلم: ' + ph, 'اسم المستلم: ' + (r.name || '—'), 'المحافظة: ' + (govOf(r.area) || '—'), 'الولاية: ' + r.area, 'القرية: ' + (r.village || '—'),
-    'نوع الدفع: ' + (cod ? 'الدفع عند التوصيل' : 'مسبق الدفع'), 'مبلغ التاجر عند التوصيل: ' + (cod ? r.amount + ' ر.ع' : '0'), 'رقم الطلب: ' + (r.ord || r.ref || '—')].join('\n');
+  return [['رقم هاتف المستلم', ph], ['اسم المستلم', r.name || '—'], ['المحافظة', govOf(r.area) || '—'], ['الولاية', r.area], ['القرية', r.village || '—'],
+    ['نوع الدفع', cod ? 'الدفع عند التوصيل' : 'مسبق الدفع'], ['مبلغ التاجر عند التوصيل', cod ? String(r.amount) : '0'], ['رقم الطلب', String(r.ord || r.ref || '—')]].concat(r.loc ? [['موقع الزبون', r.loc]] : []);
 }
+function shipText(r) { return shipRows(r).map(function (x) { return x[0] + ': ' + x[1] + (x[0] === 'مبلغ التاجر عند التوصيل' && x[1] !== '0' ? ' ر.ع' : ''); }).join('\n'); }
 function shipCard(r, i) {
   if (!r.area || r.area === 'الاستلام من المحل' || !(r.status === 'مقبول' || r.status === 'بانتظار التسليم') || carOf(r.area) !== 'جيناكم') return '';
-  return '<span class="ship"><b>بيانات الشحنة · جيناكم</b><pre>' + esc(shipText(r)) + '</pre><button type="button" class="btn line" data-ship="' + i + '">نسخ البيانات</button></span>';
+  return '<span class="ship"><b>بيانات الشحنة · جيناكم</b><span class="sh">المس أي سطر لنسخ قيمته وحدها، ثم الصقها في خانتها في تطبيق جيناكم.</span>'
+    + shipRows(r).map(function (x, j) { return '<button type="button" class="sl" data-sv="' + i + ':' + j + '"><span><i>' + esc(x[0]) + ':</i> ' + esc(x[1]) + '</span><em>نسخ</em></button>'; }).join('')
+    + '<button type="button" class="btn line" data-ship="' + i + '" style="margin-top:8px">نسخ الكل</button></span>';
+}
+function copyTxt(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(function (ok, no) { try { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var d = document.execCommand('copy'); document.body.removeChild(a); d ? ok() : no(); } catch (e) { no(e); } });
 }
 function loadRec() {
   if (!ILOADED) { var li = loadInfo(); if (li && li.then) li.then(function () { if (RECS.length) renderRec(RECTOT || RECS.length); }); }
@@ -1146,8 +1161,18 @@ function loadRec() {
 }
 // طلب بالدفع عند الاستلام: «تم التسليم» أو «إلغاء». يمرّ بالمحرّك كأنه أمر من واتساب، فيُبلَّغ الزبون وتعود كميات الطلب الملغى إلى المخزون.
 el('rList').addEventListener('click', function (e) {
+  var sv = e.target.closest('[data-sv]');
+  if (sv) {
+    var q = sv.getAttribute('data-sv').split(':'), row = shipRows(RECS[Number(q[0])] || {})[Number(q[1])];
+    if (!row) return;
+    copyTxt(row[1]).then(function () {
+      var box = sv.parentNode; box.querySelectorAll('.sl.ok').forEach(function (x) { x.classList.remove('ok'); x.querySelector('em').textContent = 'نسخ'; });
+      sv.classList.add('ok'); sv.querySelector('em').textContent = 'نُسخ ✓'; toast('نُسخ: ' + row[0]);
+    }, function () { toast('لم يُنسخ تلقائياً. حدّد النص وانسخه.', true); });
+    return;
+  }
   var sb = e.target.closest('[data-ship]');
-  if (sb) { var t = shipText(RECS[Number(sb.getAttribute('data-ship'))] || {}); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('نُسخت بيانات الشحنة. الصقها في تطبيق جيناكم.'); }, function () { toast('لم يُنسخ تلقائياً. حدّد النص وانسخه.', true); }); return; }
+  if (sb) { var t = shipText(RECS[Number(sb.getAttribute('data-ship'))] || {}); copyTxt(t).then(function () { toast('نُسخت بيانات الشحنة كلها.'); }, function () { toast('لم يُنسخ تلقائياً. حدّد النص وانسخه.', true); }); return; }
   var b = e.target.closest('[data-o]'); if (!b || BUSY) return;
   var n = Number(b.getAttribute('data-o')), a = b.getAttribute('data-a');
   if (a === 'cancel' && !confirm('إلغاء الطلب رقم ' + n + '؟ تعود كمياته إلى المخزون، ويصل الزبون إشعار بالإلغاء.')) return;
