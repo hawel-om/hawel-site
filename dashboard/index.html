@@ -75,6 +75,10 @@ button,input,textarea{font:inherit;color:inherit}
 .zrow{border:1px solid #E4E7E2;border-radius:16px;padding:10px 12px 4px;margin-bottom:10px;background:#FAFBF9}
 .zrow .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
 .zfree{display:flex;align-items:center;gap:6px;font-size:.85rem;margin:-4px 0 8px}
+.ship{display:block;margin-top:8px;border:1px dashed #BFD9C8;border-radius:12px;padding:8px 10px;background:#F6FBF8;font-size:.86rem;color:#1F2327}
+.ship b{display:block;color:#128C4B;margin-bottom:4px}
+.ship pre{margin:0 0 6px;font:inherit;white-space:pre-wrap;line-height:1.7}
+.ship .btn{min-height:36px;padding:0 14px}
 .setc{display:flex;flex-direction:column;gap:8px;border:1px solid #8FDDB0;border-radius:16px;padding:0 14px 14px;margin:0 0 14px;background:#FAFBF9;overflow:hidden}
 .setc>b{margin:0 -14px 4px;padding:10px 14px;background:#4CC986;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
 .setc>b::after{content:'';flex:none;width:8px;height:8px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(135deg);margin:4px 4px 0;transition:transform .2s}
@@ -308,6 +312,8 @@ button,input,textarea{font:inherit;color:inherit}
     <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، وهل يدفع الزبون فيها عند الاستلام. المدة اختيارية: إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام، ويذكرها المساعد للزبون كما كتبتها.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
+    <label class="f"><span>من يوصل عادةً؟</span><select id="zCar"><option value="">مندوب المتجر</option><option value="جيناكم">جيناكم</option></select></label>
+    <p class="ihint" style="margin-top:-6px">اختر الشركة التي تتعامل معها. لا يرتبط نظام حوّل بها بعقد. مع جيناكم يسأل المساعد الزبون عن قريته، وتظهر مع كل طلب توصيل بيانات الشحنة جاهزة للنسخ في تطبيقها. وإن اختلف من يوصل لولاية معيّنة فغيّره في سطرها.</p>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
     <div class="zrow"><div class="zh"><span>الاستلام من المحل</span></div>
       <label class="zfree"><input type="checkbox" id="zPk"> الدفع في المحل عند الاستلام متاح</label>
@@ -748,6 +754,8 @@ function drawDz() {
   if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
   el('dzSum').textContent = sumDz(z);
+  var co = carParse(), cx = Object.keys(co.by).length;
+  if (z.length) el('dzList').innerHTML += '<li><b>من يوصل</b><i>' + esc(co.def || 'مندوب المتجر') + (cx ? ' · وتختلف في ' + (cx === 1 ? 'ولاية واحدة' : cx + ' ولايات') : '') + '</i></li>';
   var pk = pkVal();
   el('dzList').innerHTML += '<li><b>الاستلام من المحل</b><i>' + (pk ? 'الدفع في المحل عند الاستلام · محجوز ' + esc(pk) : 'بالتحويل أو البطاقة فقط') + '</i></li>';
   el('dzOther').textContent = otherNo() ? 'الولاية غير المكتوبة هنا لا توصيل إليها: يعتذر المساعد للزبون ويعرض الاستلام من المحل.' : 'الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.';
@@ -757,11 +765,23 @@ function drawDz() {
 var OTHSET = 'إعداد: الولايات غير المذكورة';
 // «إعداد: الدفع عند الاستلام من المحل» = مدة الحجز (قرار 10/12/2026). غيابه = غير متاح. الفارغ أو «نعم» = 24 ساعة.
 var PKSET = 'إعداد: الدفع عند الاستلام من المحل';
+// «إعداد: شركة التوصيل» (قرار 10/12/2026): سطر «عادةً | جيناكم» للمتجر كله، وسطر «الولاية | الشركة» لكل ولاية تختلف. غيابه = مندوب المتجر.
+var CARSET = 'إعداد: شركة التوصيل', CARS = ['جيناكم'];
+function carParse() {
+  var x = SETS.filter(function (s) { return s.name === CARSET; })[0], o = { def: '', by: {} };
+  String(x ? x.content : '').split(/\n+/).forEach(function (ln) {
+    var p = ln.split(/\s*[|｜]\s*/), a = String(p[0] || '').trim(), c = String(p[1] || '').trim();
+    if (!a || !c) return; c = CARS.indexOf(c) >= 0 ? c : (/مندوب/.test(c) ? 'مندوب المتجر' : '');
+    if (!c) return; if (/^عاد/.test(a)) o.def = c === 'مندوب المتجر' ? '' : c; else o.by[nkey(a)] = c;
+  });
+  return o;
+}
+function carOf(area) { var o = carParse(), c = o.by[nkey(area)]; return c ? (c === 'مندوب المتجر' ? '' : c) : o.def; }
 function pkVal() { var x = SETS.filter(function (s) { return s.name === PKSET; })[0]; if (!x) return null; var c = String(x.content || '').trim(); return /^(نعم|متاح)?$/.test(c) ? '24 ساعة' : c; }
 function otherNo() { return SETS.some(function (s) { return s.name === OTHSET && /لا\s*توصيل/.test(String(s.content)); }); }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
-    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked };
+    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked, car: r.querySelector('.zCr').value };
   });
 }
 function drawZ() {
@@ -771,18 +791,21 @@ function drawZ() {
       + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
       + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، 2–3 أيام…" value="' + esc(z.dur) + '"></label></div>'
       + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label>'
-      + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label></div>';
+      + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label>'
+      + '<label class="f"><span>من يوصل لهذه الولاية</span><select class="zCr">' + [['', 'كالعادة'], ['مندوب المتجر', 'مندوب المتجر']].concat(CARS.map(function (c) { return [c, c]; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((z.car || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>';
   }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
 }
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
   el('zOther').value = otherNo() ? 'no' : 'ask';
+  var co0 = carParse(); el('zCar').value = co0.def || '';
+  ZR.forEach(function (z) { var c = co0.by[nkey(z.area)]; z.car = c || ''; });
   var pk0 = pkVal(); el('zPk').checked = !!pk0; el('zPkD').value = pk0 && pk0 !== '24 ساعة' ? pk0 : '';
-  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: false }];
+  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: false, car: '' }];
   drawZ(); el('zVeil').className = 'veil on';
 });
-el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: false }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
+el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: false, car: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
 el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
 el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) f.value = ''; } });
 el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
@@ -812,6 +835,9 @@ el('zfrm').addEventListener('submit', function (e) {
     : (DZROW ? call({ op: 'info_delete', tok: S, item: { name: DZNAME } }) : Promise.resolve({ ok: true }));
   var wantPk = el('zPk').checked, pkD = String(el('zPkD').value || '').trim(), hadPk = SETS.some(function (s) { return s.name === PKSET; });
   var pkC = wantPk ? (pkD || '24 ساعة') : '';
+  var cDef = el('zCar').value, cLines = cDef ? ['عادةً | ' + cDef] : [];
+  rows.forEach(function (z) { if (z.area && z.car && z.car !== (cDef || 'مندوب المتجر')) cLines.push(z.area + ' | ' + z.car); });
+  var carC = cLines.join('\n'), hadCar = SETS.some(function (s) { return s.name === CARSET; }), carOld = (SETS.filter(function (s) { return s.name === CARSET; })[0] || {}).content || '';
   var wantNo = el('zOther').value === 'no', hadOth = SETS.some(function (s) { return s.name === OTHSET; });
   req = req.then(function (d) {
     if (!d.ok || wantNo === otherNo()) return d;
@@ -828,6 +854,14 @@ el('zfrm').addEventListener('submit', function (e) {
     return r3.then(function (d3) {
       if (d3.ok) SETS = SETS.filter(function (s) { return s.name !== PKSET; }).concat(pkC ? [{ name: PKSET, content: pkC }] : []);
       return d3;
+    });
+  });
+  req = req.then(function (d) {
+    if (!d.ok || carC === String(carOld).trim()) return d;
+    var r4 = carC ? call({ op: 'info_save', tok: S, item: { name: CARSET, content: carC, isNew: !hadCar } }) : call({ op: 'info_delete', tok: S, item: { name: CARSET } });
+    return r4.then(function (d4) {
+      if (d4.ok) SETS = SETS.filter(function (s) { return s.name !== CARSET; }).concat(carC ? [{ name: CARSET, content: carC }] : []);
+      return d4;
     });
   });
   req.then(function (d) {
@@ -1071,7 +1105,9 @@ el('qfrm').addEventListener('submit', function (e) {
 });
 var RECS = [];
 function recTag(st) { var c = /مؤكد|تم|مقبول|سُلّم/.test(st) ? '' : /مرفوض|مكرر|مستعمل|أُلغي/.test(st) ? ' out' : ' wait'; return '<span class="tag' + c + '">' + esc(st || '—') + '</span>'; }
+var RECTOT = 0;
 function renderRec(total) {
+  RECTOT = total;
   var h = '', i;
   for (i = 0; i < RECS.length; i++) {
     var r = RECS[i];
@@ -1080,13 +1116,27 @@ function renderRec(total) {
       + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, r.bank === 'ثواني' ? 'الدفع بالبطاقة' : 'الدفع عند الاستلام', r.area ? (r.area === 'الاستلام من المحل' ? 'يستلمه من المحل' : 'التوصيل إلى ' + r.area) : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
       + (r.loc ? '<span class="rl"><a class="rloc" href="' + esc(r.loc) + '" target="_blank" rel="noopener">📍 موقع الزبون على الخريطة</a></span>' : '')
       + (r.items ? '<span class="ri"><b>ما بِيع:</b> ' + esc(r.items) + '</span>' : '')
+      + shipCard(r, i)
       + (r.reason && !r.ord ? '<span class="rr">' + esc(r.reason) + '</span>' : '')
       + (r.ord && r.status === 'بانتظار التسليم' ? '<span class="ract"><button type="button" class="btn" data-o="' + r.ord + '" data-a="done">تم التسليم</button><button type="button" class="btn line" data-o="' + r.ord + '" data-a="cancel">إلغاء الطلب</button></span>' : '') + '</div>';
   }
   el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا طلبات مسجّلة بعد.</p></div>';
   el('rCnt').textContent = RECS.length ? (total > RECS.length ? 'آخر ' + RECS.length + ' من ' + total + ' طلباً' : RECS.length + ' طلباً') : '';
 }
+// بيانات الشحنة بترتيب نموذج «إضافة شحنة» في جيناكم (قرار 10/12/2026): لطلب توصيل مقبول أو بانتظار التسليم، إن كانت ولايته تُوصَّل عبر جيناكم.
+var GOV = { 'مسقط': ['مسقط','مطرح','بوشر','السيب','العامرات','قريات'], 'ظفار': ['صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح'], 'مسندم': ['خصب','دبا','بخا','مدحاء'], 'البريمي': ['البريمي','محضة','السنينة'], 'الداخلية': ['نزوى','بهلاء','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر'], 'شمال الباطنة': ['صحار','شناص','لوى','صحم','الخابورة','السويق'], 'جنوب الباطنة': ['الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة'], 'جنوب الشرقية': ['صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة'], 'شمال الشرقية': ['إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو'], 'الظاهرة': ['عبري','ينقل','ضنك'], 'الوسطى': ['هيماء','محوت','الدقم','الجازر'] };
+function govOf(w) { var k = nkey(w), g; for (g in GOV) if (GOV[g].some(function (x) { return nkey(x) === k; })) return g; return ''; }
+function shipText(r) {
+  var ph = String(r.buyer || '').replace(/^968/, ''), cod = r.status === 'بانتظار التسليم';
+  return ['رقم هاتف المستلم: ' + ph, 'اسم المستلم: ' + (r.name || '—'), 'المحافظة: ' + (govOf(r.area) || '—'), 'الولاية: ' + r.area, 'القرية: ' + (r.village || '—'),
+    'نوع الدفع: ' + (cod ? 'الدفع عند التوصيل' : 'مسبق الدفع'), 'مبلغ التاجر عند التوصيل: ' + (cod ? r.amount + ' ر.ع' : '0'), 'رقم الطلب: ' + (r.ord || r.ref || '—')].join('\n');
+}
+function shipCard(r, i) {
+  if (!r.area || r.area === 'الاستلام من المحل' || !(r.status === 'مقبول' || r.status === 'بانتظار التسليم') || carOf(r.area) !== 'جيناكم') return '';
+  return '<span class="ship"><b>بيانات الشحنة · جيناكم</b><pre>' + esc(shipText(r)) + '</pre><button type="button" class="btn line" data-ship="' + i + '">نسخ البيانات</button></span>';
+}
 function loadRec() {
+  if (!ILOADED) { var li = loadInfo(); if (li && li.then) li.then(function () { if (RECS.length) renderRec(RECTOT || RECS.length); }); }
   el('rCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'receipts', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('rCnt').textContent = ''; toast(d.error || 'تعذّر تحميل الطلبات.', true); return; }
@@ -1095,6 +1145,8 @@ function loadRec() {
 }
 // طلب بالدفع عند الاستلام: «تم التسليم» أو «إلغاء». يمرّ بالمحرّك كأنه أمر من واتساب، فيُبلَّغ الزبون وتعود كميات الطلب الملغى إلى المخزون.
 el('rList').addEventListener('click', function (e) {
+  var sb = e.target.closest('[data-ship]');
+  if (sb) { var t = shipText(RECS[Number(sb.getAttribute('data-ship'))] || {}); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('نُسخت بيانات الشحنة. الصقها في تطبيق جيناكم.'); }, function () { toast('لم يُنسخ تلقائياً. حدّد النص وانسخه.', true); }); return; }
   var b = e.target.closest('[data-o]'); if (!b || BUSY) return;
   var n = Number(b.getAttribute('data-o')), a = b.getAttribute('data-a');
   if (a === 'cancel' && !confirm('إلغاء الطلب رقم ' + n + '؟ تعود كمياته إلى المخزون، ويصل الزبون إشعار بالإلغاء.')) return;
