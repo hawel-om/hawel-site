@@ -309,6 +309,10 @@ button,input,textarea{font:inherit;color:inherit}
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
+    <div class="zrow"><div class="zh"><span>الاستلام من المحل</span></div>
+      <label class="zfree"><input type="checkbox" id="zPk"> الدفع في المحل عند الاستلام متاح</label>
+      <label class="f"><span>مدة حجز الطلب حتى يأتي الزبون</span><input id="zPkD" maxlength="30" placeholder="مثل: يومان. إن تركته فارغاً فهي 24 ساعة"></label>
+    </div>
     <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
     <datalist id="wilayat"></datalist>
     <div class="acts">
@@ -744,11 +748,16 @@ function drawDz() {
   if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
   el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
   el('dzSum').textContent = sumDz(z);
+  var pk = pkVal();
+  el('dzList').innerHTML += '<li><b>الاستلام من المحل</b><i>' + (pk ? 'الدفع في المحل عند الاستلام · محجوز ' + esc(pk) : 'بالتحويل أو البطاقة فقط') + '</i></li>';
   el('dzOther').textContent = otherNo() ? 'الولاية غير المكتوبة هنا لا توصيل إليها: يعتذر المساعد للزبون ويعرض الاستلام من المحل.' : 'الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.';
   if (!('dlvSet' in SETOPEN)) setShut(el('dlvSet'), z.length > 0);
 }
 // «إعداد: الولايات غير المذكورة» = «لا توصيل»؛ غيابه = «اسألني عنها» (الإحالة).
 var OTHSET = 'إعداد: الولايات غير المذكورة';
+// «إعداد: الدفع عند الاستلام من المحل» = مدة الحجز (قرار 10/12/2026). غيابه = غير متاح. الفارغ أو «نعم» = 24 ساعة.
+var PKSET = 'إعداد: الدفع عند الاستلام من المحل';
+function pkVal() { var x = SETS.filter(function (s) { return s.name === PKSET; })[0]; if (!x) return null; var c = String(x.content || '').trim(); return /^(نعم|متاح)?$/.test(c) ? '24 ساعة' : c; }
 function otherNo() { return SETS.some(function (s) { return s.name === OTHSET && /لا\s*توصيل/.test(String(s.content)); }); }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
@@ -769,6 +778,7 @@ el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
   el('zOther').value = otherNo() ? 'no' : 'ask';
+  var pk0 = pkVal(); el('zPk').checked = !!pk0; el('zPkD').value = pk0 && pk0 !== '24 ساعة' ? pk0 : '';
   if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: false }];
   drawZ(); el('zVeil').className = 'veil on';
 });
@@ -795,10 +805,13 @@ el('zfrm').addEventListener('submit', function (e) {
   if (fov && !(fon > 0)) { toast('اكتب مبلغ التوصيل المجاني رقماً، أو اتركه فارغاً.', true); return; }
   if (fon > 0 && lines.length) lines.push('مجاني فوق | ' + String(Math.round(fon * 1000) / 1000));
   var content = lines.join('\n');
+  if (/[|｜\n]/.test(String(el('zPkD').value || ''))) { toast('لا تستعمل الرمز | في مدة الحجز.', true); return; }
   if (content.length > 1500) { toast('القائمة طويلة جداً. اختصر المدة أو اجمع المناطق.', true); return; }
   BUSY = true; el('bZSave').disabled = true; el('bZSave').textContent = 'جارٍ الحفظ…';
   var req = lines.length ? call({ op: 'info_save', tok: S, item: { name: DZNAME, content: content, isNew: !DZROW } })
     : (DZROW ? call({ op: 'info_delete', tok: S, item: { name: DZNAME } }) : Promise.resolve({ ok: true }));
+  var wantPk = el('zPk').checked, pkD = String(el('zPkD').value || '').trim(), hadPk = SETS.some(function (s) { return s.name === PKSET; });
+  var pkC = wantPk ? (pkD || '24 ساعة') : '';
   var wantNo = el('zOther').value === 'no', hadOth = SETS.some(function (s) { return s.name === OTHSET; });
   req = req.then(function (d) {
     if (!d.ok || wantNo === otherNo()) return d;
@@ -807,6 +820,14 @@ el('zfrm').addEventListener('submit', function (e) {
     return r2.then(function (d2) {
       if (d2.ok) SETS = SETS.filter(function (s) { return s.name !== OTHSET; }).concat(wantNo ? [{ name: OTHSET, content: 'لا توصيل' }] : []);
       return d2;
+    });
+  });
+  req = req.then(function (d) {
+    if (!d.ok || (pkC ? pkC === pkVal() : !hadPk)) return d;
+    var r3 = pkC ? call({ op: 'info_save', tok: S, item: { name: PKSET, content: pkC, isNew: !hadPk } }) : call({ op: 'info_delete', tok: S, item: { name: PKSET } });
+    return r3.then(function (d3) {
+      if (d3.ok) SETS = SETS.filter(function (s) { return s.name !== PKSET; }).concat(pkC ? [{ name: PKSET, content: pkC }] : []);
+      return d3;
     });
   });
   req.then(function (d) {
@@ -1056,7 +1077,7 @@ function renderRec(total) {
     var r = RECS[i];
     h += '<div class="rcard"><span class="rh"><b>' + esc(r.amount === '' ? '—' : r.amount) + ' ر.ع</b><i>' + esc(r.date) + '</i>' + recTag(r.status) + '</span>'
       + '<span class="rl">' + (r.name ? esc(r.name) + ' · ' : '') + '<b dir="ltr">' + esc(phone(r.buyer)) + '</b></span>'
-      + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, r.bank === 'ثواني' ? 'الدفع بالبطاقة' : 'الدفع عند الاستلام', r.area ? 'التوصيل إلى ' + r.area : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
+      + '<span class="rl">' + (r.ord ? ['طلب رقم ' + r.ord, r.bank === 'ثواني' ? 'الدفع بالبطاقة' : 'الدفع عند الاستلام', r.area ? (r.area === 'الاستلام من المحل' ? 'يستلمه من المحل' : 'التوصيل إلى ' + r.area) : ''] : [r.bank, r.ref ? 'المرجع: ' + r.ref : '']).filter(function (x) { return x; }).map(esc).join(' · ') + '</span>'
       + (r.loc ? '<span class="rl"><a class="rloc" href="' + esc(r.loc) + '" target="_blank" rel="noopener">📍 موقع الزبون على الخريطة</a></span>' : '')
       + (r.items ? '<span class="ri"><b>ما بِيع:</b> ' + esc(r.items) + '</span>' : '')
       + (r.reason && !r.ord ? '<span class="rr">' + esc(r.reason) + '</span>' : '')
