@@ -93,8 +93,8 @@ button,input,select{font:inherit}
     <p class="lead">أربع خطوات، وتبقى سلعك ورقمك باسمك.</p>
     <ol class="path">
       <li><span>1</span><div><b>سجّل متجرك</b><small>في دقيقة: اسم المتجر ونشاطه ورقمك، ورسالة واتساب واحدة للتحقق.</small></div></li>
-      <li><span>2</span><div><b>نراجع طلبك</b><small>ونراسلك على واتساب حين يُقبل. وفي الأثناء جهّز سلعك ومعلوماتك من لوحتك.</small></div></li>
-      <li><span>3</span><div><b>اربط رقم متجرك</b><small>من حسابك في ميتا، بضغطة من لوحتك.</small></div></li>
+      <li><span>2</span><div><b>نراجع طلبك</b><small>ونراسلك على واتساب حين يُقبل، فتُفتح لوحتك.</small></div></li>
+      <li><span>3</span><div><b>جهّز سلعك واربط رقمك</b><small>أضف سلعك ومعلوماتك من لوحتك، واربط رقم متجرك من حسابك في ميتا.</small></div></li>
       <li><span>4</span><div><b>أرسل «ابدأ»</b><small>فيبدأ نظام حوّل الرد على زبائنك، ويبدأ شهرك المجاني.</small></div></li>
     </ol>
     <div class="need">
@@ -114,10 +114,10 @@ button,input,select{font:inherit}
   <div class="phone" aria-hidden="true">
     <svg class="bub" viewBox="0 0 48 48"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="scr">
-      <h4>لوحة متجرك</h4><p>جهّز سلعك حتى يُقبل طلبك</p>
+      <h4>لوحة متجرك</h4><p>تُفتح بعد قبول طلبك</p>
       <div class="row"><i>✓</i>معلومات المتجر</div>
       <div class="row"><i>✓</i>السلع وصورها · 24 سلعة</div>
-      <div class="row wait"><i>…</i>ربط الرقم · بعد القبول</div>
+      <div class="row wait"><i>…</i>ربط الرقم · ثم «ابدأ»</div>
       <div class="goods"><div><b></b>لبان حوجري<br>4 ر.ع</div><div><b></b>حلوى بالزعفران<br>من 4.500</div><div><b></b>بخور كمبودي<br>6 ر.ع</div><div><b></b>دهن عود<br>من 12 ر.ع</div></div>
     </div>
   </div>
@@ -248,6 +248,13 @@ button,input,select{font:inherit}
 .wa .who{font-size:13px;color:var(--mute);margin-bottom:8px}
 @media(max-width:520px){.item{grid-template-columns:auto minmax(0,1fr)}.item a,.item .soon{grid-column:2}}
 </style>
+<section class="screen flow" id="s-pending"><div class="wrap"><div class="col" style="text-align:center">
+  <div style="width:72px;height:72px;margin:0 auto 18px;border-radius:22px;background:var(--soft);display:grid;place-items:center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#128C4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+  <h2 id="pH">استلمنا طلب متجرك</h2>
+  <p class="sub" id="pP">طلبك الآن قيد المراجعة. سنراسلك على واتساب حين يُقبل، ثم تدخل لوحتك من hawel.om/join لتجهّز سلعك وتربط رقم متجرك.</p>
+  <a class="btn" href="https://hawel.om" style="width:100%">العودة إلى الصفحة الرئيسية</a>
+</div></div></section>
+
 <section class="screen hello" id="s-welcome"><div class="wrap"><div class="col" style="max-width:640px">
   <h2>أهلاً بمتجر <span id="wName"></span></h2>
   <div class="prog"><span>جهّز متجرك حتى يُقبل طلبك</span><div class="bar"><i style="width:4%"></i></div><span id="wSess"></span></div>
@@ -364,6 +371,11 @@ document.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
   $('#dErr').textContent = '';
   call({ op: 'finish', w: W, personal }).then((d) => {
     document.querySelectorAll('.choice').forEach((x) => x.disabled = false);
+    if (d.pending || d.declined) {
+      $('#pH').textContent = d.declined ? 'نعتذر' : (MODE === 'login' ? 'طلبك ما زال قيد المراجعة' : 'استلمنا طلب متجرك' + (NAME ? ' «' + NAME + '»' : ''));
+      if (d.declined) $('#pP').textContent = 'لم يُقبل متجرك في هذه المرحلة. شكراً لاهتمامك بنظام حوّل.';
+      show('pending'); return;
+    }
     if (!d.ok || !d.t) { $('#dErr').textContent = d.err || 'لم يكتمل الدخول. حاول مرة أخرى.'; return; }
     T = d.t;
     const dash = '/dashboard/#t=' + T;
