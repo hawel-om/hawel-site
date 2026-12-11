@@ -158,6 +158,9 @@ button,input,textarea{font:inherit;color:inherit}
 .imgrow span{flex:1 1 100%;font-size:.88rem;color:#4A4F55}
 .imghint{margin:0 0 14px;font-size:.78rem;color:#5d646b}
 .hide{display:none}
+.linkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#E9F9EF;border:1px solid #8FDDB0;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.linkbar div{flex:1 1 240px}.linkbar b{display:block}.linkbar span{font-size:.9rem;color:#4A4F55}
+.linkbar .btn{text-decoration:none;display:inline-flex;align-items:center}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
 </style>
 </head>
@@ -173,6 +176,7 @@ button,input,textarea{font:inherit;color:inherit}
     <button class="btn ghost" id="bOut" type="button">خروج</button>
   </header>
   <main class="wrap">
+    <div class="linkbar hide" id="linkBar"><div><b>رقم متجرك لم يُربط بعد</b><span>اربط رقم واتساب متجرك ليبدأ نظام حوّل الرد على زبائنك، ويبدأ شهرك المجاني من يوم الربط.</span></div><a class="btn" href="/connect/">اربط رقم متجرك</a></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
       <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
@@ -449,7 +453,17 @@ function load() {
     el('vMsg').className = 'wrap hide'; el('vApp').className = '';
     render();
     if (!ILOADED) loadInfo();
+    linkCheck();
   });
+}
+// شريط الربط: يظهر للمتجر الذي جهّز لوحته ولم يربط رقمه بعد.
+var LINKED = false;
+function linkCheck() {
+  if (!S || LINKED) return;
+  fetch('https://shoogp.app.n8n.cloud/webhook/hawel-onboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'check', tok: S }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { LINKED = !!(d && d.linked); el('linkBar').classList.toggle('hide', !(d && d.ok && d.linked === false)); })
+    .catch(function () {});
 }
 // SZ: خيارات السلعة المفتوحة في النافذة (ما يختلف سعره: حجم، وزن، طول، مقاس). row: اسم صفها في الجدول إن كانت محفوظة.
 var SZ = [];
