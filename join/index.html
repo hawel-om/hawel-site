@@ -57,6 +57,19 @@ button,input,select{font:inherit}
 .steps small{color:var(--mute);font-size:14px}
 .seats{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:15px;color:var(--mute)}
 .bar{flex:1;max-width:220px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px}
+.path{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:0;position:relative}
+.path li{display:flex;gap:14px;align-items:flex-start;padding:0 0 16px;position:relative}
+.path li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:16px;top:36px;bottom:2px;width:2px;background:var(--line)}
+.path li span{flex:none;width:34px;height:34px;border-radius:12px;background:var(--g);color:#06301a;display:grid;place-items:center;font-weight:800;font-size:16px;position:relative;z-index:1}
+.path li b{display:block;font-size:18px;line-height:1.35}
+.path li small{display:block;color:var(--mute);font-size:14.5px;line-height:1.6}
+.need{background:#fff;border:1.5px solid #bfe9cf;border-radius:18px;padding:14px 16px;margin:0 0 22px}
+.need-h{display:block;font-size:15px;margin-bottom:10px}
+.need-i{display:flex;flex-wrap:wrap;gap:8px}
+.need-i span{display:inline-flex;align-items:center;gap:7px;background:var(--soft);border-radius:999px;padding:6px 12px 6px 10px;font-size:14px;font-weight:600}
+.need-i svg{width:18px;height:18px;color:var(--gd)}
+.need-n{margin:10px 0 0;font-size:14px;color:var(--ink);background:#fff8e6;border-radius:12px;padding:8px 12px}
+.need-n a{color:var(--gd);font-weight:700}
 .free{margin-top:14px;font-size:14px;color:var(--mute)}
 .back-in{margin:16px 0 0;font-size:15px}
 .lnk{background:none;border:0;padding:0;color:var(--gd);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:inherit}
@@ -76,26 +89,35 @@ button,input,select{font:inherit}
 </style>
 <section class="screen intro on" id="s-intro"><div class="wrap">
   <div>
-    <h1>سجّل متجرك الآن، واربط رقمه بعد قبوله</h1>
-    <p class="lead">سجّل متجرك، وجهّز سلعك وأسعارها وصورها ومعلومات متجرك من لوحة تحكمك. وبعد قبول طلبك تربط رقم واتساب متجرك، وحين تقول «ابدأ» يبدأ نظام حوّل الرد على زبائنك وفحص إيصالاتهم.</p>
-    <ol class="steps">
-      <li><span>1</span><div>سجّل متجرك في دقيقة<br><small>اسم المتجر ونشاطه ورقمك، ثم رسالة واتساب واحدة للتحقق</small></div></li>
-      <li><span>2</span><div>أكمل معلومات متجرك، ثم أضف سلعك وصورها<br><small>واحدة واحدة، أو ارفع ملف إكسل أو صورة دفترك</small></div></li>
-      <li class="later"><span>3</span><div>بعد قبول طلبك تربط رقم متجرك<br><small>نراسلك على واتساب حين يُقبل، ثم ترسل «ابدأ» متى جهزت</small></div></li>
+    <h1>سجّل متجرك في نظام حوّل</h1>
+    <p class="lead">أربع خطوات، وتبقى سلعك ورقمك باسمك.</p>
+    <ol class="path">
+      <li><span>1</span><div><b>سجّل متجرك</b><small>في دقيقة: اسم المتجر ونشاطه ورقمك، ورسالة واتساب واحدة للتحقق.</small></div></li>
+      <li><span>2</span><div><b>نراجع طلبك</b><small>ونراسلك على واتساب حين يُقبل. وفي الأثناء جهّز سلعك ومعلوماتك من لوحتك.</small></div></li>
+      <li><span>3</span><div><b>اربط رقم متجرك</b><small>من حسابك في ميتا، بضغطة من لوحتك.</small></div></li>
+      <li><span>4</span><div><b>أرسل «ابدأ»</b><small>فيبدأ نظام حوّل الرد على زبائنك، ويبدأ شهرك المجاني.</small></div></li>
     </ol>
+    <div class="need">
+      <b class="need-h">ستحتاج للربط</b>
+      <div class="need-i">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 00-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8a0 0 0 010 0z"/></svg>حساب فيسبوك</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16"/><path d="M10 20v-5h4v5"/></svg>نشاط تجاري في ميتا</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>رقم المتجر وجواله</span>
+      </div>
+      <p class="need-n">رقمك يبقى باسمك وفي حسابك، ورسوم رسائل واتساب تحسبها ميتا عليك مباشرة، منفصلة عن الاشتراك. <a href="/connect/">التفاصيل</a></p>
+    </div>
     <div class="seats" id="seats" hidden><span id="seatTxt"></span><div class="bar"><i id="seatBar" style="width:4%"></i></div></div>
-    <button class="btn" id="goForm">ابدأ تجهيز متجري</button>
+    <button class="btn" id="goForm">سجّل متجري</button>
     <p class="back-in" id="backIn">سجّلت متجرك من قبل؟ <button type="button" class="lnk" data-go="login">ادخل لوحتك</button></p>
-    <p class="free">للربط بعد قبول طلبك ستحتاج: حساب فيسبوك، ونشاطاً تجارياً في ميتا (تنشئه في الربط نفسه إن لم يكن لديك)، ورقم متجرك وجواله في يدك. ورقمك يبقى باسمك وفي حسابك، ورسوم رسائل واتساب تحسبها ميتا عليك مباشرة، منفصلة عن الاشتراك. <a href="/connect/" style="color:inherit">التفاصيل</a></p>
     <p class="free">أول شهر مجاناً، ويبدأ يوم ترسل «ابدأ» ويرد النظام على زبائنك، لا يوم التسجيل ولا يوم الربط. وبعده يبدأ الاشتراك من 10 ر.ع شهرياً، بسعر إطلاق مضمون 4 أشهر.</p>
   </div>
   <div class="phone" aria-hidden="true">
     <svg class="bub" viewBox="0 0 48 48"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="scr">
-      <h4>تجهيز متجرك</h4><p>خطوتان جاهزتان</p>
+      <h4>لوحة متجرك</h4><p>جهّز سلعك حتى يُقبل طلبك</p>
       <div class="row"><i>✓</i>معلومات المتجر</div>
       <div class="row"><i>✓</i>السلع وصورها · 24 سلعة</div>
-      <div class="row wait"><i>…</i>ربط الرقم · قريباً</div>
+      <div class="row wait"><i>…</i>ربط الرقم · بعد القبول</div>
       <div class="goods"><div><b></b>لبان حوجري<br>4 ر.ع</div><div><b></b>حلوى بالزعفران<br>من 4.500</div><div><b></b>بخور كمبودي<br>6 ر.ع</div><div><b></b>دهن عود<br>من 12 ر.ع</div></div>
     </div>
   </div>
@@ -274,7 +296,7 @@ const seats = () => {
   $('#seats').hidden = false;
   $('#seatTxt').textContent = left > 0 ? `بقي ${left} مقعداً من 50` : 'اكتملت المقاعد الخمسون';
   $('#seatBar').style.width = Math.max(4, (50 - left) / 50 * 100) + '%';
-  $('#goForm').textContent = left > 0 ? 'ابدأ تجهيز متجري' : 'سجّل في قائمة الانتظار';
+  $('#goForm').textContent = left > 0 ? 'سجّل متجري' : 'سجّل في قائمة الانتظار';
 };
 call({ op: 'seats' }).then((d) => { if (d.ok) { left = d.left; seats(); } });
 try { if (localStorage.getItem('hw_s')) $('#backIn').innerHTML = 'لوحة متجرك مفتوحة على هذا الجهاز. <a class="lnk" href="/dashboard/">افتح لوحتي</a>'; } catch (_) {}
