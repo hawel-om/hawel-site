@@ -42,7 +42,7 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
 .box li{margin:4px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--g);color:#06301a;font:700 18px Alexandria,sans-serif;cursor:pointer;text-decoration:none}
 .btn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-.btn[disabled]{opacity:.55;cursor:wait}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
 .btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
 .note{font-size:13.5px;color:var(--mute);margin-top:16px}
 .status{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff;line-height:1.7}
@@ -51,6 +51,15 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
 .spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto 16px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center;color:var(--mute)}
+.pre{border-color:#bfe9cf}
+.pre h3{font-size:15.5px;margin:14px 0 6px;font-weight:800}
+.pre h3:first-of-type{margin-top:4px}
+.pre li{font-size:15px}
+.pre li b{color:var(--ink)}
+.ack{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px;cursor:pointer;font-size:15px}
+.ack input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--gd)}
+.ack:has(input:checked){border-color:var(--g)}
+.ack:focus-within{outline:3px solid var(--b);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -93,6 +102,24 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
     <h1>اربط رقم واتساب متجرك</h1>
     <p class="lead">بعد الربط يبقى نظام حوّل صامتاً مع زبائنك حتى تجهّز سلعك وترسل «ابدأ». ومن يومها يرد عليهم ويفحص إيصالاتهم من رقم متجرك، ويبدأ شهرك المجاني.</p>
 
+    <div class="box pre">
+      <h2>قبل أن تبدأ</h2>
+      <h3>ما تحتاجه</h3>
+      <ul>
+        <li><b>حساب فيسبوك</b> تدخل به إلى نافذة الربط.</li>
+        <li><b>نشاط تجاري في ميتا</b> باسم متجرك، أو تنشئه في خطوة الربط نفسها.</li>
+        <li><b>الرقم وجواله في يدك:</b> لمسح الرمز من تطبيق واتساب للأعمال، أو لاستلام رمز التحقق للرقم الجديد.</li>
+        <li><b>بطاقة دفع</b> تضيفها بنفسك في مدير واتساب بعد الربط.</li>
+      </ul>
+      <h3>ما يجب أن تعرفه</h3>
+      <ul>
+        <li><b>رقمك وحسابه يبقيان باسمك</b> وفي حافظتك في ميتا. أنت تمنح نظام حوّل إذناً بالرد من رقمك فقط، وتستطيع سحبه متى شئت.</li>
+        <li><b>رسوم رسائل واتساب تحسبها ميتا عليك مباشرة</b> بفاتورة باسمك. وأول 1000 رسالة رد على زبائنك في الشهر مجانية لكل رقم. وهذه الرسوم منفصلة عن اشتراك نظام حوّل.</li>
+        <li><b>لن نطلب منك</b> رقم بطاقتك ولا كلمة مرور ولا أي رمز تحقق، ولن نرسل لك رابطاً لإدخالها.</li>
+        <li><b>بعد الربط يبقى النظام صامتاً</b> مع زبائنك حتى ترسل «ابدأ»، ومن يومها يبدأ شهرك المجاني.</li>
+      </ul>
+    </div>
+
     <div class="opts" role="radiogroup" aria-label="نوع رقم المتجر">
       <label class="opt"><input type="radio" name="kind" value="app" checked>
         <b>رقم المتجر على تطبيق واتساب للأعمال <span class="tag">الأفضل</span></b>
@@ -116,9 +143,11 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
       </ol>
     </div>
 
+    <label class="ack"><input type="checkbox" id="ack"><span>قرأت ما سبق وفهمت أن رقمي يبقى في حسابي، وأن رسوم واتساب تحسبها ميتا عليّ مباشرة.</span></label>
+
     <button class="btn" id="go" type="button" disabled>جارٍ التحميل…</button>
     <div class="status" id="status" role="status" aria-live="polite"></div>
-    <p class="note">بالمتابعة توافق على <a href="/privacy/">سياسة الخصوصية</a>. رسوم رسائل واتساب تحسبها ميتا على حسابك مباشرة، واشتراك نظام حوّل منفصل عنها.</p>
+    <p class="note">بالمتابعة توافق على <a href="/privacy/">سياسة الخصوصية</a>.</p>
   </section>
 
   <!-- تم -->
@@ -157,7 +186,8 @@ function api(body) {
     .then(function (r) { return r.json(); })
     .catch(function () { return { ok: false, err: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; });
 }
-function ready() { var g = el('go'); g.disabled = !sdkReady; g.textContent = sdkReady ? 'ابدأ الربط' : 'جارٍ التحميل…'; }
+function ready() { var g = el('go'); var ok = el('ack').checked; g.disabled = !sdkReady || !ok; g.textContent = !sdkReady ? 'جارٍ التحميل…' : (ok ? 'ابدأ الربط' : 'علّم «قرأت» أولاً'); g.style.cursor = sdkReady ? '' : 'wait'; }
+el('ack').addEventListener('change', ready);
 
 document.querySelectorAll('input[name=kind]').forEach(function (r) {
   r.addEventListener('change', function () { KIND = r.value; el('stepsApp').hidden = KIND !== 'app'; el('stepsNew').hidden = KIND !== 'new'; });
@@ -180,13 +210,13 @@ window.addEventListener('message', function (event) {
     finish();
   } else if (d.event === 'CANCEL' || d.event === 'ERROR') {
     msg('err', d.data && d.data.error_message ? 'حدث خطأ من فيسبوك: ' + d.data.error_message : 'لم يكتمل الربط. يمكنك المحاولة مرة أخرى.');
-    el('go').disabled = false;
+    ready();
   }
 });
 
 function onLogin(r) {
   if (r && r.authResponse && r.authResponse.code) { sess.code = r.authResponse.code; finish(); }
-  else if (!sess.waba_id) { msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); el('go').disabled = false; }
+  else if (!sess.waba_id) { msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); ready(); }
 }
 
 function finish() {
@@ -198,7 +228,7 @@ function finish() {
         el('doneP').textContent = 'رُبط رقم «' + (d.name || 'متجرك') + '»' + (d.phone ? ' (' + d.phone + ')' : '') + '. النظام صامت مع زبائنك حتى ترسل «ابدأ».';
         show('sDone');
       } else {
-        sent = false; el('go').disabled = false;
+        sent = false; ready();
         msg('err', d.err || 'تعذّر إكمال الربط من جهتنا. راسلنا على info@hawel.om وسنكمله معك.');
       }
     });
