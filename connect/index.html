@@ -73,6 +73,13 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
     <a class="btn line" href="/join/">ليس لي متجر بعد، أريد التسجيل</a>
   </section>
 
+  <!-- قيد المراجعة أو لم يُقبل -->
+  <section class="screen" id="sPending">
+    <h1 id="pendH">طلبك قيد المراجعة</h1>
+    <p class="lead" id="pendP">نراجع طلب متجرك الآن، وسنراسلك على واتساب حين يُقبل، فترجع إلى هذه الصفحة وتربط رقمه. وفي الأثناء جهّز سلعك ومعلومات متجرك من لوحتك.</p>
+    <a class="btn" href="/dashboard/">افتح لوحة متجرك</a>
+  </section>
+
   <!-- مربوط من قبل -->
   <section class="screen" id="sAlready">
     <h1>رقم متجرك مربوط ✅</h1>
@@ -84,7 +91,7 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
   <section class="screen" id="sReady">
     <div class="store"><i aria-hidden="true"></i><span id="storeName">متجرك</span></div>
     <h1>اربط رقم واتساب متجرك</h1>
-    <p class="lead">بعد الربط يرد نظام حوّل على زبائنك ويفحص إيصالاتهم من رقم متجرك، ويبدأ شهرك المجاني من اليوم.</p>
+    <p class="lead">بعد الربط يبقى نظام حوّل صامتاً مع زبائنك حتى تجهّز سلعك وترسل «ابدأ». ومن يومها يرد عليهم ويفحص إيصالاتهم من رقم متجرك، ويبدأ شهرك المجاني.</p>
 
     <div class="opts" role="radiogroup" aria-label="نوع رقم المتجر">
       <label class="opt"><input type="radio" name="kind" value="app" checked>
@@ -118,15 +125,17 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
   <section class="screen" id="sDone">
     <div class="ok-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#06301a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>تم ربط رقم متجرك</h1>
-    <p class="lead" id="doneP">نظام حوّل يرد الآن على زبائنك من رقم متجرك.</p>
+    <p class="lead" id="doneP">النظام صامت مع زبائنك حتى ترسل «ابدأ».</p>
     <div class="box">
-      <h2>بقيت خطوة واحدة عندك</h2>
-      <ul>
+      <h2>ثلاث خطوات عندك</h2>
+      <ol>
+        <li>جهّز سلعك ومعلومات متجرك من لوحتك.</li>
         <li>أضف وسيلة دفع في <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener">مدير واتساب</a> (الإعدادات ← وسائل الدفع)، لأن ميتا تحسب بعض الرسائل على حسابك. بدونها قد تتوقف بعض الرسائل.</li>
-        <li>جرّب: راسل رقم متجرك من جوال آخر واسأل عن سلعة.</li>
-      </ul>
+        <li>حين تجهز، أرسل «ابدأ» إلى رقم نظام حوّل، فيبدأ الرد على زبائنك، ومن يومها يبدأ شهرك المجاني.</li>
+      </ol>
     </div>
     <a class="btn" href="/dashboard/">افتح لوحة متجرك</a>
+    <a class="btn line" href="https://wa.me/96892944294?text=%D8%A7%D8%A8%D8%AF%D8%A3" target="_blank" rel="noopener">أنا جاهز: أرسل «ابدأ»</a>
   </section>
 </main>
 
@@ -141,7 +150,7 @@ var S = ''; try { S = localStorage.getItem('hw_s') || ''; } catch (e) {}
 var KIND = 'app', sent = false, sdkReady = false;
 var sess = { code: null, waba_id: null, phone_number_id: null, business_id: null, event: null };
 function el(id) { return document.getElementById(id); }
-function show(id) { ['sLoad', 'sLogin', 'sAlready', 'sReady', 'sDone'].forEach(function (k) { el(k).classList.toggle('on', k === id); }); window.scrollTo(0, 0); }
+function show(id) { ['sLoad', 'sLogin', 'sPending', 'sAlready', 'sReady', 'sDone'].forEach(function (k) { el(k).classList.toggle('on', k === id); }); window.scrollTo(0, 0); }
 function msg(cls, t) { var b = el('status'); b.className = 'status on ' + cls; b.textContent = t; }
 function api(body) {
   return fetch(CONFIG.API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -186,7 +195,7 @@ function finish() {
   api({ op: 'link', tok: S, code: sess.code, waba_id: sess.waba_id, phone_number_id: sess.phone_number_id, business_id: sess.business_id, event: sess.event, coexistence: KIND === 'app' })
     .then(function (d) {
       if (d.ok) {
-        el('doneP').textContent = 'نظام حوّل يرد الآن على زبائن «' + (d.name || 'متجرك') + '»' + (d.phone ? ' من الرقم ' + d.phone : '') + '.';
+        el('doneP').textContent = 'رُبط رقم «' + (d.name || 'متجرك') + '»' + (d.phone ? ' (' + d.phone + ')' : '') + '. النظام صامت مع زبائنك حتى ترسل «ابدأ».';
         show('sDone');
       } else {
         sent = false; el('go').disabled = false;
@@ -207,7 +216,11 @@ el('go').addEventListener('click', function () {
   if (!/^[0-9a-f]{32,128}$/.test(S)) { show('sLogin'); return; }
   api({ op: 'check', tok: S }).then(function (d) {
     if (!d.ok) { if (d.login) { try { localStorage.removeItem('hw_s'); } catch (e) {} show('sLogin'); } else { show('sLogin'); } return; }
-    if (d.linked) { el('alreadyP').textContent = 'نظام حوّل يعمل على رقم «' + (d.name || 'متجرك') + '»' + (d.phone ? ' (' + d.phone + ')' : '') + '.'; show('sAlready'); return; }
+    if (d.linked) { el('alreadyP').textContent = d.silent ? 'رقم «' + (d.name || 'متجرك') + '» مربوط، والنظام صامت مع زبائنك حتى ترسل «ابدأ» إلى رقم نظام حوّل.' : 'نظام حوّل يعمل على رقم «' + (d.name || 'متجرك') + '»' + (d.phone ? ' (' + d.phone + ')' : '') + '.'; show('sAlready'); return; }
+    if (d.pending || d.declined) {
+      if (d.declined) { el('pendH').textContent = 'نعتذر'; el('pendP').textContent = 'لم يُقبل متجرك «' + (d.name || '') + '» في هذه المرحلة.'; }
+      show('sPending'); return;
+    }
     el('storeName').textContent = d.name || 'متجرك';
     show('sReady'); ready();
     var s = document.createElement('script'); s.async = true; s.defer = true; s.crossOrigin = 'anonymous';

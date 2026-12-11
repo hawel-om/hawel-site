@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>جهّز متجرك — نظام حوّل</title>
-<meta name="description" content="سجّل متجرك في نظام حوّل وجهّز سلعك ومعلوماته قبل ربط رقم متجرك. أول شهر مجاناً يبدأ يوم الربط.">
+<meta name="description" content="سجّل متجرك في نظام حوّل، واربط رقم واتساب متجرك بعد قبول طلبك. أول شهر مجاناً يبدأ يوم يرد النظام على زبائنك.">
 <meta name="claude:search" content="Arabic sign-up page for a WhatsApp store assistant service: a merchant reads a short intro, fills a one-column form, verifies by sending a prefilled WhatsApp message or scanning a QR code, chooses whether the device is personal, then sees a welcome checklist. Green and grey brand colours, Alexandria type, phone mock-up. Also shows a waitlist state when seats are full.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap">
@@ -76,17 +76,17 @@ button,input,select{font:inherit}
 </style>
 <section class="screen intro on" id="s-intro"><div class="wrap">
   <div>
-    <h1>جهّز متجرك الآن، ويوم نفتح الربط يكون جاهزاً</h1>
-    <p class="lead">أضف سلعك وأسعارها وصورها ومعلومات متجرك من لوحة تحكمك. وحين يُفتح ربط واتساب، يبدأ نظام حوّل الرد على زبائنك وفحص إيصالاتهم مباشرة.</p>
+    <h1>سجّل متجرك الآن، واربط رقمه بعد قبوله</h1>
+    <p class="lead">سجّل متجرك، وجهّز سلعك وأسعارها وصورها ومعلومات متجرك من لوحة تحكمك. وبعد قبول طلبك تربط رقم واتساب متجرك، وحين تقول «ابدأ» يبدأ نظام حوّل الرد على زبائنك وفحص إيصالاتهم.</p>
     <ol class="steps">
       <li><span>1</span><div>سجّل متجرك في دقيقة<br><small>اسم المتجر ونشاطه ورقمك، ثم رسالة واتساب واحدة للتحقق</small></div></li>
       <li><span>2</span><div>أكمل معلومات متجرك، ثم أضف سلعك وصورها<br><small>واحدة واحدة، أو ارفع ملف إكسل أو صورة دفترك</small></div></li>
-      <li class="later"><span>3</span><div>نربط رقم متجرك ونبدأ<br><small>قريباً، وسنراسلك على واتساب يوم يُفتح الربط</small></div></li>
+      <li class="later"><span>3</span><div>بعد قبول طلبك تربط رقم متجرك<br><small>نراسلك على واتساب حين يُقبل، ثم ترسل «ابدأ» متى جهزت</small></div></li>
     </ol>
     <div class="seats" id="seats" hidden><span id="seatTxt"></span><div class="bar"><i id="seatBar" style="width:4%"></i></div></div>
     <button class="btn" id="goForm">ابدأ تجهيز متجري</button>
     <p class="back-in" id="backIn">سجّلت متجرك من قبل؟ <button type="button" class="lnk" data-go="login">ادخل لوحتك</button></p>
-    <p class="free">أول شهر مجاناً، ويبدأ يوم يعمل النظام على رقم متجرك، لا يوم التسجيل. وبعده يبدأ الاشتراك من 10 ر.ع شهرياً، بسعر إطلاق مضمون 4 أشهر.</p>
+    <p class="free">أول شهر مجاناً، ويبدأ يوم ترسل «ابدأ» ويرد النظام على زبائنك، لا يوم التسجيل ولا يوم الربط. وبعده يبدأ الاشتراك من 10 ر.ع شهرياً، بسعر إطلاق مضمون 4 أشهر.</p>
   </div>
   <div class="phone" aria-hidden="true">
     <svg class="bub" viewBox="0 0 48 48"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -227,11 +227,11 @@ button,input,select{font:inherit}
 </style>
 <section class="screen hello" id="s-welcome"><div class="wrap"><div class="col" style="max-width:640px">
   <h2>أهلاً بمتجر <span id="wName"></span></h2>
-  <div class="prog"><span>خطوتان قبل الربط</span><div class="bar"><i style="width:4%"></i></div><span id="wSess"></span></div>
+  <div class="prog"><span>جهّز متجرك حتى يُقبل طلبك</span><div class="bar"><i style="width:4%"></i></div><span id="wSess"></span></div>
   <div class="list">
     <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16"/><path d="M10 20v-5h4v5"/></svg></div><div><b>أكمل معلومات متجرك</b><small>ساعات العمل، التوصيل، الدفع، الاستبدال، العنوان.</small></div><a href="/dashboard/" data-dash>ابدأ ←</a></div>
     <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></div><div><b>أضف سلعك</b><small>بأسعارها وصورها: واحدة واحدة، أو ارفع ملف إكسل أو PDF أو صورة دفترك. وصورة كل سلعة للمنتج وحده، بلا أشخاص.</small></div><a href="/dashboard/" data-dash>أضف ←</a></div>
-    <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>نراسلك على واتساب يوم يُفتح الربط. ومن يومها يبدأ شهرك المجاني.</small></div><span class="soon">قريباً</span></div>
+    <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>طلبك قيد المراجعة، ونراسلك على واتساب حين يُقبل لتربط رقمك. وشهرك المجاني يبدأ حين ترسل «ابدأ».</small></div><span class="soon">بعد القبول</span></div>
   </div>
   <a class="btn" href="/dashboard/" data-dash style="width:100%">افتح لوحة متجري</a>
   <p class="or">رابط فتح اللوحة صالح 10 دقائق. ولدخولها لاحقاً من أي جهاز: افتح hawel.om/join واضغط «ادخل لوحتك».</p>
@@ -242,7 +242,7 @@ button,input,select{font:inherit}
 </style>
 <section class="screen flow" id="s-wait"><div class="wrap"><div class="col">
   <h2>اكتملت المقاعد الأولى</h2>
-  <p class="sub">سجّل 50 متجراً، وهو العدد الذي نبدأ به حتى يُفتح الربط. اترك رقمك، ونراسلك على واتساب أول ما يتاح مقعد.</p>
+  <p class="sub">سجّل 50 متجراً، وهو العدد الذي نبدأ به الآن. اترك رقمك، ونراسلك على واتساب أول ما يتاح مقعد.</p>
   <form id="wfrm" novalidate>
     <div class="f"><label for="wStore">اسم المتجر</label><input type="text" id="wStore" placeholder="مثال: حلويات الريم"></div>
     <div class="f"><label for="wPhone">رقم واتساب الخاص بك</label><div class="ph"><span>+968</span><input type="tel" id="wPhone" inputmode="numeric" maxlength="8" placeholder="9xxxxxxx"></div></div>
