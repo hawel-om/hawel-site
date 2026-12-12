@@ -388,7 +388,7 @@ function showMsg(title, text) {
 }
 function needLink(reason) {
   S = ''; keep('');
-  showMsg(reason || 'لوحة المتجر', 'ادخل لوحة متجرك من <a href="/join/" style="color:#128C4B;font-weight:700">hawel.om/join</a>: اضغط «ادخل لوحتك»، واكتب رقمك، وأرسل الرمز من واتساب.');
+  showMsg(reason || 'لوحة المتجر', '<a href="/join/#login" style="color:#128C4B;font-weight:700">ادخل لوحة متجرك من جديد</a>: اكتب رقمك، وأرسل الرمز من واتساب.');
 }
 var LOWKEY = '__low', LOWMAX = 3;
 function tracked(g) { return !(g.qty === '' || g.qty == null); }
