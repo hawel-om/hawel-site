@@ -266,7 +266,7 @@ button,input,select{font:inherit}
     <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>طلبك قيد المراجعة، ونراسلك على واتساب حين يُقبل لتربط رقمك. وشهرك المجاني يبدأ حين ترسل «ابدأ».</small></div><span class="soon">بعد القبول</span></div>
   </div>
   <a class="btn" href="/dashboard/" data-dash style="width:100%">افتح لوحة متجري</a>
-  <p class="or">رابط فتح اللوحة صالح 10 دقائق. ولدخولها لاحقاً من أي جهاز: افتح hawel.om/join/#login.</p>
+  <p class="or">رابط فتح اللوحة صالح 10 دقائق. ولدخولها لاحقاً من أي جهاز: افتح hawel.om/join/?login</p>
 </div></div></section>
 
 <style>
@@ -311,8 +311,8 @@ call({ op: 'seats' }).then((d) => { if (d.ok) { left = d.left; seats(); } });
 // السؤال نفسه للجميع؛ إن كانت اللوحة مفتوحة على هذا الجهاز يأخذه الرابط إليها مباشرة.
 try { if (localStorage.getItem('hw_s')) $('#backIn').innerHTML = 'سجّلت متجرك من قبل؟ <a class="lnk" href="/dashboard/">ادخل لوحتك</a>'; } catch (_) {}
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
-// رابط مباشر لصفحة الدخول (hawel.om/join/#login): من رسالة انتهاء الجلسة في اللوحة ومن رأس الصفحة الرئيسية.
-if (location.hash === '#login') { show('login'); try { $('#lPhone').focus(); } catch (_) {} }
+// رابط مباشر لصفحة الدخول (hawel.om/join/?login، و#login أيضاً): من رسالة انتهاء الجلسة في اللوحة ومن رأس الصفحة الرئيسية.
+if (/^\?login\b/.test(location.search) || location.hash === '#login') { show('login'); try { $('#lPhone').focus(); } catch (_) {} }
 $('#goForm').onclick = () => show(left === 0 ? 'wait' : 'form');
 const ok8 = (v) => /^[79][0-9]{7}$/.test(v);
 const digits = (el) => el.addEventListener('input', () => { el.value = el.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '').slice(0, 8); });
