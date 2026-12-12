@@ -67,7 +67,7 @@ button,input,textarea{font:inherit;color:inherit}
 .szt{margin:6px 0 10px;font-size:.95rem}
 .sz{border:1px solid #E4E7E2;border-radius:16px;padding:12px 12px 2px;margin-bottom:10px;background:#FAFBF9}
 .szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
-.szx{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
+.szx,.szw{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
 #bSzAdd{width:100%;margin-bottom:12px}
 .dz{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dz li{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #E4E7E2;border-radius:12px;padding:8px 12px;font-size:.9rem}
@@ -80,6 +80,9 @@ button,input,textarea{font:inherit;color:inherit}
 .zmain{background:#F3F7F2;border-color:#CFE3D0}
 .zsub{margin:16px 0 4px;font-size:.98rem;color:#1E2A22}.zsub small{font-weight:400;color:#6B7178;font-size:.8rem}
 .zpk .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
+.zw{border:1px dashed #C9CED3;border-radius:14px;padding:8px 10px 2px;margin:4px 0 8px;background:#fff}
+.zw .zh{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#6B7178;margin-bottom:4px}
+.zaddw{font-size:.82rem;padding:6px 12px;margin:0 0 8px}
 .zfree{display:flex;align-items:center;gap:6px;font-size:.85rem;margin:-4px 0 8px}
 .ship{display:block;margin-top:8px;border:1px dashed #BFD9C8;border-radius:12px;padding:8px 10px;background:#F6FBF8;font-size:.86rem;color:#1F2327}
 .ship b{display:block;color:#128C4B;margin-bottom:4px}
@@ -327,25 +330,29 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="zVeil">
   <form class="sheet" id="zfrm" autocomplete="off">
     <h2>ولايات التوصيل</h2>
-    <div class="zpk zmain"><div class="zh"><span>رسوم التوصيل لكل الولايات</span></div>
-      <p class="ihint" style="margin:4px 0 8px">الرسوم التي يذكرها المساعد لأي ولاية في السلطنة. اتركها فارغة إن كنت توصل إلى ولايات محددة فقط، واكتب تلك الولايات تحت.</p>
+    <div class="zpk zmain"><div class="zh"><span>رسوم التوصيل الموحّدة</span></div>
+      <p class="ihint" style="margin:4px 0 8px" id="zAllHint">سعر واحد ومدة واحدة لكل ولايات السلطنة، يذكرهما المساعد لأي زبون. وإن كانت لبعض المحافظات رسوم أو مدة مختلفة فأضفها في القسم التالي.</p>
+      <label class="zfree"><input type="checkbox" id="zOnly"> لا أوصل لكل السلطنة، فقط للمحافظات التي أضيفها تحت</label>
+      <div id="zAllW">
       <div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input id="zRF" inputmode="decimal" placeholder="مثل 3"></label>
       <label class="f"><span>مدة التوصيل (اختياري)</span><input id="zRD" maxlength="30" placeholder="تقريبية: 2–3 أيام…"></label></div>
       <label class="zfree"><input type="checkbox" id="zRFr"> التوصيل مجاني لكل الولايات</label>
       <label class="zfree"><input type="checkbox" id="zRC"> الدفع عند الاستلام متاح</label>
+      </div>
     </div>
-    <h3 class="zsub">ولايات أو محافظات برسوم مختلفة <small>(اختياري)</small></h3>
-    <p class="ihint" style="margin:0 0 8px">مثل مسقط أقرب فرسومها أقل، أو ظفار أبعد فرسومها أكثر. اكتب المحافظة إن كانت كل ولاياتها بالرسوم نفسها. المدة اختيارية: إن تركتها فارغة لا يذكر المساعد مدة، ويحيل سؤال الزبون عنها إليك.</p>
+    <h3 class="zsub" id="zGTitle">محافظات مستثناة <small>(اختياري)</small></h3>
+    <p class="ihint" style="margin:0 0 8px" id="zGHint">لكل محافظة رسومها ومدتها، وتأخذها كل ولاياتها. وإن اختلفت ولاية داخل المحافظة فأضفها تحتها.</p>
     <div id="zRows"></div>
-    <div class="bar" style="margin-bottom:6px"><button class="btn line" id="bZAdd" type="button">+ ولاية أو محافظة برسوم مختلفة</button></div>
+    <div class="bar" style="margin-bottom:6px"><button class="btn line" id="bZAdd" type="button">+ أضف محافظة</button></div>
+    <div id="zNoW">
     <h3 class="zsub">لا نوصل إلى <small>(اختياري)</small></h3>
     <label class="f"><span>ولايات أو محافظات لا توصل إليها، بينها فاصلة</span><input id="zNo" maxlength="300" placeholder="مثل: مسندم، الوسطى"></label>
     <p class="ihint" style="margin:-4px 0 12px">يعتذر المساعد للزبون منها ويعرض عليه الاستلام من المحل.</p>
+    </div>
     <div class="zgen">
       <h3>إعدادات عامة للمتجر</h3>
       <p class="ihint" style="margin:0 0 12px">تُطبَّق على كل الطلبات، لا على ولاية واحدة.</p>
       <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
-      <label class="f" id="zOtherW"><span>الولايات غير المكتوبة أعلاه</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
       <div class="zpk"><div class="zh"><span>الاستلام من المحل</span></div>
         <p class="ihint" style="margin:4px 0 8px">من يستلم من المحل يقدر دائماً يدفع فيه عند الاستلام.</p>
         <label class="f"><span>مدة حجز الطلب حتى يأتي الزبون</span><input id="zPkD" maxlength="30" placeholder="مثل: يومان. إن تركته فارغاً فهي 24 ساعة"></label>
@@ -831,65 +838,134 @@ function carParse() {
 function carOf(area) { var o = carParse(), c = o.by[nkey(area)]; return c ? (c === 'مندوب المتجر' ? '' : c) : o.def; }
 function pkVal() { var x = SETS.filter(function (s) { return s.name === PKSET; })[0]; var c = x ? String(x.content || '').trim() : ''; return /^(نعم|متاح)?$/.test(c) ? '24 ساعة' : c; }
 function otherNo() { return SETS.some(function (s) { return s.name === OTHSET && /لا\s*توصيل/.test(String(s.content)); }); }
+// النافذة (قرار إبراهيم 12/12/2026): رسوم موحّدة لكل الولايات، ثم محافظات مستثناة لكل منها بياناتها، وداخل المحافظة ولاية مختلفة.
+// التخزين كما هو: «باقي الولايات | …»، وسطر باسم المحافظة (يغطي ولاياتها)، وسطر الولاية (يسبق محافظتها). و«لا أوصل لكل السلطنة» = «إعداد: الولايات غير المذكورة» = لا توصيل.
+var GOVX = { 'مسقط': ['الخوض','المعبيلة','الموالح','الخوير','الغبرة','العذيبة','القرم','روي','الوطية','الحيل','الأنصب','الوادي الكبير','الموج'] };
+function govOf2(a) { var g = govOf(a), k = nkey(a), x; if (g) return g; for (x in GOVX) if (GOVX[x].some(function (w) { return nkey(w) === k; })) return x; return ''; }
+function isGov(a) { var k = nkey(a); return Object.keys(GOV).filter(function (g) { return nkey(g) === k; })[0] || ''; }
+function zRd(r, p) { return { fee: r.querySelector('.' + p + 'F').value.trim(), free: r.querySelector('.' + p + 'Fr').checked, dur: r.querySelector('.' + p + 'D').value.trim(), cod: r.querySelector('.' + p + 'C').checked }; }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
-    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked };
+    var g = zRd(r, 'zg'); g.gov = r.querySelector('.zG').value;
+    g.ws = Array.prototype.map.call(r.querySelectorAll('.zw'), function (w) { var o = zRd(w, 'z'); o.area = w.querySelector('.zA').value.trim(); return o; });
+    return g;
   });
 }
+function zFields(o, p, word) {
+  return '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="' + p + 'F" inputmode="decimal" placeholder="' + (p === 'zg' && !el('zOnly').checked ? 'فارغ = الموحّدة' : 'مثل 2') + '" value="' + esc(o.fee) + '"' + (o.free ? ' disabled' : '') + '></label>'
+    + '<label class="f"><span>مدة التوصيل (اختياري)</span><input class="' + p + 'D" maxlength="30" placeholder="تقريبية: 2–3 أيام…" value="' + esc(o.dur) + '"></label></div>'
+    + '<label class="zfree"><input type="checkbox" class="' + p + 'Fr"' + (o.free ? ' checked' : '') + '> توصيل مجاني ' + word + '</label>'
+    + '<label class="zfree"><input type="checkbox" class="' + p + 'C"' + (o.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح ' + word + '</label>';
+}
 function drawZ() {
-  el('zRows').innerHTML = ZR.map(function (z, i) {
-    return '<div class="zrow"><div class="zh"><span>ولاية ' + (i + 1) + '</span><button type="button" class="szx" data-i="' + i + '">حذف</button></div>'
-      + '<label class="f"><span>الولاية أو المنطقة</span><input class="zA" list="wilayat" maxlength="40" placeholder="اكتب أو اختر، مثل: مسقط" value="' + esc(z.area) + '"></label>'
-      + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
-      + '<label class="f"><span>مدة التوصيل (اختياري)</span><input class="zD" maxlength="30" placeholder="تقريبية: نفس اليوم، 2–3 أيام…" value="' + esc(z.dur) + '"></label></div>'
-      + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label>'
-      + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label>'
+  el('zRows').innerHTML = ZR.map(function (g, i) {
+    var opts = '<option value="">اختر المحافظة</option>' + Object.keys(GOV).map(function (k) { return '<option' + (k === g.gov ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+    var wl = (GOV[g.gov] || WILAYAT).concat(GOVX[g.gov] || []);
+    return '<div class="zrow"><div class="zh"><span>محافظة ' + (i + 1) + '</span><button type="button" class="szx" data-i="' + i + '">حذف</button></div>'
+      + '<label class="f"><span>المحافظة</span><select class="zG">' + opts + '</select></label>'
+      + zFields(g, 'zg', 'لكل ولاياتها')
+      + '<datalist id="zwl' + i + '">' + wl.map(function (w) { return '<option value="' + esc(w) + '">'; }).join('') + '</datalist>'
+      + g.ws.map(function (w, j) {
+        return '<div class="zw"><div class="zh"><span>ولاية مختلفة' + (g.gov ? ' في ' + esc(g.gov) : '') + '</span><button type="button" class="szw" data-i="' + i + '" data-j="' + j + '">حذف</button></div>'
+          + '<label class="f"><span>الولاية</span><input class="zA" list="zwl' + i + '" maxlength="40" placeholder="اكتب أو اختر" value="' + esc(w.area) + '"></label>'
+          + zFields(w, 'z', 'لهذه الولاية') + '</div>';
+      }).join('')
+      + '<button type="button" class="btn line zaddw" data-i="' + i + '">+ ولاية في هذه المحافظة برسوم مختلفة</button>'
       + '</div>';
-  }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
+  }).join('');
+}
+function zNewG() { return { gov: '', fee: '', free: false, dur: '', cod: true, ws: [] }; }
+function zNewW() { return { area: '', fee: '', free: false, dur: '', cod: true }; }
+// «لا أوصل لكل السلطنة»: تُخفى الرسوم الموحّدة و«لا نوصل إلى»، والولاية غير المكتوبة لا توصيل إليها.
+function zOnlyShow() {
+  var on = el('zOnly').checked;
+  el('zAllW').style.display = on ? 'none' : ''; el('zNoW').style.display = on ? 'none' : '';
+  el('zAllHint').textContent = on ? 'لا يذكر المساعد رسوماً موحّدة. أضف تحت المحافظات التي توصل إليها، وأي ولاية خارجها يعتذر المساعد للزبون منها ويعرض الاستلام من المحل.' : 'سعر واحد ومدة واحدة لكل ولايات السلطنة، يذكرهما المساعد لأي زبون. وإن كانت لبعض المحافظات رسوم أو مدة مختلفة فأضفها في القسم التالي.';
+  el('zGTitle').innerHTML = on ? 'المحافظات التي نوصل إليها' : 'محافظات مستثناة <small>(اختياري)</small>';
+  el('zGHint').textContent = on ? 'لكل محافظة رسومها ومدتها، وتأخذها كل ولاياتها. وإن اختلفت ولاية داخل المحافظة فأضفها تحتها.' : 'لكل محافظة رسومها ومدتها، وتأخذها كل ولاياتها. اترك رسوم المحافظة فارغة إن كانت تأخذ الرسوم الموحّدة وتختلف فيها ولاية فقط.';
 }
 el('bDz').addEventListener('click', function () {
-  ZR = parseDz(DZROW ? DZROW.content : '');
-  el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
-  el('zOther').value = otherNo() ? 'no' : 'ask';
-  var rz = ZR.rest || { fee: '', free: false, dur: '', cod: false };
+  var z = parseDz(DZROW ? DZROW.content : ''), by = {};
+  ZR = [];
+  // سطر المحافظة أولاً، ثم كل ولاية تحت محافظتها (وإن لم يكن لمحافظتها سطر تُنشأ لها مجموعة برسوم فارغة).
+  z.forEach(function (x) { var g = isGov(x.area); if (g && !by[g]) { by[g] = { gov: g, fee: x.fee, free: x.free, dur: x.dur, cod: x.cod, ws: [], src: x }; ZR.push(by[g]); } });
+  z.forEach(function (x) {
+    var g = isGov(x.area); if (g && by[g] && by[g].src === x) return;
+    g = govOf2(x.area); var k = g || '?';
+    if (!by[k]) { by[k] = zNewG(); by[k].gov = g; ZR.push(by[k]); }
+    by[k].ws.push({ area: x.area, fee: x.fee, free: x.free, dur: x.dur, cod: x.cod });
+  });
+  el('zFree').value = z.freeOver ? String(z.freeOver) : '';
+  var rz = z.rest || { fee: '', free: false, dur: '', cod: false };
   el('zRF').value = rz.fee; el('zRF').disabled = rz.free; el('zRFr').checked = rz.free; el('zRD').value = rz.dur; el('zRC').checked = rz.cod;
-  el('zNo').value = (ZR.blocked || []).join('، '); zFlatShow();
+  el('zOnly').checked = !z.rest && otherNo();
+  el('zNo').value = (z.blocked || []).join('، '); zOnlyShow();
   var pk0 = pkVal(); el('zPkD').value = pk0 !== '24 ساعة' ? pk0 : '';
   drawZ(); el('zVeil').className = 'veil on';
 });
-el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: true, car: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
-el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
-el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) { f.value = f.dataset.prev; } } });
-// «الولايات غير المكتوبة» لا معنى له إن كُتبت رسوم لكل الولايات.
-function zFlatShow() { el('zOtherW').style.display = (String(el('zRF').value).trim() || el('zRFr').checked) ? 'none' : ''; }
-el('zRF').addEventListener('input', zFlatShow);
-el('zRFr').addEventListener('change', function () { setTimeout(zFlatShow, 0); var f = el('zRF'); f.disabled = el('zRFr').checked; if (el('zRFr').checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) f.value = f.dataset.prev; });
+el('zOnly').addEventListener('change', function () { readZ(); zOnlyShow(); drawZ(); });
+el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 11) { toast('أضفت كل المحافظات.', true); return; } ZR.push(zNewG()); drawZ(); var a = document.querySelectorAll('#zRows .zG'); a[a.length - 1].focus(); });
+el('zRows').addEventListener('click', function (e) {
+  var b = e.target.closest('.szx'), w = e.target.closest('.szw'), ad = e.target.closest('.zaddw');
+  if (!b && !w && !ad) return; readZ();
+  if (b) ZR.splice(Number(b.getAttribute('data-i')), 1);
+  else if (w) ZR[Number(w.getAttribute('data-i'))].ws.splice(Number(w.getAttribute('data-j')), 1);
+  else { var g = ZR[Number(ad.getAttribute('data-i'))]; if (g.ws.length >= 20) return; g.ws.push(zNewW()); }
+  drawZ();
+  if (ad) { var r = document.querySelectorAll('#zRows .zrow')[Number(ad.getAttribute('data-i'))], a = r.querySelectorAll('.zA'); a[a.length - 1].focus(); }
+});
+el('zRows').addEventListener('change', function (e) {
+  if (e.target.classList.contains('zG')) { readZ(); drawZ(); return; }
+  var isW = e.target.classList.contains('zFr'), isG = e.target.classList.contains('zgFr'); if (!isW && !isG) return;
+  var f = isW ? e.target.closest('.zw').querySelector('.zF') : e.target.closest('.zrow').querySelector('.zgF');
+  f.disabled = e.target.checked; if (e.target.checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) f.value = f.dataset.prev;
+});
+el('zRFr').addEventListener('change', function () { var f = el('zRF'); f.disabled = el('zRFr').checked; if (el('zRFr').checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) f.value = f.dataset.prev; });
 el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
 el('zVeil').addEventListener('click', function (e) { if (e.target === el('zVeil')) el('zVeil').className = 'veil'; });
 el('zfrm').addEventListener('submit', function (e) {
   e.preventDefault(); if (BUSY) return; readZ();
-  var rows = ZR.filter(function (z) { return z.area || z.fee || z.dur; }), seen = {}, lines = [], i, z, f;
-  for (i = 0; i < rows.length; i++) {
-    z = rows[i];
-    if (!z.area) { toast('اكتب اسم الولاية في السطر ' + (i + 1) + '.', true); return; }
-    if (/[|｜\n]/.test(z.area + z.dur)) { toast('لا تستعمل الرمز | في الأسماء.', true); return; }
-    if (nkey(z.area) === nkey(RESTN)) { toast('«' + RESTN + '» ليست ولاية: اكتب رسومها في «رسوم التوصيل لكل الولايات».', true); return; }
-    if (seen[nkey(z.area)]) { toast('الولاية «' + z.area + '» مكررة.', true); return; } seen[nkey(z.area)] = 1;
-    f = parseFloat(latn(z.fee));
-    if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
-    if (/عند\s*الاستلام/.test(z.dur)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
-    lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : '') + (z.cod ? '' : ' | بلا دفع عند الاستلام'));
+  var only = el('zOnly').checked, seen = {}, lines = [], i, j, z, g, f, gl;
+  function zLine(nm, o) {
+    f = parseFloat(latn(o.fee));
+    if (!o.free && !(f > 0)) { toast('اكتب رسوم «' + nm + '» رقماً، أو اختر «توصيل مجاني».', true); return null; }
+    if (/[|｜\n]/.test(o.dur) || /عند\s*الاستلام/.test(o.dur)) { toast('اكتب في مدة «' + nm + '» مدة التوصيل فقط، مثل: يومان.', true); return null; }
+    return nm + ' | ' + (o.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (o.dur ? ' | ' + o.dur : '') + (o.cod ? '' : ' | بلا دفع عند الاستلام');
   }
-  var rFree = el('zRFr').checked, rfs = String(el('zRF').value || '').trim(), rf = parseFloat(latn(rfs)), rd = String(el('zRD').value || '').trim(), hasAll = rFree || !!rfs;
+  var groups = ZR.filter(function (x) { return x.gov || x.fee || x.dur || x.free || x.ws.some(function (w) { return w.area || w.fee || w.dur; }); });
+  for (i = 0; i < groups.length; i++) {
+    g = groups[i];
+    if (!g.gov) { toast('اختر المحافظة في «محافظة ' + (i + 1) + '».', true); return; }
+    if (seen[nkey(g.gov)]) { toast('محافظة «' + g.gov + '» مكررة.', true); return; } seen[nkey(g.gov)] = 1;
+    var ws = g.ws.filter(function (w) { return w.area || w.fee || w.dur; });
+    if (g.fee || g.free) { gl = zLine(g.gov, g); if (!gl) return; lines.push(gl); }
+    else if (!ws.length) { toast('اكتب رسوم محافظة «' + g.gov + '» أو احذفها.', true); return; }
+    else if (g.dur) { toast('اكتب رسوم محافظة «' + g.gov + '» مع مدتها، أو امسح المدة.', true); return; }
+    for (j = 0; j < ws.length; j++) {
+      z = ws[j];
+      if (!z.area) { toast('اكتب اسم الولاية المختلفة في محافظة «' + g.gov + '».', true); return; }
+      if (/[|｜\n]/.test(z.area)) { toast('لا تستعمل الرمز | في الأسماء.', true); return; }
+      if (isGov(z.area) && nkey(z.area) !== 'مسقط') { toast('«' + z.area + '» محافظة لا ولاية: أضفها محافظةً.', true); return; }
+      var zg = govOf2(z.area); if (zg && zg !== g.gov) { toast('«' + z.area + '» من محافظة ' + zg + '، لا ' + g.gov + '.', true); return; }
+      if (nkey(z.area) === nkey(g.gov)) { if (g.fee || g.free) { toast('ولاية «' + z.area + '» تحمل اسم محافظتها: اكتب رسومها في سطر المحافظة.', true); return; } }
+      else if (seen[nkey(z.area)]) { toast('الولاية «' + z.area + '» مكررة.', true); return; }
+      seen[nkey(z.area)] = 1;
+      gl = zLine(z.area, z); if (!gl) return; lines.push(gl);
+    }
+  }
+  var rows = lines;
+  var rFree = !only && el('zRFr').checked, rfs = only ? '' : String(el('zRF').value || '').trim(), rf = parseFloat(latn(rfs)), rd = String(el('zRD').value || '').trim(), hasAll = rFree || !!rfs;
+  if (!only && !hasAll && rows.length) { toast('اكتب الرسوم الموحّدة، أو اختر «لا أوصل لكل السلطنة».', true); return; }
+  if (only && !rows.length) { toast('أضف المحافظات التي توصل إليها، أو ألغِ «لا أوصل لكل السلطنة».', true); return; }
   if (hasAll) {
-    if (!rFree && !(rf > 0)) { toast('اكتب رسوم التوصيل لكل الولايات رقماً، أو اختر «التوصيل مجاني لكل الولايات».', true); return; }
+    if (!rFree && !(rf > 0)) { toast('اكتب الرسوم الموحّدة رقماً، أو اختر «التوصيل مجاني لكل الولايات».', true); return; }
     if (/[|｜\n]/.test(rd) || /عند\s*الاستلام/.test(rd)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
     lines.unshift(RESTN + ' | ' + (rFree ? 'مجاني' : String(Math.round(rf * 1000) / 1000)) + (rd ? ' | ' + rd : '') + (el('zRC').checked ? ' | عند الاستلام' : ' | بلا دفع عند الاستلام'));
   } else if (!rows.length) { /* بلا رسوم عامة ولا ولايات: يُحذف الجدول */ }
-  var noL = String(el('zNo').value || '').split(/[،,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var noL = only ? [] : String(el('zNo').value || '').split(/[،,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
   for (i = 0; i < noL.length; i++) {
     if (/[|｜]/.test(noL[i])) { toast('لا تستعمل الرمز | في الأسماء.', true); return; }
-    if (seen[nkey(noL[i])]) { toast('«' + noL[i] + '» مكتوبة في الولايات برسوم مختلفة وفي «لا نوصل إلى». اتركها في واحدة.', true); return; }
+    if (seen[nkey(noL[i])]) { toast('«' + noL[i] + '» مكتوبة في المحافظات المستثناة وفي «لا نوصل إلى». اتركها في واحدة.', true); return; }
     seen[nkey(noL[i])] = 1; lines.push(noL[i] + ' | لا توصيل');
   }
   var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
@@ -906,7 +982,7 @@ el('zfrm').addEventListener('submit', function (e) {
   var pkC = pkD && pkD !== '24 ساعة' ? pkD : '';
   // شركة التوصيل لم تعد تُحدَّد (قرار 12/12/2026): يُحذف القسم القديم إن وُجد عند الحفظ.
   var carC = '', hadCar = SETS.some(function (s) { return s.name === CARSET; }), carOld = (SETS.filter(function (s) { return s.name === CARSET; })[0] || {}).content || '';
-  var wantNo = el('zOther').value === 'no' && !hasAll, hadOth = SETS.some(function (s) { return s.name === OTHSET; });
+  var wantNo = only, hadOth = SETS.some(function (s) { return s.name === OTHSET; });
   req = req.then(function (d) {
     if (!d.ok || wantNo === otherNo()) return d;
     var r2 = wantNo ? call({ op: 'info_save', tok: S, item: { name: OTHSET, content: 'لا توصيل', isNew: !hadOth } })
