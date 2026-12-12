@@ -531,7 +531,7 @@ function drawSizes() {
     h += '<div class="sz">' + (multi ? '<div class="szhd"><b>الخيار ' + (k + 1) + '</b><button type="button" class="szx" data-x="' + k + '">حذف هذا الخيار</button></div>' : '')
       + '<div class="row2"><label class="f"><span>' + (multi ? 'الخيار (حجم، وزن، طول، مقاس)' : 'الوحدة') + '</span><input class="zU" maxlength="40" placeholder="' + (multi ? 'ربع تولة، علبة كيلو، 3 أمتار…' : 'قطعة، علبة، كيلو…') + '" value="' + esc(z.unit) + '"></label>'
       + '<label class="f"><span>السعر (ر.ع)</span><input class="zP" inputmode="decimal" placeholder="مثل 3.5" value="' + esc(v0(z.price)) + '"></label></div>'
-      + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
+      + '<div class="row2"><label class="f"><span>الكمية المتوفرة (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
       + '<label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input class="zM" inputmode="decimal" placeholder="بلا تخفيض" value="' + esc(v0(z.min)) + '"></label></div>'
       + '<div class="row2"><label class="f"><span>سعر الجملة: من كم (اختياري)</span><input class="zBQ" inputmode="numeric" placeholder="مثل 10" value="' + esc(v0(z.bq)) + '"></label>'
       + '<label class="f"><span>سعر الحبة في الجملة (ر.ع)</span><input class="zBP" inputmode="decimal" placeholder="بلا سعر جملة" value="' + esc(v0(z.bp)) + '"></label></div>'
