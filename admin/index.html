@@ -245,17 +245,19 @@ function render() {
   el('kSeats').textContent = DATA.seats.used + ' / ' + DATA.seats.limit;
   el('kSeatsBar').style.width = Math.min(100, DATA.seats.used / DATA.seats.limit * 100) + '%';
   el('kWaitOk').textContent = n('wait'); el('kAcc').textContent = n('accepted'); el('kSil').textContent = n('silent'); el('kLive').textContent = n('live'); el('kWait').textContent = DATA.wait.length;
-  document.querySelectorAll('.stg').forEach(function (b) { b.classList.toggle('on', b.dataset.f === F); });
+  var q = el('q').value.trim();
+  document.querySelectorAll('.stg').forEach(function (b) { b.classList.toggle('on', !q && b.dataset.f === F); });
   document.querySelector('.stg[data-f=wait]').classList.toggle('hot', n('wait') > 0);
-  var q = el('q').value.trim(), h = '';
-  if (F === 'queue') {
+  var h = '';
+  // البحث يشمل كل المراحل (قرار إبراهيم 12/12/2026): تظهر البطاقة بشارة مرحلتها أياً كانت الخانة المختارة.
+  if (F === 'queue' && !q) {
     DATA.wait.forEach(function (w, i) {
       if (q && (w.store + w.phone).indexOf(q) < 0) return;
       h += '<div class="wl"><span class="tag off">' + (i + 1) + '</span><b>' + esc(w.store) + '</b><span class="muted">' + ago(w.ts) + '</span><a class="btn line" href="https://wa.me/' + esc(w.phone) + '" target="_blank" rel="noopener">' + esc(local(w.phone)) + '</a></div>';
     });
     el('list').innerHTML = h || '<p class="muted">لا أحد في قائمة الانتظار.</p>'; el('lNote').textContent = ''; return;
   }
-  var rows = st.filter(function (s) { return s.stage === F; });
+  var rows = q ? st.slice() : st.filter(function (s) { return s.stage === F; });
   rows.sort(function (a, b) { return (b.date || b.started || '').localeCompare(a.date || a.started || ''); });
   rows.forEach(function (s) {
     if (q && (s.name + ' ' + s.owner + ' ' + s.act + ' ' + s.gov + ' ' + s.ig).indexOf(q) < 0) return;
@@ -284,8 +286,9 @@ function render() {
       + (c ? '<div class="prog"><i style="width:' + pct + '%"></i></div>' : '')
       + '<div class="acts">' + acts + '</div></div>';
   });
-  el('list').innerHTML = h || '<p class="muted">لا متاجر في هذه المرحلة.</p>';
-  el('lNote').textContent = F === 'wait' ? 'القبول يفتح للتاجر لوحته ويرسل له على واتساب طريقة الدخول والربط. والاعتذار يرسل له رسالة اعتذار ويحذف بياناته.' : F === 'accepted' ? '«جاهز للربط»: فيه سلعة واحدة على الأقل، وكل أقسام معلوماته معبّأة.' : F === 'live' ? 'الشهر المجاني شهر من يوم ضغط «ابدأ».' : '';
+  if (q) DATA.wait.forEach(function (w) { if ((w.store + w.phone).indexOf(q) >= 0) h += '<div class="wl"><span class="tag off">قائمة الانتظار</span><b>' + esc(w.store) + '</b><span class="muted">' + ago(w.ts) + '</span><a class="btn line" href="https://wa.me/' + esc(w.phone) + '" target="_blank" rel="noopener">' + esc(local(w.phone)) + '</a></div>'; });
+  el('list').innerHTML = h || '<p class="muted">' + (q ? 'لا متجر بهذا البحث.' : 'لا متاجر في هذه المرحلة.') + '</p>';
+  el('lNote').textContent = q ? '' : F === 'wait' ? 'القبول يفتح للتاجر لوحته ويرسل له على واتساب طريقة الدخول والربط. والاعتذار يرسل له رسالة اعتذار ويحذف بياناته.' : F === 'accepted' ? '«جاهز للربط»: فيه سلعة واحدة على الأقل، وكل أقسام معلوماته معبّأة.' : F === 'live' ? 'الشهر المجاني شهر من يوم ضغط «ابدأ».' : '';
 }
 // عدّ سلع المتاجر التي لا عدد لها، متجراً بعد متجر، حتى لا نتجاوز حد جداول جوجل.
 function fillQueue() {
@@ -301,7 +304,7 @@ function step() {
     QT = setTimeout(step, 2500);
   });
 }
-document.querySelectorAll('.stg').forEach(function (b) { b.addEventListener('click', function () { F = b.dataset.f; ARM = ''; render(); }); });
+document.querySelectorAll('.stg').forEach(function (b) { b.addEventListener('click', function () { F = b.dataset.f; ARM = ''; el('q').value = ''; render(); }); });
 // زرّا القبول والاعتذار: يعملان كرسالة «قبول/اعتذار ########» من رقمك. الاعتذار بضغطتين لأنه يحذف بيانات المتجر.
 var DECIDING = false;
 el('list').addEventListener('click', function (e) {
