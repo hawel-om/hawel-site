@@ -208,7 +208,7 @@ button,input,select{font:inherit}
     <div class="qrbox"><div class="qr" id="qr" aria-label="رمز QR لإرسال رسالة الدخول"></div>
       <ol><li>افتح كاميرا جوالك</li><li>صوّر هذا المربع</li><li>يفتح واتساب والرسالة جاهزة، فاضغط إرسال</li></ol></div>
   </div>
-  <p class="or">أو اكتب من جوالك إلى <b dir="ltr">+968 9294 4294</b> هذه الرسالة: <b id="vMsg"></b><br>تنفع إذا كان الجهاز في المحل وأنت في مكان آخر.</p>
+  <p class="or">أو أرسل الرمز نفسه من جوالك إلى <b dir="ltr">+968 9294 4294</b>: <b id="vMsg" dir="ltr"></b><br>تنفع إذا كان الجهاز في المحل وأنت في مكان آخر.</p>
   <div class="waiting" id="vWait"><span class="dot"></span>ننتظر رسالتك… <span style="color:var(--mute);font-weight:400;font-size:14px" id="vTimer"></span></div>
   <div class="note" id="vExp" hidden>انتهت صلاحية الرمز. <button type="button" class="lnk" id="vNew">اطلب رمزاً جديداً</button></div>
 </div></div></section>
@@ -349,7 +349,7 @@ $('#lfrm').addEventListener('submit', (e) => {
 function verify() {
   stop();
   document.body.className = isMob() ? 'm' : 'd';
-  const msg = 'دخول ' + code, url = 'https://wa.me/' + HAWEL + '?text=' + encodeURIComponent(msg);
+  const msg = code, url = 'https://wa.me/' + HAWEL + '?text=' + encodeURIComponent(msg);
   $('#vCode').innerHTML = [...code].map((x) => `<b>${x}</b>`).join('');
   $('#vMsg').textContent = msg; $('#waBtn').href = url;
   try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (_) { $('#qr').textContent = ''; }
