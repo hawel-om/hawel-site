@@ -233,7 +233,10 @@ window.addEventListener('message', function (event) {
 });
 
 function onLogin(r) {
-  if (r && r.authResponse && r.authResponse.code) { sess.code = r.authResponse.code; finish(); }
+  if (r && r.authResponse && r.authResponse.code) {
+    sess.code = r.authResponse.code; finish();
+    setTimeout(function () { if (!sent && !sess.waba_id) { msg('err', 'أُغلقت نافذة ميتا قبل اختيار الرقم، فلم يكتمل الربط. حدّث الصفحة وحاول مرة أخرى.'); ready(); } }, 2500);
+  }
   else if (!sess.waba_id) { msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); ready(); }
 }
 
