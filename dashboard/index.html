@@ -67,6 +67,10 @@ button,input,textarea{font:inherit;color:inherit}
 .acts .sp{flex:1}
 .szt{margin:6px 0 10px;font-size:.95rem}
 .sz{border:1px solid #E4E7E2;border-radius:16px;padding:12px 12px 2px;margin-bottom:10px;background:#FAFBF9}
+.szi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border:1px dashed #C9CED3;border-radius:12px;background:#fff}
+.szi img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #E4E7E2}.szi img.hide{display:none}
+.szi .st{flex:1 1 140px;font-size:.82rem;color:#4A4F55}.szi .btn{min-height:38px;padding:6px 12px;font-size:.84rem}
+.szi .szid{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;font-size:.84rem}.szi .szid.hide{display:none}
 .szhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.88rem}
 .szx,.szw{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer;min-height:36px;padding:0 4px}
 #bSzAdd{width:100%;margin-bottom:12px}
@@ -296,6 +300,7 @@ button,input,textarea{font:inherit;color:inherit}
       <button class="btn line" id="bImg" type="button">إضافة صورة</button>
       <button class="btn danger hide" id="bImgDel" type="button">حذف الصورة</button>
       <input id="fImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة السلعة">
+      <input id="fOptImg" type="file" class="hide" accept="image/png,image/jpeg" aria-label="صورة الخيار">
     </div>
     <p class="imghint" id="imgHint">صورة المنتج وحده، بلا أشخاص. JPG أو PNG.</p>
     <div class="lnk hide" id="lnkBox">
@@ -541,9 +546,13 @@ function drawSizes() {
       + '<div class="row2"><label class="f"><span>سعر الجملة: من كم (اختياري)</span><input class="zBQ" inputmode="numeric" placeholder="مثل 10" value="' + esc(v0(z.bq)) + '"></label>'
       + '<label class="f"><span>سعر الحبة في الجملة (ر.ع)</span><input class="zBP" inputmode="decimal" placeholder="بلا سعر جملة" value="' + esc(v0(z.bp)) + '"></label></div>'
       + '<p class="szh"><b>سعر الجملة:</b> مثلاً «من 10» و«6»: من يطلب 10 أو أكثر يدفع 6 ر.ع لكل واحدة بدل السعر العادي.</p>'
+      + (multi ? (z.okey && P[CUR] && z.unit === (P[CUR].rows.filter(function (r) { return r.name === z.row; })[0] || {}).unit
+        ? '<div class="szi" data-k="' + esc(z.okey) + '"><img class="hide" alt="صورة الخيار"><span class="st">صورة هذا الخيار (اختياري): يرسلها المساعد حين يحدد الزبون هذا الخيار.</span><button type="button" class="btn line szib">إضافة صورة</button><button type="button" class="szid hide">حذف</button></div>'
+        : '<p class="szh">صورة هذا الخيار: احفظ السلعة أولاً، ثم افتحها لتضيف صورته.</p>') : '')
       + '<label class="sw"><input type="checkbox" class="zA"' + (z.avail ? ' checked' : '') + '><span>متوفر الآن</span></label></div>';
   }
   el('szList').innerHTML = h;
+  optThumbs();
   el('szT').textContent = multi ? 'الخيارات والأسعار (' + SZ.length + ')' : 'السعر والوحدة';
 }
 function openForm(i) {
@@ -553,7 +562,7 @@ function openForm(i) {
   el('fT').textContent = p ? 'تعديل السلعة' : 'سلعة جديدة';
   el('fName').value = p ? p.key : ''; el('fName').readOnly = !!p;
   el('fCat').value = g.cat; el('fDet').value = g.details;
-  SZ = p ? p.rows.map(function (r) { return { row: r.name, unit: r.unit, price: r.price, qty: r.qty, min: r.min, bq: r.bq, bp: r.bp, avail: !!r.avail }; }) : [{ row: null, unit: '', price: '', qty: '', min: '', bq: '', bp: '', avail: true }];
+  SZ = p ? p.rows.map(function (r) { return { row: r.name, okey: p.key + ' (' + String(r.unit || '').trim() + ')', unit: r.unit, price: r.price, qty: r.qty, min: r.min, bq: r.bq, bp: r.bp, avail: !!r.avail }; }) : [{ row: null, unit: '', price: '', qty: '', min: '', bq: '', bp: '', avail: true }];
   // حجم السلعة الأساسي (الصف الذي يحمل اسمها) يُعرض أولاً.
   if (p) SZ.sort(function (a, b) { return (a.row === p.base.name ? 0 : 1) - (b.row === p.base.name ? 0 : 1); });
   drawSizes();
@@ -588,7 +597,7 @@ el('bLnkShare').addEventListener('click', function () {
 });
 function closeForm() { el('veil').className = 'veil'; CUR = null; clearPhoto(); }
 function busy(b) { BUSY = b; el('bSave').disabled = b; el('bDel').disabled = b; el('bImg').disabled = b; el('bImgDel').disabled = b; el('bSzAdd').disabled = b; el('bSave').textContent = b ? 'جارٍ الحفظ…' : 'حفظ'; }
-function imgState(has) { el('imgSt').textContent = has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'; el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
+function imgState(has) { var mul = CUR != null && P[CUR] && P[CUR].rows.length > 1; el('imgSt').textContent = mul ? (has ? 'الصورة الرئيسية: يرسلها المساعد حين يسأل الزبون عن السلعة دون أن يحدد خياراً.' : 'لا صورة رئيسية بعد. يرسلها المساعد حين يسأل الزبون عن السلعة دون أن يحدد خياراً.') : (has ? 'لهذه السلعة صورة يرسلها المساعد للزبائن.' : 'لا صورة لهذه السلعة بعد.'); el('bImg').textContent = has ? 'تغيير الصورة' : 'إضافة صورة'; IMGDELARM = false; el('bImgDel').textContent = 'حذف الصورة'; el('bImgDel').className = has ? 'btn danger' : 'btn danger hide'; }
 el('bSzAdd').addEventListener('click', function () {
   if (BUSY) return; readSizes();
   if (SZ.length >= 12) { toast('الحد 12 خياراً للسلعة.', true); return; }
@@ -716,6 +725,57 @@ el('fFile').addEventListener('change', function () {
 });
 var PEND = null;
 var IMGDELARM = false;
+// صورة لكل خيار (قرار إبراهيم 12/12/2026): مفتاحها «اسم السلعة (الخيار)»، والصورة الرئيسية تبقى باسم السلعة.
+// المحرّك يرسل الرئيسية للسؤال العام عن السلعة، وصورة الخيار حين يحدده الزبون، وصور الخيارات كلها دوّارةً حين يطلبها.
+var OPTIMG = {}, OPTK = '', OPTARM = '';
+function optBox(k) { var b = null; el('szList').querySelectorAll('.szi').forEach(function (x) { if (x.getAttribute('data-k') === k) b = x; }); return b; }
+function optShow(k, url) {
+  var b = optBox(k); if (!b) return;
+  var im = b.querySelector('img'), has = !!url;
+  if (has) im.src = url; im.className = has ? '' : 'hide';
+  b.querySelector('.szib').textContent = has ? 'تغيير الصورة' : 'إضافة صورة';
+  b.querySelector('.szid').className = has ? 'szid' : 'szid hide'; b.querySelector('.szid').textContent = 'حذف';
+}
+function optThumbs() {
+  el('szList').querySelectorAll('.szi').forEach(function (b) {
+    var k = b.getAttribute('data-k');
+    if (OPTIMG[k] !== undefined) { optShow(k, OPTIMG[k]); return; }
+    OPTIMG[k] = '';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'photo', tok: S, item: { name: k } }) })
+      .then(function (r) { var ct = r.headers.get('Content-Type') || ''; if (!r.ok || ct.indexOf('image/') !== 0) throw new Error('x'); return r.blob(); })
+      .then(function (bl) { OPTIMG[k] = URL.createObjectURL(bl); optShow(k, OPTIMG[k]); })
+      .catch(function () {});
+  });
+}
+el('szList').addEventListener('click', function (e) {
+  var up = e.target.closest('.szib'), dl = e.target.closest('.szid'); if (!up && !dl) return;
+  if (BUSY) return;
+  var b = e.target.closest('.szi'), k = b.getAttribute('data-k');
+  if (up) { OPTK = k; el('fOptImg').value = ''; el('fOptImg').click(); return; }
+  if (OPTARM !== k) { OPTARM = k; dl.textContent = 'اضغط مرة ثانية للحذف'; return; }
+  OPTARM = ''; busy(true); el('bSave').textContent = 'حفظ'; dl.textContent = 'جارٍ الحذف…';
+  call({ op: 'confirm', tok: S, item: { delimg: true, name: k } }).then(function (d) {
+    busy(false);
+    if (!d.ok) { optShow(k, OPTIMG[k]); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُحذف الصورة.', true); return; }
+    if (OPTIMG[k]) { try { URL.revokeObjectURL(OPTIMG[k]); } catch (x) {} } OPTIMG[k] = ''; optShow(k, ''); toast('حُذفت صورة الخيار.');
+  });
+});
+el('fOptImg').addEventListener('change', function () {
+  var f = el('fOptImg').files && el('fOptImg').files[0], k = OPTK;
+  if (!f || BUSY || !k) return;
+  if (f.size > 5 * 1024 * 1024) { toast('الصورة أكبر من 5 ميجابايت.', true); return; }
+  var b = optBox(k); if (b) b.querySelector('.szib').textContent = 'جارٍ فحص الصورة…';
+  var fd = new FormData(); fd.append('op', 'image'); fd.append('tok', S); fd.append('name', k); fd.append('data', f, f.name);
+  busy(true); el('bSave').textContent = 'حفظ';
+  fetch(API, { method: 'POST', body: fd }).then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
+    .then(function (d) {
+      busy(false);
+      if (!d.ok) { optShow(k, OPTIMG[k]); if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { closeForm(); needLink('انتهت الجلسة'); return; } toast(d.error || 'لم تُرفع الصورة.', true); return; }
+      if (d.saved) { if (OPTIMG[k]) { try { URL.revokeObjectURL(OPTIMG[k]); } catch (x) {} } OPTIMG[k] = URL.createObjectURL(f); optShow(k, OPTIMG[k]); toast(d.msg || 'حُفظت صورة الخيار.'); }
+      else { optShow(k, OPTIMG[k]); toast(d.msg || 'لم تُقبل الصورة.', true); }
+    });
+});
 var IMGURL = '', IMGREQ = 0;
 function clearPhoto() { IMGREQ++; if (IMGURL) { try { URL.revokeObjectURL(IMGURL); } catch (e) {} IMGURL = ''; } el('imgView').removeAttribute('src'); el('imgView').className = 'hide'; el('imgBox').className = 'imgbox hide'; }
 function showPhoto(name) {
