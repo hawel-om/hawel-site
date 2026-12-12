@@ -132,11 +132,11 @@ a{color:#128C4B}
 <main id="vList" class="wrap hide">
   <div class="seat"><span>المقاعد الأولى <b id="kSeats">–</b></span><div class="mt"><i id="kSeatsBar" style="width:0"></i></div></div>
   <div class="stages" id="stages">
+    <button class="stg" type="button" data-f="queue"><b id="kWait">–</b><span>قائمة الانتظار</span></button>
     <button class="stg on" type="button" data-f="wait"><i>1</i><b id="kWaitOk">–</b><span>بانتظار قبولك</span></button>
     <button class="stg" type="button" data-f="accepted"><i>2</i><b id="kAcc">–</b><span>مقبول، لم يربط رقمه</span></button>
     <button class="stg" type="button" data-f="silent"><i>3</i><b id="kSil">–</b><span>مربوط، لم يضغط «ابدأ»</span></button>
-    <button class="stg" type="button" data-f="live"><i>4</i><b id="kLive">–</b><span>يعمل</span></button>
-    <button class="stg" type="button" data-f="queue"><b id="kWait">–</b><span>قائمة الانتظار</span></button>
+    <button class="stg" type="button" data-f="live"><i>4</i><b id="kLive">–</b><span>مرتبطة وتعمل</span></button>
   </div>
   <div class="bar"><input id="q" type="search" placeholder="ابحث باسم المتجر أو الرقم أو النشاط"></div>
   <div id="list"></div>
@@ -237,7 +237,7 @@ function load() {
   });
 }
 // مراحل الانضمام (قرار إبراهيم 12/12/2026): بانتظار القبول ← مقبول لم يربط ← مربوط صامت ← يعمل.
-var STG = { wait: 'بانتظار قبولك', accepted: 'مقبول · لم يربط رقمه', silent: 'مربوط · لم يضغط «ابدأ»', live: 'يعمل' };
+var STG = { wait: 'بانتظار قبولك', accepted: 'مقبول · لم يربط رقمه', silent: 'مربوط · لم يضغط «ابدأ»', live: 'مرتبط ويعمل' };
 function addMonth(d) { var a = String(d || '').split('-'); if (a.length !== 3) return ''; var x = new Date(+a[0], +a[1] - 1 + 1, +a[2]); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 function render() {
   if (!DATA) return;
