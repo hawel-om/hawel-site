@@ -321,11 +321,9 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="veil" id="zVeil">
   <form class="sheet" id="zfrm" autocomplete="off">
     <h2>ولايات التوصيل</h2>
-    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، والدفع عند الاستلام متاح في كل ولاية تضيفها، وتستطيع إيقافه لولاية معيّنة. المدة اختيارية: إن لم تعرفها بالضبط فاكتب تقديرك، مثل: 2–3 أيام، ويذكرها المساعد للزبون كما كتبتها.</p>
+    <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، والدفع عند الاستلام متاح في كل ولاية تضيفها، وتستطيع إيقافه لولاية معيّنة. المدة اختيارية: اكتبها تقريبية إن كنت تعرفها، مثل: 2–3 أيام، فيذكرها المساعد للزبون كما كتبتها. وإن تركتها فارغة لا يذكر المساعد مدة، ويحيل سؤال الزبون عنها إليك.</p>
     <div id="zRows"></div>
     <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
-    <label class="f"><span>من يوصل عادةً؟</span><select id="zCar"><option value="">مندوب المتجر</option><option value="جيناكم">جيناكم</option></select></label>
-    <p class="ihint" style="margin-top:-6px">اختر الشركة التي تتعامل معها. لا يرتبط نظام حوّل بها بعقد. مع جيناكم يسأل المساعد الزبون عن قريته، وتظهر مع كل طلب توصيل بيانات الشحنة جاهزة للنسخ في تطبيقها. وإن اختلف من يوصل لولاية معيّنة فغيّره في سطرها.</p>
     <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
     <div class="zrow"><div class="zh"><span>الاستلام من المحل</span></div>
       <p class="ihint" style="margin:4px 0 8px">من يستلم من المحل يقدر دائماً يدفع فيه عند الاستلام.</p>
@@ -811,7 +809,7 @@ function pkVal() { var x = SETS.filter(function (s) { return s.name === PKSET; }
 function otherNo() { return SETS.some(function (s) { return s.name === OTHSET && /لا\s*توصيل/.test(String(s.content)); }); }
 function readZ() {
   ZR = Array.prototype.map.call(document.querySelectorAll('#zRows .zrow'), function (r) {
-    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked, car: r.querySelector('.zCr').value };
+    return { area: r.querySelector('.zA').value.trim(), fee: r.querySelector('.zF').value.trim(), free: r.querySelector('.zFr').checked, dur: r.querySelector('.zD').value.trim(), cod: r.querySelector('.zC').checked };
   });
 }
 function drawZ() {
@@ -819,18 +817,16 @@ function drawZ() {
     return '<div class="zrow"><div class="zh"><span>ولاية ' + (i + 1) + '</span><button type="button" class="szx" data-i="' + i + '">حذف</button></div>'
       + '<label class="f"><span>الولاية أو المنطقة</span><input class="zA" list="wilayat" maxlength="40" placeholder="اكتب أو اختر، مثل: مسقط" value="' + esc(z.area) + '"></label>'
       + '<div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input class="zF" inputmode="decimal" placeholder="مثل 2" value="' + esc(z.fee) + '"' + (z.free ? ' disabled' : '') + '></label>'
-      + '<label class="f"><span>مدة التوصيل</span><input class="zD" maxlength="30" placeholder="نفس اليوم، 2–3 أيام…" value="' + esc(z.dur) + '"></label></div>'
+      + '<label class="f"><span>مدة التوصيل (اختياري)</span><input class="zD" maxlength="30" placeholder="تقريبية: نفس اليوم، 2–3 أيام…" value="' + esc(z.dur) + '"></label></div>'
       + '<label class="zfree"><input type="checkbox" class="zFr"' + (z.free ? ' checked' : '') + '> توصيل مجاني لهذه الولاية</label>'
       + '<label class="zfree"><input type="checkbox" class="zC"' + (z.cod ? ' checked' : '') + '> الدفع عند الاستلام متاح لهذه الولاية</label>'
-      + '<label class="f"><span>من يوصل لهذه الولاية</span><select class="zCr">' + [['', 'كالعادة'], ['مندوب المتجر', 'مندوب المتجر']].concat(CARS.map(function (c) { return [c, c]; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((z.car || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>';
+      + '</div>';
   }).join('') || '<p class="ihint">لا ولايات. اضغط «أضف ولاية».</p>';
 }
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
   el('zOther').value = otherNo() ? 'no' : 'ask';
-  var co0 = carParse(); el('zCar').value = co0.def || '';
-  ZR.forEach(function (z) { var c = co0.by[nkey(z.area)]; z.car = c || ''; });
   var pk0 = pkVal(); el('zPkD').value = pk0 !== '24 ساعة' ? pk0 : '';
   if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: true, car: '' }];
   drawZ(); el('zVeil').className = 'veil on';
@@ -865,9 +861,8 @@ el('zfrm').addEventListener('submit', function (e) {
   // مدة الحجز فقط: الفارغ يحذف القسم (24 ساعة).
   var pkD = String(el('zPkD').value || '').trim(), hadPk = SETS.some(function (s) { return s.name === PKSET; });
   var pkC = pkD && pkD !== '24 ساعة' ? pkD : '';
-  var cDef = el('zCar').value, cLines = cDef ? ['عادةً | ' + cDef] : [];
-  rows.forEach(function (z) { if (z.area && z.car && z.car !== (cDef || 'مندوب المتجر')) cLines.push(z.area + ' | ' + z.car); });
-  var carC = cLines.join('\n'), hadCar = SETS.some(function (s) { return s.name === CARSET; }), carOld = (SETS.filter(function (s) { return s.name === CARSET; })[0] || {}).content || '';
+  // شركة التوصيل لم تعد تُحدَّد (قرار 12/12/2026): يُحذف القسم القديم إن وُجد عند الحفظ.
+  var carC = '', hadCar = SETS.some(function (s) { return s.name === CARSET; }), carOld = (SETS.filter(function (s) { return s.name === CARSET; })[0] || {}).content || '';
   var wantNo = el('zOther').value === 'no', hadOth = SETS.some(function (s) { return s.name === OTHSET; });
   req = req.then(function (d) {
     if (!d.ok || wantNo === otherNo()) return d;
@@ -1153,7 +1148,7 @@ function renderRec(total) {
   el('rList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا طلبات مسجّلة بعد.</p></div>';
   el('rCnt').textContent = RECS.length ? (total > RECS.length ? 'آخر ' + RECS.length + ' من ' + total + ' طلباً' : RECS.length + ' طلباً') : '';
 }
-// بيانات الشحنة بترتيب نموذج «إضافة شحنة» في جيناكم (قرار 10/12/2026): لطلب توصيل مقبول أو بانتظار التسليم، إن كانت ولايته تُوصَّل عبر جيناكم.
+// بيانات الشحنة (قرار 10/12/2026، وعُمّمت 12/12/2026): لكل طلب توصيل مقبول أو بانتظار التسليم، جاهزة للنسخ في برنامج أي شركة توصيل.
 var GOV = { 'مسقط': ['مسقط','مطرح','بوشر','السيب','العامرات','قريات'], 'ظفار': ['صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح'], 'مسندم': ['خصب','دبا','بخا','مدحاء'], 'البريمي': ['البريمي','محضة','السنينة'], 'الداخلية': ['نزوى','بهلاء','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر'], 'شمال الباطنة': ['صحار','شناص','لوى','صحم','الخابورة','السويق'], 'جنوب الباطنة': ['الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة'], 'جنوب الشرقية': ['صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة'], 'شمال الشرقية': ['إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو'], 'الظاهرة': ['عبري','ينقل','ضنك'], 'الوسطى': ['هيماء','محوت','الدقم','الجازر'] };
 function govOf(w) { var k = nkey(w), g; for (g in GOV) if (GOV[g].some(function (x) { return nkey(x) === k; })) return g; return ''; }
 // أسطر بيانات الشحنة [العنوان، القيمة]. كل سطر يُنسخ وحده بلمسة (قرار 10/12/2026)، وزر «نسخ الكل» تحتها.
@@ -1164,8 +1159,8 @@ function shipRows(r) {
 }
 function shipText(r) { return shipRows(r).map(function (x) { return x[0] + ': ' + x[1] + (x[0] === 'مبلغ التاجر عند التوصيل' && x[1] !== '0' ? ' ر.ع' : ''); }).join('\n'); }
 function shipCard(r, i) {
-  if (!r.area || r.area === 'الاستلام من المحل' || !(r.status === 'مقبول' || r.status === 'بانتظار التسليم') || carOf(r.area) !== 'جيناكم') return '';
-  return '<span class="ship"><b>بيانات الشحنة · جيناكم</b><span class="sh">المس أي سطر لنسخ قيمته وحدها، ثم الصقها في خانتها في تطبيق جيناكم.</span>'
+  if (!r.area || r.area === 'الاستلام من المحل' || !(r.status === 'مقبول' || r.status === 'بانتظار التسليم')) return '';
+  return '<span class="ship"><b>بيانات الشحنة</b><span class="sh">المس أي سطر لنسخ قيمته وحدها، ثم الصقها في خانتها في برنامج شركة التوصيل التي تتعامل معها.</span>'
     + shipRows(r).map(function (x, j) { return '<button type="button" class="sl" data-sv="' + i + ':' + j + '"><span><i>' + esc(x[0]) + ':</i> ' + esc(x[1]) + '</span><em>نسخ</em></button>'; }).join('')
     + '<button type="button" class="btn line" data-ship="' + i + '" style="margin-top:8px">نسخ الكل</button></span>';
 }
