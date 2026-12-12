@@ -96,7 +96,7 @@ button,input,select{font:inherit}
       <li><span>1</span><div><b>سجّل متجرك</b><small>في دقيقة: اسم المتجر ونشاطه ورقمك، ورسالة واتساب واحدة للتحقق.</small></div></li>
       <li><span>2</span><div><b>نراجع طلبك</b><small>ونراسلك على واتساب حين يُقبل، فتُفتح لوحتك.</small></div></li>
       <li><span>3</span><div><b>جهّز سلعك واربط رقمك</b><small>أضف سلعك ومعلوماتك من لوحتك، واربط رقم متجرك من حسابك في ميتا.</small></div></li>
-      <li><span>4</span><div><b>أرسل «ابدأ»</b><small>فيبدأ نظام حوّل الرد على زبائنك، ويبدأ شهرك المجاني.</small></div></li>
+      <li><span>4</span><div><b>اضغط «ابدأ» في لوحتك</b><small>فيبدأ نظام حوّل الرد على زبائنك، ويبدأ شهرك المجاني.</small></div></li>
     </ol>
     <div class="need">
       <b class="need-h">ستحتاج للربط</b>
@@ -111,7 +111,7 @@ button,input,select{font:inherit}
     <div class="seats" id="seats" hidden><span id="seatTxt"></span><div class="bar"><i id="seatBar" style="width:4%"></i></div></div>
     <button class="btn" id="goForm">سجّل متجري</button>
     <p class="back-in" id="backIn">سجّلت متجرك من قبل؟ <button type="button" class="lnk" data-go="login">ادخل لوحتك</button></p>
-    <p class="free">أول شهر مجاناً، ويبدأ يوم ترسل «ابدأ» ويرد النظام على زبائنك، لا يوم التسجيل ولا يوم الربط. وبعده يبدأ الاشتراك من 12 ر.ع شهرياً، بسعر إطلاق مضمون 4 أشهر.</p>
+    <p class="free">أول شهر مجاناً، ويبدأ يوم تضغط «ابدأ» ويرد النظام على زبائنك، لا يوم التسجيل ولا يوم الربط. وبعده يبدأ الاشتراك من 12 ر.ع شهرياً، بسعر إطلاق مضمون 4 أشهر.</p>
   </div>
   <div class="phone" aria-hidden="true">
     <svg class="bub" viewBox="0 0 48 48"><path d="M24 3C12.4 3 3 11.6 3 22.3c0 5.8 2.8 11 7.2 14.6L8.6 45l8.6-4.4c2.1.6 4.4.9 6.8.9 11.6 0 21-8.6 21-19.2S35.6 3 24 3z" fill="#25D366"/><path d="M16 12h16v22l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L16 34z" fill="#fff"/><path d="M19 22.5l2 2 4-4.2M23 22.5l2 2 4-4.2" stroke="#34B7F1" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -222,16 +222,6 @@ button,input,select{font:inherit}
 .choice.alt em{background:var(--line);color:var(--ink)}
 @media(max-width:520px){.choices{grid-template-columns:minmax(0,1fr)}.choice{min-height:0}}
 </style>
-<section class="screen flow" id="s-device"><div class="wrap"><div class="col">
-  <h2>وصلت رسالتك ✓</h2>
-  <p class="sub">سؤال أخير: هل هذا جهازك الشخصي؟</p>
-  <div class="choices">
-    <button class="choice" data-days="10"><em>10 أيام</em><b>نعم، جهازي</b><span>تبقى داخل لوحتك 10 أيام دون أن تسجّل دخولك مرة أخرى.</span></button>
-    <button class="choice alt" data-days="0.5"><em>12 ساعة</em><b>لا، جهاز المحل أو موظف</b><span>تُغلق اللوحة وحدها بعد 12 ساعة، فلا تبقى مفتوحة لمن يجلس عليه.</span></button>
-  </div>
-  <p class="err" id="dErr" role="alert"></p>
-  <p class="or">وفي الحالتين يُنهي زر «خروج» الجلسة متى أردت.</p>
-</div></div></section>
 
 <style>
 .hello{padding:clamp(28px,4vw,56px) 0 72px}
@@ -263,7 +253,7 @@ button,input,select{font:inherit}
   <div class="list">
     <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16"/><path d="M10 20v-5h4v5"/></svg></div><div><b>أكمل معلومات متجرك</b><small>ساعات العمل، التوصيل، الدفع، الاستبدال، العنوان.</small></div><a href="/dashboard/" data-dash>ابدأ ←</a></div>
     <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></div><div><b>أضف سلعك</b><small>بأسعارها وصورها: واحدة واحدة، أو ارفع ملف إكسل أو PDF أو صورة دفترك. وصورة كل سلعة للمنتج وحده، بلا أشخاص.</small></div><a href="/dashboard/" data-dash>أضف ←</a></div>
-    <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>طلبك قيد المراجعة، ونراسلك على واتساب حين يُقبل لتربط رقمك. وشهرك المجاني يبدأ حين ترسل «ابدأ».</small></div><span class="soon">بعد القبول</span></div>
+    <div class="item lock"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><b>ربط رقم متجرك</b><small>طلبك قيد المراجعة، ونراسلك على واتساب حين يُقبل لتربط رقمك. وشهرك المجاني يبدأ حين تضغط «ابدأ» في لوحتك.</small></div><span class="soon">بعد القبول</span></div>
   </div>
   <a class="btn" href="/dashboard/" data-dash style="width:100%">افتح لوحة متجري</a>
   <p class="or">رابط فتح اللوحة صالح 10 دقائق. ولدخولها لاحقاً من أي جهاز: افتح hawel.om/join/?login</p>
@@ -360,7 +350,7 @@ function verify() {
   poller = setInterval(() => {
     call({ op: 'poll', w: W }).then((d) => {
       if (!poller || !d.ok) return;
-      if (d.status === 'verified') { stop(); show('device'); }
+      if (d.status === 'verified') { stop(); enter(); }
       else if (d.status === 'expired') expired();
     });
   }, 2000);
@@ -369,27 +359,25 @@ function tick() { secs--; if (secs <= 0) { expired(); return; } $('#vTimer').tex
 function expired() { stop(); $('#vWait').hidden = true; $('#vExp').hidden = false; }
 $('#vNew').onclick = () => { show(LAST.form.closest('.screen').id.slice(2)); start(LAST.body, LAST.form, LAST.errEl); };
 
-document.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
-  const personal = b.dataset.days === '10';
-  document.querySelectorAll('.choice').forEach((x) => x.disabled = true);
-  $('#dErr').textContent = '';
-  call({ op: 'finish', w: W, personal }).then((d) => {
-    document.querySelectorAll('.choice').forEach((x) => x.disabled = false);
+// بعد التحقق تُفتح اللوحة مباشرة وتبقى مفتوحة على هذا الجهاز حتى «خروج» (قرار إبراهيم 12/12/2026): لا سؤال عن الجهاز.
+function enter() {
+  $('#vWait').hidden = false; $('#vTimer').textContent = '';
+  call({ op: 'finish', w: W, personal: true }).then((d) => {
     if (d.pending || d.declined) {
       $('#pH').textContent = d.declined ? 'نعتذر' : (MODE === 'login' ? 'طلبك ما زال قيد المراجعة' : 'استلمنا طلب متجرك' + (NAME ? ' «' + NAME + '»' : ''));
       if (d.declined) $('#pP').textContent = 'لم يُقبل متجرك في هذه المرحلة. شكراً لاهتمامك بنظام حوّل.';
       show('pending'); return;
     }
-    if (!d.ok || !d.t) { $('#dErr').textContent = d.err || 'لم يكتمل الدخول. حاول مرة أخرى.'; return; }
+    if (!d.ok || !d.t) { $('#vWait').hidden = true; $('#vExp').hidden = false; $('#vExp').firstChild.textContent = (d.err || 'لم يكتمل الدخول.') + ' '; return; }
     T = d.t;
     const dash = '/dashboard/#t=' + T;
     if (MODE === 'login') { location.href = dash; return; }
     document.querySelectorAll('[data-dash]').forEach((a) => a.href = dash);
     $('#wName').textContent = NAME;
-    $('#wSess').textContent = personal ? '· تبقى داخلاً 10 أيام' : '· تُغلق بعد 12 ساعة';
+    $('#wSess').textContent = '· تبقى داخلاً حتى تضغط «خروج»';
     show('welcome');
   });
-});
+}
 
 $('#wfrm').addEventListener('submit', (e) => {
   e.preventDefault();

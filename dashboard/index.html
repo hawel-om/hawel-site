@@ -185,7 +185,7 @@ button,input,textarea{font:inherit;color:inherit}
     <button class="btn ghost" id="bOut" type="button">خروج</button>
   </header>
   <main class="wrap">
-    <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم أرسل «ابدأ» إلى رقم نظام حوّل حين تجهز، ومن يومها يبدأ شهرك المجاني.</span></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a></div>
+    <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم اضغط «ابدأ» هنا حين تجهز، ومن يومها يبدأ شهرك المجاني.</span></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a><button class="btn" id="lbGo" type="button" hidden>ابدأ</button></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
       <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
@@ -494,11 +494,27 @@ function linkCheck() {
       var show = !!(d && d.ok && (d.linked === false || d.silent));
       if (show && d.pending) { el('lbH').textContent = 'طلب متجرك قيد المراجعة'; el('lbP').textContent = 'سنراسلك على واتساب حين يُقبل لتربط رقم متجرك. وفي الأثناء جهّز سلعك ومعلوماتك هنا.'; el('lbA').style.display = 'none'; }
       else if (show && d.declined) { el('lbH').textContent = 'لم يُقبل متجرك في هذه المرحلة'; el('lbP').textContent = ''; el('lbA').style.display = 'none'; }
-      else if (show && d.silent) { el('lbH').textContent = 'رقم متجرك مربوط، والنظام صامت مع زبائنك'; el('lbP').textContent = 'حين تجهز سلعك، أرسل «ابدأ» إلى رقم نظام حوّل، فيبدأ الرد على زبائنك ويبدأ شهرك المجاني.'; el('lbA').textContent = 'أرسل «ابدأ»'; el('lbA').href = 'https://wa.me/96892944294?text=%D8%A7%D8%A8%D8%AF%D8%A3'; el('lbA').target = '_blank'; }
+      else if (show && d.silent) { el('lbH').textContent = 'رقم متجرك مربوط، والنظام صامت مع زبائنك'; el('lbP').textContent = 'حين تجهز سلعك ومعلومات متجرك، اضغط «ابدأ»، فيبدأ الرد على زبائنك ويبدأ شهرك المجاني.'; el('lbA').style.display = 'none'; el('lbGo').hidden = false; }
       el('linkBar').classList.toggle('hide', !show);
     })
     .catch(function () {});
 }
+// زر «ابدأ» (قرار إبراهيم 12/12/2026): بدل إرسال «ابدأ» في واتساب. ضغطة أولى تطلب التأكيد، والثانية تشغّل الرد.
+var GOARM = false;
+el('lbGo').addEventListener('click', function () {
+  var b = el('lbGo');
+  if (!GOARM) { GOARM = true; b.textContent = 'تأكيد: ابدأ الرد على زبائني'; el('lbP').textContent = 'بعد الضغط يرد نظام حوّل على كل من يراسل رقم متجرك، ويبدأ شهرك المجاني اليوم.'; setTimeout(function () { if (GOARM && !b.disabled) { GOARM = false; b.textContent = 'ابدأ'; } }, 8000); return; }
+  b.disabled = true; b.textContent = 'جارٍ التشغيل…';
+  fetch('https://shoogp.app.n8n.cloud/webhook/hawel-onboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'go', tok: S }) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, err: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
+    .then(function (d) {
+      GOARM = false; b.disabled = false; b.textContent = 'ابدأ';
+      if (!d || !d.ok) { if (d && d.login) { needLink('انتهت الجلسة'); return; } toast((d && d.err) || 'لم يبدأ. حاول مرة أخرى.', true); return; }
+      el('linkBar').classList.add('hide'); LINKED = true;
+      toast('بدأ نظام حوّل الرد على زبائنك ✅ ومن اليوم يبدأ شهرك المجاني.');
+    });
+});
 // SZ: خيارات السلعة المفتوحة في النافذة (ما يختلف سعره: حجم، وزن، طول، مقاس). row: اسم صفها في الجدول إن كانت محفوظة.
 var SZ = [];
 function v0(x) { return x === '' || x == null ? '' : x; }
