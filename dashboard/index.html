@@ -74,6 +74,10 @@ button,input,textarea{font:inherit;color:inherit}
 .dz li i{font-style:normal;color:#4A4F55;white-space:nowrap}
 .zrow{border:1px solid #E4E7E2;border-radius:16px;padding:10px 12px 4px;margin-bottom:10px;background:#FAFBF9}
 .zrow .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
+.zgen{margin:18px -4px 4px;padding:16px 14px 6px;border-top:2px solid #E4E7E2;background:#F3F7F2;border-radius:16px}
+.zgen h3{margin:0 0 2px;font-size:1rem;color:#1E2A22}
+.zpk{border:1px solid #E4E7E2;border-radius:16px;padding:10px 12px 4px;margin-bottom:10px;background:#fff}
+.zpk .zh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:#4A4F55;margin-bottom:4px}
 .zfree{display:flex;align-items:center;gap:6px;font-size:.85rem;margin:-4px 0 8px}
 .ship{display:block;margin-top:8px;border:1px dashed #BFD9C8;border-radius:12px;padding:8px 10px;background:#F6FBF8;font-size:.86rem;color:#1F2327}
 .ship b{display:block;color:#128C4B;margin-bottom:4px}
@@ -323,13 +327,17 @@ button,input,textarea{font:inherit;color:inherit}
     <h2>ولايات التوصيل</h2>
     <p class="ihint">لكل ولاية: الرسوم بالريال (أو «مجاني») ومدة التوصيل إليها، والدفع عند الاستلام متاح في كل ولاية تضيفها، وتستطيع إيقافه لولاية معيّنة. المدة اختيارية: اكتبها تقريبية إن كنت تعرفها، مثل: 2–3 أيام، فيذكرها المساعد للزبون كما كتبتها. وإن تركتها فارغة لا يذكر المساعد مدة، ويحيل سؤال الزبون عنها إليك.</p>
     <div id="zRows"></div>
-    <div class="bar" style="margin-bottom:14px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
-    <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
-    <div class="zrow"><div class="zh"><span>الاستلام من المحل</span></div>
-      <p class="ihint" style="margin:4px 0 8px">من يستلم من المحل يقدر دائماً يدفع فيه عند الاستلام.</p>
-      <label class="f"><span>مدة حجز الطلب حتى يأتي الزبون</span><input id="zPkD" maxlength="30" placeholder="مثل: يومان. إن تركته فارغاً فهي 24 ساعة"></label>
+    <div class="bar" style="margin-bottom:6px"><button class="btn line" id="bZAdd" type="button">+ أضف ولاية</button></div>
+    <div class="zgen">
+      <h3>إعدادات عامة للمتجر</h3>
+      <p class="ihint" style="margin:0 0 12px">تُطبَّق على كل الطلبات، لا على ولاية واحدة.</p>
+      <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
+      <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
+      <div class="zpk"><div class="zh"><span>الاستلام من المحل</span></div>
+        <p class="ihint" style="margin:4px 0 8px">من يستلم من المحل يقدر دائماً يدفع فيه عند الاستلام.</p>
+        <label class="f"><span>مدة حجز الطلب حتى يأتي الزبون</span><input id="zPkD" maxlength="30" placeholder="مثل: يومان. إن تركته فارغاً فهي 24 ساعة"></label>
+      </div>
     </div>
-    <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
     <datalist id="wilayat"></datalist>
     <div class="acts">
       <button class="btn" id="bZSave" type="submit">حفظ</button>
