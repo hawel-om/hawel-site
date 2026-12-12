@@ -49,6 +49,7 @@ button,input,textarea{font:inherit;color:inherit}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px 24px;max-height:92vh;overflow:auto}
 .sheet h2{margin:0 0 14px;font-size:1.15rem}
 .f{display:block;margin-bottom:12px}
+.szh{margin:-4px 0 12px;font-size:.8rem;line-height:1.6;color:#6B7178}.szh b{color:#4A4F55;font-weight:600}
 .f span{display:block;font-size:.82rem;color:#4A4F55;margin-bottom:4px}
 .f input,.f textarea,.f select{width:100%;min-height:46px;border:1px solid #C9CED3;border-radius:14px;padding:10px 14px;background:#fff}
 .f select{font:inherit;color:#1F2327}
@@ -533,10 +534,13 @@ function drawSizes() {
     h += '<div class="sz">' + (multi ? '<div class="szhd"><b>الخيار ' + (k + 1) + '</b><button type="button" class="szx" data-x="' + k + '">حذف هذا الخيار</button></div>' : '')
       + '<div class="row2"><label class="f"><span>' + (multi ? 'الخيار (حجم، وزن، طول، مقاس)' : 'الوحدة') + '</span><input class="zU" maxlength="40" placeholder="' + (multi ? 'ربع تولة، علبة كيلو، 3 أمتار…' : 'قطعة، علبة، كيلو…') + '" value="' + esc(z.unit) + '"></label>'
       + '<label class="f"><span>السعر (ر.ع)</span><input class="zP" inputmode="decimal" placeholder="مثل 3.5" value="' + esc(v0(z.price)) + '"></label></div>'
+      + (multi ? '<p class="szh"><b>الخيار:</b> ما يميّز هذا الخيار ويغيّر سعره، مثل «علبة نصف كيلو» أو «علبة كيلو». الألوان لا تُكتب هنا.</p>' : '')
       + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input class="zQ" inputmode="numeric" placeholder="بلا متابعة" value="' + esc(v0(z.qty)) + '"></label>'
       + '<label class="f"><span>أقل سعر للمكاسرة (اختياري)</span><input class="zM" inputmode="decimal" placeholder="بلا تخفيض" value="' + esc(v0(z.min)) + '"></label></div>'
+      + '<p class="szh"><b>الكمية:</b> كم عندك الآن' + (multi ? ' من هذا الخيار' : '') + '. تنقص وحدها مع كل بيع، وننبّهك حين تقل. اتركها فارغة إن لم ترد متابعتها.</p>'
       + '<div class="row2"><label class="f"><span>سعر الجملة: من كم (اختياري)</span><input class="zBQ" inputmode="numeric" placeholder="مثل 10" value="' + esc(v0(z.bq)) + '"></label>'
-      + '<label class="f"><span>سعر الوحدة عندها (ر.ع)</span><input class="zBP" inputmode="decimal" placeholder="بلا سعر جملة" value="' + esc(v0(z.bp)) + '"></label></div>'
+      + '<label class="f"><span>سعر الحبة في الجملة (ر.ع)</span><input class="zBP" inputmode="decimal" placeholder="بلا سعر جملة" value="' + esc(v0(z.bp)) + '"></label></div>'
+      + '<p class="szh"><b>سعر الجملة:</b> مثلاً «من 10» و«6»: من يطلب 10 أو أكثر يدفع 6 ر.ع لكل واحدة بدل السعر العادي.</p>'
       + '<label class="sw"><input type="checkbox" class="zA"' + (z.avail ? ' checked' : '') + '><span>متوفر الآن</span></label></div>';
   }
   el('szList').innerHTML = h;
