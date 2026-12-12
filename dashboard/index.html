@@ -332,7 +332,14 @@ button,input,textarea{font:inherit;color:inherit}
       <h3>إعدادات عامة للمتجر</h3>
       <p class="ihint" style="margin:0 0 12px">تُطبَّق على كل الطلبات، لا على ولاية واحدة.</p>
       <label class="f"><span>توصيل مجاني للطلبات فوق (ر.ع) — اختياري</span><input id="zFree" inputmode="decimal" placeholder="مثل 30، واتركه فارغاً إن لم يكن عندك عرض"></label>
-      <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option></select></label>
+      <label class="f"><span>الولايات غير المذكورة في الجدول</span><select id="zOther"><option value="ask">اسألني عنها (يحيل المساعد السؤال إليك)</option><option value="no">لا يوجد توصيل إليها (يعتذر المساعد ويعرض الاستلام من المحل)</option><option value="flat">نوصل إليها برسوم موحدة</option></select></label>
+      <div class="zpk" id="zFlat" style="display:none"><div class="zh"><span>رسوم موحدة لباقي الولايات</span></div>
+        <p class="ihint" style="margin:4px 0 8px">لكل ولاية غير مكتوبة في القائمة أعلاه ولا محافظتها. الولاية المكتوبة تبقى برسومها.</p>
+        <div class="row2"><label class="f"><span>الرسوم (ر.ع)</span><input id="zRF" inputmode="decimal" placeholder="مثل 3"></label>
+        <label class="f"><span>مدة التوصيل (اختياري)</span><input id="zRD" maxlength="30" placeholder="تقريبية: 2–3 أيام…"></label></div>
+        <label class="zfree"><input type="checkbox" id="zRFr"> توصيل مجاني لباقي الولايات</label>
+        <label class="zfree"><input type="checkbox" id="zRC"> الدفع عند الاستلام متاح لباقي الولايات</label>
+      </div>
       <div class="zpk"><div class="zh"><span>الاستلام من المحل</span></div>
         <p class="ihint" style="margin:4px 0 8px">من يستلم من المحل يقدر دائماً يدفع فيه عند الاستلام.</p>
         <label class="f"><span>مدة حجز الطلب حتى يأتي الزبون</span><input id="zPkD" maxlength="30" placeholder="مثل: يومان. إن تركته فارغاً فهي 24 ساعة"></label>
@@ -764,7 +771,7 @@ document.querySelectorAll('input[name=bulkM]').forEach(function (r) {
   });
 });
 // جدول التوصيل: قسم «جدول التوصيل» في معلومات المتجر، سطر لكل ولاية «الولاية | الرسوم | المدة». المحرّك يقرؤه للرد وللإيصال، ولا يظهر في قائمة الأقسام.
-var DZNAME = 'جدول التوصيل', DZROW = null, ZR = [];
+var DZNAME = 'جدول التوصيل', DZROW = null, ZR = [], RESTN = 'باقي الولايات';
 var WILAYAT = ['مسقط','مطرح','بوشر','السيب','العامرات','قريات','صلالة','طاقة','مرباط','رخيوت','ثمريت','ضلكوت','المزيونة','مقشن','شليم وجزر الحلانيات','سدح','خصب','دبا','بخا','مدحاء','البريمي','محضة','السنينة','نزوى','بهلاء','منح','الحمراء','أدم','إزكي','سمائل','بدبد','الجبل الأخضر','صحار','شناص','لوى','صحم','الخابورة','السويق','الرستاق','العوابي','نخل','وادي المعاول','بركاء','المصنعة','صور','الكامل والوافي','جعلان بني بو حسن','جعلان بني بو علي','مصيرة','إبراء','المضيبي','بدية','القابل','وادي بني خالد','دماء والطائيين','سناو','عبري','ينقل','ضنك','هيماء','محوت','الدقم','الجازر'];
 el('wilayat').innerHTML = WILAYAT.map(function (w) { return '<option value="' + esc(w) + '">'; }).join('');
 function isDz(x) { return String(x.name || '').trim() === DZNAME; }
@@ -778,6 +785,8 @@ function parseDz(t) {
     if (/^مجاني\s*فوق/.test(String(p[0] || '').trim())) { var fo = parseFloat(latn(p[1] || String(p[0]).replace(/^مجاني\s*فوق/, '')).replace(/[^\d.]/g, '')); if (fo > 0) out.freeOver = fo; return; }
     var area = String(p[0] || '').trim(), fs = String(p[1] || ''), free = /مجان/.test(fs), fee = parseFloat(latn(fs).replace(/[^\d.]/g, ''));
     if (!area || /^(الولاية|المنطقة)$/.test(area) || (!free && isNaN(fee))) return;
+    // «باقي الولايات» (قرار 12/12/2026): رسوم موحدة للولايات غير المكتوبة، لا ولاية. الدفع عند الاستلام فيه متوقف إلا إن كُتب «عند الاستلام».
+    if (nkey(area) === nkey(RESTN)) { var rs = p.slice(2).map(function (x) { return String(x).trim(); }); out.rest = { fee: free ? '' : String(fee), free: free, cod: rs.some(function (x) { return /^عند\s*الاستلام$/.test(x); }), dur: rs.filter(function (x) { return x && !/^(بلا\s*(ال)?دفع\s*)?عند\s*الاستلام$/.test(x); }).join(' ') }; return; }
     // الدفع عند الاستلام متاح تلقائياً (قرار 10/12/2026) إلا إن كان في السطر «بلا دفع عند الاستلام». و«عند الاستلام» القديم يُقرأ ويُهمل.
     var rest = p.slice(2).map(function (x) { return String(x).trim(); }), cod = !rest.some(function (x) { return /^بلا\s*(ال)?دفع\s*عند\s*الاستلام$/.test(x); });
     out.push({ area: area, fee: free ? '' : String(fee), free: free, dur: rest.filter(function (x) { return x && !/^(بلا\s*(ال)?دفع\s*)?عند\s*الاستلام$/.test(x); }).join(' '), cod: cod });
@@ -787,15 +796,14 @@ function parseDz(t) {
 function drawDz() {
   var z = parseDz(DZROW ? DZROW.content : '');
   el('dzList').innerHTML = z.length ? z.map(function (x) { return '<li><b>' + esc(x.area) + '</b><i>' + (x.free ? 'مجاني' : esc(x.fee) + ' ر.ع') + (x.dur ? ' · ' + esc(x.dur) : '') + (x.cod ? '' : ' · بلا دفع عند الاستلام') + '</i></li>'; }).join('') : '<li><span>لم تضف ولايات بعد، فلا يذكر المساعد رسوم توصيل.</span></li>';
-  if (z.length && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
-  el('bDz').textContent = z.length ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
-  el('dzSum').textContent = sumDz(z);
-  var co = carParse(), cx = Object.keys(co.by).length;
-  if (z.length) el('dzList').innerHTML += '<li><b>من يوصل</b><i>' + esc(co.def || 'مندوب المتجر') + (cx ? ' · وتختلف في ' + (cx === 1 ? 'ولاية واحدة' : cx + ' ولايات') : '') + '</i></li>';
+  if (z.rest) el('dzList').innerHTML = (z.length ? el('dzList').innerHTML : '') + '<li><b>باقي الولايات</b><i>' + (z.rest.free ? 'مجاني' : esc(z.rest.fee) + ' ر.ع') + (z.rest.dur ? ' · ' + esc(z.rest.dur) : '') + (z.rest.cod ? '' : ' · بلا دفع عند الاستلام') + '</i></li>';
+  if ((z.length || z.rest) && z.freeOver) el('dzList').innerHTML += '<li><b>عرض</b><i>مجاني للطلبات فوق ' + esc(String(z.freeOver)) + ' ر.ع</i></li>';
+  el('bDz').textContent = z.length || z.rest ? 'تعديل ولايات التوصيل' : 'أضف ولايات التوصيل';
+  el('dzSum').textContent = z.rest && !z.length ? 'كل الولايات: ' + (z.rest.free ? 'مجاناً' : z.rest.fee + ' ر.ع') : sumDz(z) + (z.rest ? ' · وباقي الولايات ' + (z.rest.free ? 'مجاناً' : z.rest.fee + ' ر.ع') : '');
   var pk = pkVal();
   el('dzList').innerHTML += '<li><b>الاستلام من المحل</b><i>' + 'الدفع في المحل عند الاستلام · محجوز ' + esc(pk) + '</i></li>';
-  el('dzOther').textContent = otherNo() ? 'الولاية غير المكتوبة هنا لا توصيل إليها: يعتذر المساعد للزبون ويعرض الاستلام من المحل.' : 'الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.';
-  if (!('dlvSet' in SETOPEN)) setShut(el('dlvSet'), z.length > 0);
+  el('dzOther').textContent = z.rest ? 'الولاية غير المكتوبة هنا تأخذ الرسوم الموحدة لباقي الولايات.' : otherNo() ? 'الولاية غير المكتوبة هنا لا توصيل إليها: يعتذر المساعد للزبون ويعرض الاستلام من المحل.' : 'الولاية غير المكتوبة هنا يحيل المساعد سؤال توصيلها إليك.';
+  if (!('dlvSet' in SETOPEN)) setShut(el('dlvSet'), z.length > 0 || !!z.rest);
 }
 // «إعداد: الولايات غير المذكورة» = «لا توصيل»؛ غيابه = «اسألني عنها» (الإحالة).
 var OTHSET = 'إعداد: الولايات غير المذكورة';
@@ -834,14 +842,19 @@ function drawZ() {
 el('bDz').addEventListener('click', function () {
   ZR = parseDz(DZROW ? DZROW.content : '');
   el('zFree').value = ZR.freeOver ? String(ZR.freeOver) : '';
-  el('zOther').value = otherNo() ? 'no' : 'ask';
+  el('zOther').value = ZR.rest ? 'flat' : otherNo() ? 'no' : 'ask';
+  var rz = ZR.rest || { fee: '', free: false, dur: '', cod: false };
+  el('zRF').value = rz.fee; el('zRF').disabled = rz.free; el('zRFr').checked = rz.free; el('zRD').value = rz.dur; el('zRC').checked = rz.cod; zFlatShow();
   var pk0 = pkVal(); el('zPkD').value = pk0 !== '24 ساعة' ? pk0 : '';
-  if (!ZR.length) ZR = [{ area: '', fee: '', free: false, dur: '', cod: true, car: '' }];
+  if (!ZR.length && !ZR.rest) ZR = [{ area: '', fee: '', free: false, dur: '', cod: true, car: '' }];
   drawZ(); el('zVeil').className = 'veil on';
 });
 el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: true, car: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
 el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
 el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) { f.value = f.dataset.prev; } } });
+function zFlatShow() { el('zFlat').style.display = el('zOther').value === 'flat' ? '' : 'none'; }
+el('zOther').addEventListener('change', zFlatShow);
+el('zRFr').addEventListener('change', function () { var f = el('zRF'); f.disabled = el('zRFr').checked; if (el('zRFr').checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) f.value = f.dataset.prev; });
 el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
 el('zVeil').addEventListener('click', function (e) { if (e.target === el('zVeil')) el('zVeil').className = 'veil'; });
 el('zfrm').addEventListener('submit', function (e) {
@@ -851,11 +864,18 @@ el('zfrm').addEventListener('submit', function (e) {
     z = rows[i];
     if (!z.area) { toast('اكتب اسم الولاية في السطر ' + (i + 1) + '.', true); return; }
     if (/[|｜\n]/.test(z.area + z.dur)) { toast('لا تستعمل الرمز | في الأسماء.', true); return; }
+    if (nkey(z.area) === nkey(RESTN)) { toast('«' + RESTN + '» ليست ولاية: اختر «نوصل إليها برسوم موحدة» في الإعدادات العامة.', true); return; }
     if (seen[nkey(z.area)]) { toast('الولاية «' + z.area + '» مكررة.', true); return; } seen[nkey(z.area)] = 1;
     f = parseFloat(latn(z.fee));
     if (!z.free && !(f > 0)) { toast('اكتب رسوم «' + z.area + '» أو اختر «توصيل مجاني».', true); return; }
     if (/عند\s*الاستلام/.test(z.dur)) { toast('اكتب في المدة مدة التوصيل فقط، مثل: يومان.', true); return; }
     lines.push(z.area + ' | ' + (z.free ? 'مجاني' : String(Math.round(f * 1000) / 1000)) + (z.dur ? ' | ' + z.dur : '') + (z.cod ? '' : ' | بلا دفع عند الاستلام'));
+  }
+  if (el('zOther').value === 'flat') {
+    var rFree = el('zRFr').checked, rf = parseFloat(latn(el('zRF').value)), rd = String(el('zRD').value || '').trim();
+    if (!rFree && !(rf > 0)) { toast('اكتب الرسوم الموحدة لباقي الولايات، أو اختر «توصيل مجاني لباقي الولايات».', true); return; }
+    if (/[|｜\n]/.test(rd) || /عند\s*الاستلام/.test(rd)) { toast('اكتب في مدة باقي الولايات مدة التوصيل فقط، مثل: يومان.', true); return; }
+    lines.push(RESTN + ' | ' + (rFree ? 'مجاني' : String(Math.round(rf * 1000) / 1000)) + (rd ? ' | ' + rd : '') + (el('zRC').checked ? ' | عند الاستلام' : ' | بلا دفع عند الاستلام'));
   }
   var fov = String(el('zFree').value || '').trim(), fon = parseFloat(latn(fov));
   if (fov && !(fon > 0)) { toast('اكتب مبلغ التوصيل المجاني رقماً، أو اتركه فارغاً.', true); return; }
