@@ -841,7 +841,7 @@ el('bDz').addEventListener('click', function () {
 });
 el('bZAdd').addEventListener('click', function () { readZ(); if (ZR.length >= 70) return; ZR.push({ area: '', fee: '', free: false, dur: '', cod: true, car: '' }); drawZ(); var a = document.querySelectorAll('#zRows .zA'); a[a.length - 1].focus(); });
 el('zRows').addEventListener('click', function (e) { var b = e.target.closest('.szx'); if (!b) return; readZ(); ZR.splice(Number(b.getAttribute('data-i')), 1); drawZ(); });
-el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) f.value = ''; } });
+el('zRows').addEventListener('change', function (e) { if (e.target.classList.contains('zFr')) { var f = e.target.closest('.zrow').querySelector('.zF'); f.disabled = e.target.checked; if (e.target.checked) { if (f.value.trim()) f.dataset.prev = f.value; f.value = ''; } else if (!f.value.trim() && f.dataset.prev) { f.value = f.dataset.prev; } } });
 el('bZCancel').addEventListener('click', function () { el('zVeil').className = 'veil'; });
 el('zVeil').addEventListener('click', function (e) { if (e.target === el('zVeil')) el('zVeil').className = 'veil'; });
 el('zfrm').addEventListener('submit', function (e) {
