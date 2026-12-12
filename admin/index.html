@@ -84,6 +84,17 @@ a{color:#128C4B}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:#1F2327;color:#fff;padding:10px 18px;border-radius:999px;font-size:.88rem;transition:transform .25s,opacity .25s;z-index:30;opacity:0}
 .toast.on{transform:translateX(-50%);opacity:1}
 @media(max-width:480px){.top small{display:none}.top b{font-size:.95rem}}
+.seat{display:flex;align-items:center;gap:10px;font-size:.85rem;color:#4A4F55;margin-bottom:10px}.seat .mt{flex:1;height:6px;border-radius:6px;background:#EEF0EC;overflow:hidden}.seat .mt i{display:block;height:100%;background:#25D366}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.stg{position:relative;text-align:start;background:#fff;border:1.5px solid #E4E7E2;border-radius:18px;padding:10px 12px;cursor:pointer}
+.stg b{display:block;font-size:1.45rem;font-weight:800;line-height:1.2}.stg span{font-size:.78rem;color:#5d646b;display:block}
+.stg i{position:absolute;top:10px;left:12px;font-style:normal;font-size:.7rem;color:#AEB4BA}
+.stg.on{border-color:#4A4F55;background:#4A4F55;color:#fff}.stg.on span,.stg.on i{color:#D5D9DD}
+.stg.hot b{color:#B26B00}.stg.on.hot b{color:#FFD27A}
+@media(max-width:620px){.stages{grid-template-columns:repeat(2,1fr)}}
+.tag.wait{background:#FFE9C7;color:#8A4B00}
+.btn.red{background:#fff;color:#B3261E;border:1px solid #E7B7B3}
+.btn.red.arm{background:#B3261E;color:#fff}
 .wl{background:#fff;border:1px solid #E4E7E2;border-radius:16px;padding:10px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
 .wl b{flex:1;font-weight:600}
 </style>
@@ -119,20 +130,15 @@ a{color:#128C4B}
 
 <!-- القائمة -->
 <main id="vList" class="wrap hide">
-  <div class="tiles">
-    <div class="tile"><b id="kSeats">–</b><span>المقاعد الأولى</span><div class="mt"><i id="kSeatsBar" style="width:0"></i></div></div>
-    <div class="tile"><b id="kPre">–</b><span>قيد التجهيز</span></div>
-    <div class="tile"><b id="kReady">–</b><span>جاهز للربط</span></div>
-    <div class="tile"><b id="kWait">–</b><span>قائمة الانتظار</span></div>
+  <div class="seat"><span>المقاعد الأولى <b id="kSeats">–</b></span><div class="mt"><i id="kSeatsBar" style="width:0"></i></div></div>
+  <div class="stages" id="stages">
+    <button class="stg on" type="button" data-f="wait"><i>1</i><b id="kWaitOk">–</b><span>بانتظار قبولك</span></button>
+    <button class="stg" type="button" data-f="accepted"><i>2</i><b id="kAcc">–</b><span>مقبول، لم يربط رقمه</span></button>
+    <button class="stg" type="button" data-f="silent"><i>3</i><b id="kSil">–</b><span>مربوط، لم يضغط «ابدأ»</span></button>
+    <button class="stg" type="button" data-f="live"><i>4</i><b id="kLive">–</b><span>يعمل</span></button>
+    <button class="stg" type="button" data-f="queue"><b id="kWait">–</b><span>قائمة الانتظار</span></button>
   </div>
-  <div class="bar">
-    <input id="q" type="search" placeholder="ابحث باسم المتجر أو الرقم أو النشاط">
-    <div class="chips">
-      <button class="chip on" data-f="pre" type="button">قيد التجهيز</button>
-      <button class="chip" data-f="live" type="button">نشطة</button>
-      <button class="chip" data-f="wait" type="button">الانتظار</button>
-    </div>
-  </div>
+  <div class="bar"><input id="q" type="search" placeholder="ابحث باسم المتجر أو الرقم أو النشاط"></div>
   <div id="list"></div>
   <p class="muted" id="lNote"></p>
 </main>
@@ -159,7 +165,7 @@ a{color:#128C4B}
 var API = 'https://shoogp.app.n8n.cloud/webhook/hw-admin-7e3d91c0b5a24f68/api';
 var JOIN = 'https://shoogp.app.n8n.cloud/webhook/hw-join-5c81e2f7a9d34b60/api';
 var HAWEL = '96892944294';
-var S = '', DATA = null, F = 'pre', CUR = null, W = '', PT = 0, QUEUE = [], QT = 0, IMGS = {};
+var S = '', DATA = null, F = 'wait', ARM = '', CUR = null, W = '', PT = 0, QUEUE = [], QT = 0, IMGS = {};
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function keep(v) { try { if (v) localStorage.setItem('hw_a', v); else localStorage.removeItem('hw_a'); } catch (e) {} }
@@ -230,50 +236,61 @@ function load() {
     DATA = d; render(); fillQueue();
   });
 }
+// مراحل الانضمام (قرار إبراهيم 12/12/2026): بانتظار القبول ← مقبول لم يربط ← مربوط صامت ← يعمل.
+var STG = { wait: 'بانتظار قبولك', accepted: 'مقبول · لم يربط رقمه', silent: 'مربوط · لم يضغط «ابدأ»', live: 'يعمل' };
+function addMonth(d) { var a = String(d || '').split('-'); if (a.length !== 3) return ''; var x = new Date(+a[0], +a[1] - 1 + 1, +a[2]); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 function render() {
   if (!DATA) return;
-  var st = DATA.stores, pre = st.filter(function (s) { return s.pre; });
+  var st = DATA.stores, n = function (k) { return st.filter(function (s) { return s.stage === k; }).length; };
   el('kSeats').textContent = DATA.seats.used + ' / ' + DATA.seats.limit;
   el('kSeatsBar').style.width = Math.min(100, DATA.seats.used / DATA.seats.limit * 100) + '%';
-  el('kPre').textContent = pre.length;
-  el('kReady').textContent = pre.filter(function (s) { return ready(s.c); }).length;
-  el('kWait').textContent = DATA.wait.length;
+  el('kWaitOk').textContent = n('wait'); el('kAcc').textContent = n('accepted'); el('kSil').textContent = n('silent'); el('kLive').textContent = n('live'); el('kWait').textContent = DATA.wait.length;
+  document.querySelectorAll('.stg').forEach(function (b) { b.classList.toggle('on', b.dataset.f === F); });
+  document.querySelector('.stg[data-f=wait]').classList.toggle('hot', n('wait') > 0);
   var q = el('q').value.trim(), h = '';
-  if (F === 'wait') {
+  if (F === 'queue') {
     DATA.wait.forEach(function (w, i) {
       if (q && (w.store + w.phone).indexOf(q) < 0) return;
       h += '<div class="wl"><span class="tag off">' + (i + 1) + '</span><b>' + esc(w.store) + '</b><span class="muted">' + ago(w.ts) + '</span><a class="btn line" href="https://wa.me/' + esc(w.phone) + '" target="_blank" rel="noopener">' + esc(local(w.phone)) + '</a></div>';
     });
     el('list').innerHTML = h || '<p class="muted">لا أحد في قائمة الانتظار.</p>'; el('lNote').textContent = ''; return;
   }
-  var rows = st.filter(function (s) { return F === 'pre' ? s.pre : !s.pre; });
-  rows.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  var rows = st.filter(function (s) { return s.stage === F; });
+  rows.sort(function (a, b) { return (b.date || b.started || '').localeCompare(a.date || a.started || ''); });
   rows.forEach(function (s) {
     if (q && (s.name + ' ' + s.owner + ' ' + s.act + ' ' + s.gov + ' ' + s.ig).indexOf(q) < 0) return;
     var c = s.c, pct = c && c.it ? Math.round(c.i / c.it * 100) : 0;
-    var tag = s.pre ? (ready(c) ? '<span class="tag">جاهز للربط</span>' : '<span class="tag pre">' + esc(s.status || 'تجهيز') + '</span>') : '<span class="tag">' + esc(s.status) + '</span>';
+    var tag = '<span class="tag' + (s.stage === 'wait' ? ' wait' : s.stage === 'live' ? '' : ' pre') + '">' + STG[s.stage] + '</span>';
     var sub = esc([s.act, s.gov].filter(Boolean).join(' · ') || String(s.note || '').slice(0, 90));
     var meta = '';
     if (s.date) meta += '<span>سجّل ' + fmtDate(s.date) + '</span>';
+    if (s.acceptedOn && s.stage !== 'wait') meta += '<span>قُبل ' + fmtDate(s.acceptedOn) + '</span>';
+    if (s.linked) meta += '<span>رُبط ' + fmtDate(s.linked) + '</span>';
+    if (s.started) meta += '<span>بدأ ' + fmtDate(s.started) + '</span><span><b>الشهر المجاني حتى ' + fmtDate(addMonth(s.started)) + '</b></span>';
     if (s.owner) meta += '<a href="https://wa.me/' + esc(s.owner) + '" target="_blank" rel="noopener">واتساب ' + esc(local(s.owner)) + '</a>';
     if (s.ig) { var ig = s.ig.replace(/^@/, ''); meta += '<a href="https://instagram.com/' + encodeURIComponent(ig) + '" target="_blank" rel="noopener" dir="ltr">@' + esc(ig) + '</a>'; }
     if (s.num) meta += '<span>رقم المتجر: ' + esc(s.num) + '</span>';
     var stats = c ? ('<span class="st ' + (c.g ? 'ok' : 'warn') + '"><b>' + c.g + '</b> سلعة</span>'
       + '<span class="st ' + (c.g && c.img === c.g ? 'ok' : '') + '"><b>' + c.img + '</b> بصورة</span>'
       + '<span class="st ' + (c.i === c.it && c.it ? 'ok' : 'warn') + '">المعلومات <b>' + c.i + '/' + c.it + '</b></span>'
+      + (s.stage === 'accepted' && ready(c) ? '<span class="st ok">جاهز للربط</span>' : '')
       + '<span class="st">' + ago(c.ts) + '</span>') : '<span class="st">' + (s.sheet ? 'جارٍ عدّ السلع…' : 'لا جدول') + '</span>';
+    var acts = '';
+    if (s.stage === 'wait' && s.owner) acts += '<button class="btn" type="button" data-dec="قبول" data-o="' + esc(s.owner) + '" data-n="' + esc(s.name) + '">قبول</button>'
+      + '<button class="btn red' + (ARM === s.owner ? ' arm' : '') + '" type="button" data-dec="اعتذار" data-o="' + esc(s.owner) + '" data-n="' + esc(s.name) + '">' + (ARM === s.owner ? 'اضغط مرة ثانية: اعتذار وحذف بياناته' : 'اعتذار') + '</button>';
+    if (s.sheet) acts += '<button class="btn line" type="button" data-open="' + esc(s.pnid) + '">افتح المتجر</button><a class="btn line" href="' + esc(s.sheet) + '" target="_blank" rel="noopener">الجدول</a>';
     h += '<div class="card"><div class="hd"><div class="nm"><b>' + esc(s.name) + '</b><span>' + sub + '</span></div>' + tag + '</div>'
       + '<div class="meta">' + meta + '</div><div class="stats">' + stats + '</div>'
       + (c ? '<div class="prog"><i style="width:' + pct + '%"></i></div>' : '')
-      + '<div class="acts">' + (s.sheet ? '<button class="btn" type="button" data-open="' + esc(s.pnid) + '">افتح المتجر</button><a class="btn line" href="' + esc(s.sheet) + '" target="_blank" rel="noopener">الجدول</a>' : '') + '</div></div>';
+      + '<div class="acts">' + acts + '</div></div>';
   });
-  el('list').innerHTML = h || '<p class="muted">لا متاجر هنا بعد.</p>';
-  el('lNote').textContent = F === 'pre' ? '«جاهز للربط»: فيه سلعة واحدة على الأقل، وكل أقسام معلوماته معبّأة.' : '';
+  el('list').innerHTML = h || '<p class="muted">لا متاجر في هذه المرحلة.</p>';
+  el('lNote').textContent = F === 'wait' ? 'القبول يفتح للتاجر لوحته ويرسل له على واتساب طريقة الدخول والربط. والاعتذار يرسل له رسالة اعتذار ويحذف بياناته.' : F === 'accepted' ? '«جاهز للربط»: فيه سلعة واحدة على الأقل، وكل أقسام معلوماته معبّأة.' : F === 'live' ? 'الشهر المجاني شهر من يوم ضغط «ابدأ».' : '';
 }
 // عدّ سلع المتاجر التي لا عدد لها، متجراً بعد متجر، حتى لا نتجاوز حد جداول جوجل.
 function fillQueue() {
   clearTimeout(QT);
-  QUEUE = DATA.stores.filter(function (s) { return s.pre && s.sheet && (!s.c || Date.now() - s.c.ts > 3600000); }).map(function (s) { return s.pnid; });
+  QUEUE = DATA.stores.filter(function (s) { return (s.pre || s.stage === 'silent') && s.sheet && (!s.c || Date.now() - s.c.ts > 3600000); }).map(function (s) { return s.pnid; });
   step();
 }
 function step() {
@@ -284,7 +301,21 @@ function step() {
     QT = setTimeout(step, 2500);
   });
 }
-document.querySelectorAll('.chip').forEach(function (b) { b.addEventListener('click', function () { document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); F = b.dataset.f; render(); }); });
+document.querySelectorAll('.stg').forEach(function (b) { b.addEventListener('click', function () { F = b.dataset.f; ARM = ''; render(); }); });
+// زرّا القبول والاعتذار: يعملان كرسالة «قبول/اعتذار ########» من رقمك. الاعتذار بضغطتين لأنه يحذف بيانات المتجر.
+var DECIDING = false;
+el('list').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-dec]'); if (!b || DECIDING) return;
+  var cmd = b.dataset.dec, o = b.dataset.o, nm = b.dataset.n;
+  if (cmd === 'اعتذار' && ARM !== o) { ARM = o; render(); return; }
+  ARM = ''; DECIDING = true; b.disabled = true; b.textContent = cmd === 'قبول' ? 'جارٍ القبول…' : 'جارٍ الاعتذار…';
+  call('decide', { cmd: cmd, owner: o }).then(function (d) {
+    DECIDING = false;
+    if (!d.ok) { toast(d.err || 'لم يُنفَّذ.'); render(); return; }
+    toast(cmd === 'قبول' ? 'قُبل «' + nm + '»، ووصلته رسالة الدخول والربط.' : 'أُرسل الاعتذار لـ«' + nm + '» وحُذفت بياناته.');
+    load();
+  });
+});
 el('q').addEventListener('input', render);
 el('list').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) openStore(b.dataset.open); });
 
