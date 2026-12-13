@@ -72,6 +72,9 @@
   .btn-green:hover{transform:translateY(-2px)}
   .btn-ghost{border:1px solid rgba(255,255,255,.22);color:#fff}
   .btn-ghost:hover{background:rgba(255,255,255,.06)}
+  .btn-in{background:#25D366;color:#08200f;font-weight:700;box-shadow:0 10px 30px -12px rgba(37,211,102,.7)}
+  .btn-in:hover{transform:translateY(-2px)}
+  .actions .br{flex-basis:100%;height:0}
   .btn svg{width:20px;height:20px}
   .btn-soon{font-family:inherit;background:transparent;border:1px solid rgba(37,211,102,.35);color:#aab0b6;cursor:not-allowed}
   .btn-soon .soon{font-size:.72rem;font-weight:700;line-height:1.6;background:#25D366;color:#08200f;padding:1px 9px;border-radius:999px}
@@ -220,7 +223,6 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="nav-in" href="/join/?login">دخول التاجر</a>
     <a class="nav-cta" href="https://wa.me/96892944294" target="_blank" rel="noopener">
       <svg width="16" height="16"><use href="#wa"/></svg> جرّب المتجر التجريبي
     </a>
@@ -242,7 +244,9 @@
         <h1>اجعل متجرك<br><em>لا ينام</em></h1>
         <p class="lead">نظام حوّل يرد على زبائن متجرك في واتساب، ويفحص إيصالات التحويل البنكي، ويرسل صور السلع، ليلاً ونهاراً، وأنت مرتاح.</p>
         <div class="actions">
+          <a class="btn btn-in" href="/join/?login">دخول التاجر</a>
           <a class="btn btn-join" href="/join/">سجّل متجرك <span class="new">الآن</span></a>
+          <span class="br" aria-hidden="true"></span>
           <a class="btn btn-ghost" href="#features">كيف يعمل؟</a>
         </div>
       </div>
