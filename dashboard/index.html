@@ -144,6 +144,10 @@ button,input,textarea{font:inherit;color:inherit}
 .qcard .qh i{font-style:normal;font-size:.78rem;color:#fff;flex:1}
 .qcard .qq{display:block;color:#1F2327;white-space:pre-line}
 .qcard .qr{display:block;font-size:.8rem;color:#5d646b;margin-top:6px}
+.qcard .qb{display:flex;gap:12px;align-items:flex-start}
+.qcard .qb>span:first-child{flex:1;min-width:0}
+.qcard .qth{flex:none;width:72px;height:72px;border-radius:12px;background:#EEF1EC center/cover no-repeat;border:1px solid #E4E7E2}
+.qcard .qs{display:block;font-size:.8rem;color:#5d646b;margin-top:4px;white-space:normal}
 .tag.wait{background:#FFF1D6;color:#7A4B00}
 .tag.low{background:#FFF1D6;color:#7A4B00}
 .tag.out{background:#FBE4E2;color:#8C1D18}
@@ -163,6 +167,7 @@ button,input,textarea{font:inherit;color:inherit}
 .qbox{border:1px solid #E4E7E2;border-radius:14px;padding:10px 14px;margin-bottom:10px;background:#F6F7F5}
 .qbox b{display:block;font-size:.78rem;font-weight:600;color:#5d646b;margin-bottom:2px}
 .qbox span{display:block;white-space:pre-line;font-size:.92rem}
+.qbox .qsub{font-size:.8rem;color:#5d646b;margin-top:6px;white-space:normal}
 .imgbox{margin:0 0 10px;border:1px solid #E4E7E2;border-radius:16px;background:#F6F7F5;min-height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .imgbox img{display:block;max-width:100%;max-height:300px;object-fit:contain}
 .imgbox span{font-size:.84rem;color:#5d646b;padding:18px}
@@ -1295,15 +1300,52 @@ el('bIDel').addEventListener('click', function () {
 var ASKS = [], QCUR = null;
 function phone(n) { n = String(n || ''); return n.indexOf('968') === 0 && n.length === 11 ? '+968 ' + n.slice(3, 7) + ' ' + n.slice(7) : '+' + n; }
 function ago(ts) { var m = Math.max(0, Math.round((Date.now() - ts) / 60000)); if (m < 1) return 'الآن'; if (m < 60) return 'قبل ' + m + ' د'; var h = Math.round(m / 60); return 'قبل ' + h + ' س'; }
+// سؤال بصورة (قرار 13/12/2026): المحرّك يكتبه «📷 [صورة من الزبون] نص» ثم وصف الصورة بين قوسين.
+// اللوحة تعرض نص الزبون وحده، وتحته سطراً صغيراً بما فهمه النظام من الصورة.
+function qParts(q) {
+  q = String(q || ''); if (q.indexOf('[صورة من الزبون]') < 0) return { main: q, look: '', txt: '' };
+  var ln = q.split('\n'), m = ln[0].replace('[صورة من الزبون]', '').replace(/\s+/g, ' ').trim(), look = '', txt = '', k;
+  for (k = 1; k < ln.length; k++) {
+    var x = ln[k].replace(/^\(/, '').replace(/\)$/, '');
+    if (x.indexOf('وصف السلعة في الصورة:') === 0) look = x.slice(21).trim();
+    else if (x.indexOf('النص الظاهر في الصورة:') === 0) txt = x.slice(22).trim();
+  }
+  return { main: m === '📷' ? '📷 أرسل صورة بلا تعليق' : m, look: look, txt: txt };
+}
+function qSub(q, cls) {
+  var p = qParts(q), h = '';
+  if (p.look) h += '<span class="' + cls + '">ما فهمه النظام من الصورة: ' + esc(p.look) + '</span>';
+  if (p.txt) h += '<span class="' + cls + '">النص المكتوب في الصورة: ' + esc(p.txt) + '</span>';
+  return h;
+}
+// صورة الزبون: تُجلب مرة واحدة لكل سؤال وتُحفظ في a.src، للبطاقة المرئية على الشاشة فقط ثم لنافذة السؤال.
+function askImg(i) {
+  var a = ASKS[i]; if (!a || !a.img) return Promise.resolve(null);
+  if (a.src) return Promise.resolve({ ok: true, src: a.src });
+  if (a.pending) return a.pending;
+  a.pending = call({ op: 'ask_img', tok: S, item: { to: a.to } }).then(function (d) { a.pending = null; if (d && d.ok && d.src) a.src = d.src; return d; });
+  return a.pending;
+}
+var QOBS = null;
+function loadThumbs() {
+  var ts = el('qList').querySelectorAll('.qth[data-ti]');
+  function go(t) { var i = Number(t.getAttribute('data-ti')); askImg(i).then(function (d) { if (d && d.ok && d.src) t.style.backgroundImage = 'url(' + d.src + ')'; }); }
+  if (QOBS) QOBS.disconnect();
+  if (!('IntersectionObserver' in window)) { ts.forEach(go); return; }
+  QOBS = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { QOBS.unobserve(e.target); go(e.target); } }); }, { rootMargin: '200px' });
+  ts.forEach(function (t) { QOBS.observe(t); });
+}
 function renderAsks() {
   var h = '', i, w = 0;
   for (i = 0; i < ASKS.length; i++) {
     var a = ASKS[i]; if (!a.answered) w++;
     h += '<button type="button" class="qcard" data-i="' + i + '"><span class="qh"><b dir="ltr">' + esc(phone(a.to)) + '</b><i>' + esc(ago(a.ts)) + '</i>'
       + '<span class="tag' + (a.answered ? '' : ' wait') + '">' + (a.answered ? 'أُجيب' : 'ينتظر ردّك') + '</span></span>'
-      + '<span class="qq">' + esc(a.q) + '</span>' + (a.img ? '<span class="qr">📷 أرفق صورة</span>' : '') + (a.reason ? '<span class="qr">سبب الإحالة: ' + esc(a.reason) + '</span>' : '') + '</button>';
+      + '<span class="qb"><span><span class="qq">' + esc(qParts(a.q).main) + '</span>' + qSub(a.q, 'qs') + (a.reason ? '<span class="qr">سبب الإحالة: ' + esc(a.reason) + '</span>' : '') + '</span>'
+      + (a.img ? '<span class="qth" data-ti="' + i + '" role="img" aria-label="صورة الزبون"' + (a.src ? ' style="background-image:url(' + a.src + ')"' : '') + '></span>' : '') + '</span></button>';
   }
   el('qList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا أسئلة محالة خلال آخر 24 ساعة.</p></div>';
+  loadThumbs();
   el('qCnt').textContent = ASKS.length ? (w ? w + ' بانتظار ردّك' : 'كلها أُجيبت') + ' · ' + ASKS.length + ' في المجموع' : '';
   el('tabQ').textContent = w ? 'الأسئلة (' + w + ')' : 'الأسئلة';
 }
@@ -1317,10 +1359,10 @@ function loadAsks() {
 function openAsk(i) {
   QCUR = i; var a = ASKS[i];
   el('qWho').innerHTML = 'الزبون: <b dir="ltr">' + esc(phone(a.to)) + '</b> · ' + esc(ago(a.ts)) + (a.answered ? ' · أُجيب من قبل' : '');
-  el('qQ').textContent = a.q; el('qA').textContent = a.a || '—'; el('qText').value = '';
+  el('qQ').innerHTML = esc(qParts(a.q).main) + qSub(a.q, 'qsub'); el('qA').textContent = a.a || '—'; el('qText').value = '';
   // صورة الزبون في السؤال المحال (قرار 13/12/2026): تُجلب عند فتح السؤال فقط.
   el('qImgBox').hidden = !a.img; el('qImg').style.display = 'none'; el('qImg').removeAttribute('src'); el('qImgMsg').style.display = ''; el('qImgMsg').textContent = 'جارٍ تحميل الصورة…';
-  if (a.img) call({ op: 'ask_img', tok: S, item: { to: a.to } }).then(function (d) {
+  if (a.img) askImg(i).then(function (d) {
     if (QCUR !== i) return;
     if (d && d.ok && d.src) { el('qImg').src = d.src; el('qImg').style.display = 'block'; el('qImgMsg').style.display = 'none'; }
     else el('qImgMsg').textContent = (d && d.error) || 'تعذّر تحميل الصورة.';
