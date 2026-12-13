@@ -375,6 +375,7 @@ button,input,textarea{font:inherit;color:inherit}
     <h2>الرد على الزبون</h2>
     <p class="qmeta" id="qWho"></p>
     <div class="qbox"><b>سؤاله</b><span id="qQ"></span></div>
+    <div class="qbox" id="qImgBox" hidden><b>الصورة التي أرسلها</b><span id="qImgMsg">جارٍ تحميل الصورة…</span><img id="qImg" alt="صورة الزبون" style="display:none;max-width:100%;max-height:320px;border-radius:10px;margin-top:6px"></div>
     <div class="qbox"><b>ما ردّ به المساعد</b><span id="qA"></span></div>
     <label class="f"><span>ردّك (يصل الزبون من رقم المتجر)</span><textarea id="qText" rows="4" maxlength="1000"></textarea></label>
     <div class="acts">
@@ -1300,7 +1301,7 @@ function renderAsks() {
     var a = ASKS[i]; if (!a.answered) w++;
     h += '<button type="button" class="qcard" data-i="' + i + '"><span class="qh"><b dir="ltr">' + esc(phone(a.to)) + '</b><i>' + esc(ago(a.ts)) + '</i>'
       + '<span class="tag' + (a.answered ? '' : ' wait') + '">' + (a.answered ? 'أُجيب' : 'ينتظر ردّك') + '</span></span>'
-      + '<span class="qq">' + esc(a.q) + '</span>' + (a.reason ? '<span class="qr">سبب الإحالة: ' + esc(a.reason) + '</span>' : '') + '</button>';
+      + '<span class="qq">' + esc(a.q) + '</span>' + (a.img ? '<span class="qr">📷 أرفق صورة</span>' : '') + (a.reason ? '<span class="qr">سبب الإحالة: ' + esc(a.reason) + '</span>' : '') + '</button>';
   }
   el('qList').innerHTML = h || '<div class="msg" style="margin-top:20px"><p>لا أسئلة محالة خلال آخر 24 ساعة.</p></div>';
   el('qCnt').textContent = ASKS.length ? (w ? w + ' بانتظار ردّك' : 'كلها أُجيبت') + ' · ' + ASKS.length + ' في المجموع' : '';
@@ -1317,6 +1318,13 @@ function openAsk(i) {
   QCUR = i; var a = ASKS[i];
   el('qWho').innerHTML = 'الزبون: <b dir="ltr">' + esc(phone(a.to)) + '</b> · ' + esc(ago(a.ts)) + (a.answered ? ' · أُجيب من قبل' : '');
   el('qQ').textContent = a.q; el('qA').textContent = a.a || '—'; el('qText').value = '';
+  // صورة الزبون في السؤال المحال (قرار 13/12/2026): تُجلب عند فتح السؤال فقط.
+  el('qImgBox').hidden = !a.img; el('qImg').style.display = 'none'; el('qImg').removeAttribute('src'); el('qImgMsg').style.display = ''; el('qImgMsg').textContent = 'جارٍ تحميل الصورة…';
+  if (a.img) call({ op: 'ask_img', tok: S, item: { to: a.to } }).then(function (d) {
+    if (QCUR !== i) return;
+    if (d && d.ok && d.src) { el('qImg').src = d.src; el('qImg').style.display = 'block'; el('qImgMsg').style.display = 'none'; }
+    else el('qImgMsg').textContent = (d && d.error) || 'تعذّر تحميل الصورة.';
+  });
   qBusy(false); el('qVeil').className = 'veil on'; el('qText').focus();
 }
 function closeAsk() { el('qVeil').className = 'veil'; QCUR = null; }
