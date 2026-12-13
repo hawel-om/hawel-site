@@ -268,7 +268,7 @@ button,input,textarea{font:inherit;color:inherit}
         <b role="button" tabindex="0" aria-expanded="false">العربون</b>
         <span class="ssum" id="depoSum"></span>
         <span>إن كنت تقبل عربوناً في بعض الطلبات: المساعد لا يتفق على العربون مع الزبون، بل يحيل سؤاله إليك. وحين يصل إيصال أقل من قيمة الطلب يصلك إشعار «عربون محتمل» برقم الطلب، ولا يُخصم شيء من المخزون حتى تعتمده بزر «اعتمد العربون» في تبويب الطلبات أو بكتابة «عربون» ورقم الطلب في واتساب.</span>
-        <label class="zfree"><input type="checkbox" id="depoOn"> أقبل العربون</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 18px"><label class="zfree"><input type="radio" name="depoMode" id="depoOn"> أقبل العربون</label><label class="zfree"><input type="radio" name="depoMode" id="depoOff"> لا أقبل العربون</label></div>
       </div>
       <div class="ihead"><h3>أقسام المعلومات</h3><span class="count" id="iCnt"></span></div>
       <div id="iList"></div>
@@ -1171,17 +1171,20 @@ var LOCSET = 'إعداد: موقع المحل', LOCARM = false;
 // العربون (قرار 12/12/2026): «إعداد: العربون» = نعم. غيابه = لا يقبل، فيُرفض الإيصال الأقل من قيمة الطلب كما كان.
 var DEPOSET = 'إعداد: العربون';
 function depoIs() { var x = SETS.filter(function (s) { return s.name === DEPOSET; })[0]; return !!(x && /^(نعم|متاح|مفعل|مفعّل)/.test(String(x.content).trim())); }
-function drawDepo() { var v = depoIs(); el('depoOn').checked = v; el('depoSum').textContent = v ? 'تقبل العربون، وتعتمد كل عربون بنفسك' : 'لا تقبل العربون'; }
-el('depoOn').addEventListener('change', function () {
+function drawDepo() { var v = depoIs(); el('depoOn').checked = v; el('depoOff').checked = !v; el('depoSum').textContent = v ? 'تقبل العربون، وتعتمد كل عربون بنفسك' : 'لا تقبل العربون'; }
+// خياران «أقبل / لا أقبل» وأحدهما مختار دائماً (قرار 13/12/2026)؛ بلا إعداد محفوظ يكون «لا أقبل».
+function depoChange() {
   var on = el('depoOn').checked, had = SETS.some(function (s) { return s.name === DEPOSET; });
-  el('depoOn').disabled = true;
+  el('depoOn').disabled = el('depoOff').disabled = true;
   call({ op: 'info_save', tok: S, item: { name: DEPOSET, content: on ? 'نعم' : 'لا', isNew: !had } }).then(function (d) {
-    el('depoOn').disabled = false;
+    el('depoOn').disabled = el('depoOff').disabled = false;
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast(d.error || 'لم يُحفظ.', true); drawDepo(); return; }
     SETS = SETS.filter(function (s) { return s.name !== DEPOSET; }).concat([{ name: DEPOSET, content: on ? 'نعم' : 'لا' }]);
     drawDepo(); toast(on ? 'صار متجرك يقبل العربون، وتعتمد كل عربون بنفسك.' : 'لن يقبل متجرك العربون.');
   });
-});
+}
+el('depoOn').addEventListener('change', depoChange);
+el('depoOff').addEventListener('change', depoChange);
 function locVal() { var x = SETS.filter(function (s) { return s.name === LOCSET; })[0]; var m = x && String(x.content).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); return m ? { lat: +m[1], lng: +m[2] } : null; }
 function drawLoc() {
   var v = locVal(); LOCARM = false;
