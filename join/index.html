@@ -92,6 +92,7 @@ button,input,select{font:inherit}
   <div>
     <h1>سجّل متجرك في نظام حوّل</h1>
     <p class="lead">أربع خطوات، وتبقى سلعك ورقمك باسمك.</p>
+    <button class="jvb" type="button" id="bJV">▶ شاهد رحلة الانضمام</button>
     <ol class="path">
       <li><span>1</span><div><b>سجّل متجرك</b><small>في دقيقة: اسم المتجر ونشاطه ورقمك، ورسالة واتساب واحدة للتحقق.</small></div></li>
       <li><span>2</span><div><b>نراجع طلبك</b><small>ونراسلك على واتساب حين يُقبل، فتُفتح لوحتك.</small></div></li>
@@ -392,6 +393,23 @@ $('#wfrm').addEventListener('submit', (e) => {
 });
 document.body.className = isMob() ? 'm' : 'd';
 }
+</script>
+<style>
+.jvb{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:8px 18px;min-height:42px;border-radius:999px;border:1.5px solid #25D366;background:#effbf3;color:#11633a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.jvb:focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
+#jvV{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(10,14,16,.85)}
+#jvV .hv{position:relative;width:min(92vw,calc(86vh*9/16));max-width:420px}
+#jvV video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+#jvV .hx{position:absolute;top:-46px;left:0;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#1d2326;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<div id="jvV" role="dialog" aria-modal="true" aria-label="رحلة الانضمام"><div class="hv"><button class="hx" type="button" id="bJVX">✕ إغلاق</button><video id="jvP" controls playsinline preload="none" poster="/assets/videos/rehla.jpg"></video></div></div>
+<script>
+(function(){var V=document.getElementById('jvV'),P=document.getElementById('jvP');
+function shut(){P.pause();V.style.display='none'}
+document.getElementById('bJV').addEventListener('click',function(){if(!P.src)P.src='/assets/videos/rehla.mp4';V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})});
+document.getElementById('bJVX').addEventListener('click',shut);
+V.addEventListener('click',function(e){if(e.target===V)shut()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&V.style.display==='flex')shut()});})();
 </script>
 </body>
 </html>
