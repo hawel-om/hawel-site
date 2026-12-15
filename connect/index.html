@@ -60,6 +60,12 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
 .ack input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--gd)}
 .ack:has(input:checked){border-color:var(--g)}
 .ack:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.jvb{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;font-family:inherit;font-size:15px;font-weight:700;color:#08200f;background:#25D366;border:0;border-radius:999px;padding:10px 18px 10px 20px;min-height:42px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(37,211,102,.8)}
+.jvb i{width:0;height:0;border-left:9px solid #08200f;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#vV{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(10,14,16,.85)}
+#vV .hv{position:relative;width:min(92vw,calc(86vh*9/16));max-width:420px}
+#vV video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+#vV .hx{position:absolute;top:-46px;left:0;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#1d2326;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -88,8 +94,8 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
         <li><b>حساب فيسبوك</b> تدخل به إلى نافذة الربط. حسابك الشخصي يكفي، وإن لم يكن لديك حساب فأنشئ واحداً.</li>
         <li><b>حساب أعمال في ميتا</b> باسم متجرك، أو تنشئه في خطوة الربط نفسها.</li>
         <li><b>موقع ويب لمتجرك:</b> ستسألك ميتا عنه عند إنشاء حساب الأعمال. إن لم يكن لمتجرك موقع، فاكتب رابط حسابه في إنستقرام أو صفحته في فيسبوك. وإن لم يكن له أي منها، فاكتب رابط واتساب متجرك: <bdi dir="ltr">wa.me/968</bdi> ثم رقم المتجر.</li>
-        <li><b>رقم المتجر:</b> يُفضّل رقماً خاصاً بالمتجر، لا رقمك الذي تستعمله لرسائلك الشخصية. وأبقِ الجوال الذي يعمل عليه في يدك، لتمسح الرمز أو تستلم رمز التحقق.</li>
-        <li><b>بطاقة دفع، ولا تتخطَّ هذه الخطوة:</b> في آخر نافذة الربط تعرض ميتا زر «إضافة طريقة دفع»، فاضغطه وأضف بطاقتك بنفسك. بدونها يرد نظام حوّل على زبائنك ضمن أول 1000 رسالة في الشهر فقط، ثم تتوقف رسائل متجرك حتى تضيفها. وإن تخطّيتها فأضفها لاحقاً من مدير واتساب: الإعدادات ← وسائل الدفع.</li>
+        <li><b>رقم المتجر:</b> يُفضّل رقماً خاصاً بالمتجر، لا رقمك الذي تستعمله لرسائلك الشخصية. وأبقِ الجوال الذي يعمل عليه في يدك، لتصوّر الرمز بكاميرا واتساب للأعمال أو تستلم رمز التحقق.</li>
+        <li><b>بطاقة دفع، ولا تتخطَّ هذه الخطوة:</b> بعد الربط مباشرة أضف بطاقتك بنفسك في مدير واتساب لدى ميتا (الشريط البرتقالي ← «إضافة طريقة دفع»)، وفيديو شرحها يظهر لك بعد الربط. بدونها يرد نظام حوّل على زبائنك ضمن أول 1000 رد في الشهر فقط، ثم تتوقف ردود متجرك حتى تضيفها. وإن ظهر لك زر «إضافة طريقة دفع» في آخر نافذة الربط، فاضغط «تخطٍّ» هناك وأضفها من مدير واتساب.</li>
       </ul>
       <h3>ما يجب أن تعرفه</h3>
       <ul>
@@ -121,6 +127,7 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
     <div class="store"><i aria-hidden="true"></i><span id="storeName">متجرك</span></div>
     <h1>اربط رقم واتساب متجرك</h1>
     <p class="lead">بعد الربط يبقى نظام حوّل صامتاً مع زبائنك حتى تجهّز سلعك وتضغط «ابدأ» في لوحتك. ومن يومها يرد عليهم ويفحص إيصالاتهم من رقم متجرك، ويبدأ شهرك المجاني.</p>
+    <button class="jvb" type="button" data-v="rabt"><i></i> شاهد شرح الربط</button>
 
     <div class="box pre">
       <h2>قبل أن تبدأ</h2>
@@ -129,8 +136,8 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
         <li><b>حساب فيسبوك</b> تدخل به إلى نافذة الربط. حسابك الشخصي يكفي، وإن لم يكن لديك حساب فأنشئ واحداً.</li>
         <li><b>حساب أعمال في ميتا</b> باسم متجرك، أو تنشئه في خطوة الربط نفسها.</li>
         <li><b>موقع ويب لمتجرك:</b> ستسألك ميتا عنه عند إنشاء حساب الأعمال. إن لم يكن لمتجرك موقع، فاكتب رابط حسابه في إنستقرام أو صفحته في فيسبوك. وإن لم يكن له أي منها، فاكتب رابط واتساب متجرك: <bdi dir="ltr">wa.me/968</bdi> ثم رقم المتجر.</li>
-        <li><b>رقم المتجر:</b> يُفضّل رقماً خاصاً بالمتجر، لا رقمك الذي تستعمله لرسائلك الشخصية. وأبقِ الجوال الذي يعمل عليه في يدك، لتمسح الرمز أو تستلم رمز التحقق.</li>
-        <li><b>بطاقة دفع، ولا تتخطَّ هذه الخطوة:</b> في آخر نافذة الربط تعرض ميتا زر «إضافة طريقة دفع»، فاضغطه وأضف بطاقتك بنفسك. بدونها يرد نظام حوّل على زبائنك ضمن أول 1000 رسالة في الشهر فقط، ثم تتوقف رسائل متجرك حتى تضيفها. وإن تخطّيتها فأضفها لاحقاً من مدير واتساب: الإعدادات ← وسائل الدفع.</li>
+        <li><b>رقم المتجر:</b> يُفضّل رقماً خاصاً بالمتجر، لا رقمك الذي تستعمله لرسائلك الشخصية. وأبقِ الجوال الذي يعمل عليه في يدك، لتصوّر الرمز بكاميرا واتساب للأعمال أو تستلم رمز التحقق.</li>
+        <li><b>بطاقة دفع، ولا تتخطَّ هذه الخطوة:</b> بعد الربط مباشرة أضف بطاقتك بنفسك في مدير واتساب لدى ميتا (الشريط البرتقالي ← «إضافة طريقة دفع»)، وفيديو شرحها يظهر لك بعد الربط. بدونها يرد نظام حوّل على زبائنك ضمن أول 1000 رد في الشهر فقط، ثم تتوقف ردود متجرك حتى تضيفها. وإن ظهر لك زر «إضافة طريقة دفع» في آخر نافذة الربط، فاضغط «تخطٍّ» هناك وأضفها من مدير واتساب.</li>
       </ul>
       <h3>ما يجب أن تعرفه</h3>
       <ul>
@@ -177,17 +184,27 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
     <div class="ok-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#06301a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>تم ربط رقم متجرك</h1>
     <p class="lead" id="doneP">النظام صامت مع زبائنك حتى تضغط «ابدأ» في لوحتك.</p>
+    <button class="jvb" type="button" data-v="dafa"><i></i> شاهد: أضف طريقة الدفع لدى ميتا</button>
     <div class="box">
       <h2>ثلاث خطوات عندك</h2>
       <ol>
         <li>جهّز سلعك ومعلومات متجرك من لوحتك.</li>
         <li>أضف وسيلة دفع في <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener">مدير واتساب</a> (الإعدادات ← وسائل الدفع)، لأن ميتا تحسب بعض الرسائل على حسابك. بدونها قد تتوقف بعض الرسائل.</li>
-        <li>حين تجهز، اضغط «ابدأ» في لوحتك، فيبدأ الرد على زبائنك، ومن يومها يبدأ شهرك المجاني.</li>
+        <li>حين تجهز، اضغط «ابدأ» في لوحتك مرة واحدة فقط، فيرد نظام حوّل على زبائنك دائماً من يومها، ويبدأ شهرك المجاني.</li>
       </ol>
     </div>
     <a class="btn" href="/dashboard/">افتح لوحة متجرك</a>
   </section>
 </main>
+<div id="vV" role="dialog" aria-modal="true" aria-label="فيديو الشرح"><div class="hv"><button class="hx" type="button" id="vX">✕ إغلاق</button><video id="vP" controls playsinline preload="none"></video></div></div>
+<script>
+(function(){var V=document.getElementById('vV'),P=document.getElementById('vP');
+function shut(){P.pause();V.style.display='none'}
+document.querySelectorAll('.jvb[data-v]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-v');var src='/assets/videos/lawha-'+k+'.mp4';if(P.getAttribute('src')!==src){P.poster='/assets/videos/lawha-'+k+'.jpg';P.src=src}V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})})});
+document.getElementById('vX').addEventListener('click',shut);
+V.addEventListener('click',function(e){if(e.target===V)shut()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&V.style.display==='flex')shut()});})();
+</script>
 
 <script>
 var CONFIG = {

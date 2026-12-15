@@ -200,7 +200,7 @@ button,input,textarea{font:inherit;color:inherit}
     <button class="btn ghost" id="bOut" type="button">خروج</button>
   </header>
   <main class="wrap">
-    <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم اضغط «ابدأ» هنا حين تجهز، ومن يومها يبدأ شهرك المجاني.</span></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a><button class="btn" id="lbGo" type="button" style="display:none">ابدأ</button></div>
+    <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم اضغط «ابدأ» هنا مرة واحدة حين تجهز، ومن يومها يبدأ شهرك المجاني.</span><button class="howto" type="button" id="lbHow" data-how="rabt" style="margin:8px 0 0">▶ شرح الربط</button></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a><button class="btn" id="lbGo" type="button" style="display:none">ابدأ</button></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
       <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
@@ -514,7 +514,7 @@ function linkCheck() {
       var show = !!(d && d.ok && (d.linked === false || d.silent));
       if (show && d.pending) { el('lbH').textContent = 'طلب متجرك قيد المراجعة'; el('lbP').textContent = 'سنراسلك على واتساب حين يُقبل لتربط رقم متجرك. وفي الأثناء جهّز سلعك ومعلوماتك هنا.'; el('lbA').style.display = 'none'; }
       else if (show && d.declined) { el('lbH').textContent = 'لم يُقبل متجرك في هذه المرحلة'; el('lbP').textContent = ''; el('lbA').style.display = 'none'; }
-      else if (show && d.silent) { el('lbH').textContent = 'رقم متجرك مربوط، والنظام صامت مع زبائنك'; el('lbP').textContent = 'حين تجهز سلعك ومعلومات متجرك، اضغط «ابدأ»، فيبدأ الرد على زبائنك ويبدأ شهرك المجاني.'; el('lbA').style.display = 'none'; el('lbGo').style.display = ''; }
+      else if (show && d.silent) { el('lbH').textContent = 'رقم متجرك مربوط، والنظام صامت مع زبائنك'; el('lbP').textContent = 'أضف طريقة الدفع لدى ميتا، ثم حين تجهز سلعك ومعلومات متجرك اضغط «ابدأ» مرة واحدة فقط، فيرد نظام حوّل على زبائنك دائماً ويبدأ شهرك المجاني.'; el('lbHow').setAttribute('data-how','dafa'); el('lbHow').textContent = '▶ شرح: أضف طريقة الدفع لدى ميتا'; el('lbA').style.display = 'none'; el('lbGo').style.display = ''; }
       el('linkBar').classList.toggle('hide', !show);
     })
     .catch(function () {});
