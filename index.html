@@ -215,6 +215,16 @@
   .hero.souq .reveal .phone-stage{margin:30px 0 0;zoom:.62;justify-self:auto}
   @media(min-width:980px){.hero.souq .reveal .phone-stage{margin-right:0;margin-left:auto;margin-inline-start:0}.hero.souq .hero-grid{align-items:start}}
   @media(max-width:899px){.hero.souq .reveal .phone-stage{zoom:.85;margin:34px auto 0}}
+  /* souq scene shifted left, curve laid over the photo */
+  @media(min-width:900px){
+   .hero.souq{background:linear-gradient(to left,rgba(14,18,20,.92) 0%,rgba(14,18,20,.78) 34%,rgba(14,18,20,.12) 50%,rgba(14,18,20,0) 58%,rgba(14,18,20,.12) 86%,rgba(14,18,20,.45) 100%),url(assets/hero-souq-hq.jpg) 95% 100%/cover no-repeat,#0e1214;padding-bottom:clamp(90px,11vw,170px)!important}
+   .hero.souq{background-position:0 0,82% 100%}
+  }
+  @media(min-width:1360px){.hero.souq{background-position:0 0,100% 100%}}
+  @media(min-width:1600px){.hero.souq{background-position:0 0,100% 100%;background-size:auto,auto max(100%,78vw)}}
+  @media(min-width:900px){
+   .hero.souq .hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,11vw,170px);background:transparent;margin:0;z-index:1}
+  }
 </style>
 </head>
 <body>
@@ -294,7 +304,7 @@
       </div>
       </div>
 
-      <div class="souq-m" aria-hidden="true"><img src="assets/hero-souq.jpg?v=3" alt=""></div>
+      <div class="souq-m" aria-hidden="true"><img src="assets/hero-souq-m.jpg" alt=""></div>
     </div>
     <div class="skyline" aria-hidden="true">
       <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">
