@@ -16,7 +16,10 @@ a{color:var(--gd)}
 .top{border-bottom:1px solid var(--line);background:#fff}
 .top .in{max-width:680px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
-.brand svg{width:38px;height:38px}
+.brand svg{width:50px;height:60px}
+.brand .bw{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.brand .bw b{font-weight:800;font-size:22px;white-space:nowrap}
+.brand .bw small{display:block;margin-top:5px;font-weight:600;white-space:nowrap;letter-spacing:.04em;color:var(--mute)}
 .top .sp{margin-inline-start:auto;color:var(--mute);font-size:15px;text-decoration:none}
 main{max-width:680px;margin:0 auto;padding:28px 16px 64px}
 .screen{display:none}.screen.on{display:block;animation:in .3s ease}
@@ -72,7 +75,7 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
 <header class="top"><div class="in">
   <a class="brand" href="https://hawel.om">
     <svg aria-hidden="true" viewBox="35 25 36 52"><mask id="hm1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#fff"/><path d="M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z" transform="translate(50 43) scale(0.01381) translate(-764.0 165.5)" fill="#000"/><path d="M43 69l5.5 5.5 17-19" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#E5B53C" mask="url(#hm1)"/><path d="M43 69l5.5 5.5 17-19" stroke="#E5B53C" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Hawel</a>
+    <span class="bw"><b>نظام حوّل</b><small dir="ltr">Hawel System</small></span></a>
   <a class="sp" href="/dashboard/">لوحة متجري</a>
 </div></header>
 
@@ -299,5 +302,6 @@ el('go').addEventListener('click', function () {
   });
 })();
 </script>
+<script>(function(){function fit(){document.querySelectorAll('.brand .bw').forEach(function(w){var b=w.querySelector('b'),s=w.querySelector('small');if(!b||!s)return;s.style.fontSize='20px';var r=b.getBoundingClientRect().width/s.getBoundingClientRect().width;s.style.fontSize=(20*r*0.98)+'px'})}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);fit()})();</script>
 </body>
 </html>
