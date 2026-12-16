@@ -221,6 +221,11 @@
    .hero.souq .hero-grid{top:150px}
    .hero.souq .hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,11vw,170px);background:transparent;margin:0;z-index:1}
   }
+  .hero-brand.side{gap:clamp(14px,1.6vw,24px);font-size:inherit}
+  .hero-brand.side svg{width:clamp(96px,8.5vw,150px);height:clamp(96px,8.5vw,150px)}
+  .hero-brand.side .bw{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+  .hero-brand.side .bw b{font-weight:800;font-size:clamp(2.8rem,4.4vw,4.4rem);color:#E5B53C;white-space:nowrap}
+  .hero-brand.side .bw small{display:block;margin-top:.35em;font-weight:600;color:#E5B53C;white-space:nowrap;letter-spacing:.06em;font-size:1rem;opacity:.92}
 </style>
 </head>
 <body>
@@ -240,9 +245,9 @@
     <div class="moon"></div>
     <div class="wrap hero-grid">
       <div class="reveal">
-        <a class="hero-brand" href="#top" aria-label="نظام حوّل">
+        <a class="hero-brand side" href="#top" aria-label="نظام حوّل">
           <svg><use href="#logo"/></svg>
-          <span>Hawel</span>
+          <span class="bw"><b>نظام حوّل</b><small dir="ltr">Hawel System</small></span>
         </a>
         <hr class="hero-sep" aria-hidden="true">
         <h1>اجعل متجرك<br><em>لا ينام</em></h1>
@@ -721,5 +726,6 @@ document.querySelectorAll('.watch').forEach(function(b){b.addEventListener('clic
 m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('x'))close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on'))close();});})();
 </script>
+<script>(function(){function fit(){var b=document.querySelector('.hero-brand.side .bw b'),s=document.querySelector('.hero-brand.side .bw small');if(!b||!s)return;s.style.fontSize='20px';var r=b.getBoundingClientRect().width/s.getBoundingClientRect().width;s.style.fontSize=(20*r*0.98)+'px'}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);fit()})();</script>
 </body>
 </html>
