@@ -15,6 +15,7 @@ button,input,textarea{font:inherit;color:inherit}
 .top b{font-weight:800;font-size:1.05rem}
 .top small{display:block;font-weight:300;color:#D5D9DD;font-size:.78rem}
 .top .sp{flex:1}
+.outpop{position:absolute;top:calc(100% + 8px);left:12px;width:min(300px,calc(100vw - 24px));background:#fff;color:#22262a;border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.25);padding:16px;z-index:20;text-align:right}.outpop.hide{display:none}.outpop b{display:block;font-size:1.05rem;margin-bottom:6px}.outpop p{font-size:.92rem;color:#4A4F55;margin:0 0 12px;line-height:1.6}.outpop .ob{display:flex;gap:8px}.outpop .btn{flex:1;justify-content:center;background:#E5B53C;color:#22262a;border:0;font-weight:700}.outpop .btn.ghost2{background:#fff;border:1px solid #cfd3d7;color:#22262a;font-weight:500}.top{position:sticky}
 .top .btn.arm{background:#E5B53C;color:#22262a;border-color:#E5B53C;font-weight:700}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:520px){.top{gap:8px;padding:12px 10px}.top .btn{padding:8px 11px;font-size:.85rem}.top small{display:none}}
@@ -202,6 +203,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <a class="btn ghost" id="bHome" href="/" title="صفحة نظام حوّل الرئيسية">الرئيسية</a>
     <button class="btn ghost" id="bTop" type="button" title="تحديث">تحديث</button>
     <button class="btn ghost" id="bOut" type="button">خروج</button>
+    <div class="outpop hide" id="outPop" role="dialog" aria-label="تأكيد الخروج"><b>تخرج من اللوحة؟</b><p>للدخول مرة أخرى ستحتاج رمزاً جديداً من واتساب.</p><div class="ob"><button class="btn" id="bOutYes" type="button">نعم، اخرج</button><button class="btn ghost2" id="bOutNo" type="button">إلغاء</button></div></div>
   </header>
   <main class="wrap">
     <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم اضغط «ابدأ» هنا مرة واحدة حين تجهز، ومن يومها يبدأ شهرك المجاني.</span><button class="howto" type="button" id="lbHow" data-how="rabt" style="margin:8px 0 0">▶ شرح الربط</button></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a><button class="btn" id="lbGo" type="button" style="display:none">ابدأ</button></div>
@@ -1496,18 +1498,16 @@ el('bTop').addEventListener('click', function () {
   load().then(function () { toast('حُدّثت البيانات.'); });
 });
 // «خروج» يحتاج تأكيداً: الخروج يحذف الجلسة، والدخول بعده يحتاج رمزاً جديداً من واتساب.
-var OUTARM = false, OUTT = 0;
-el('bOut').addEventListener('click', function () {
-  var b = el('bOut');
-  if (!OUTARM) {
-    OUTARM = true; b.textContent = 'متأكد؟'; b.classList.add('arm');
-    toast('ستحتاج رمزاً جديداً من واتساب لتدخل مرة أخرى. اضغط «متأكد؟» للخروج.');
-    clearTimeout(OUTT); OUTT = setTimeout(function () { OUTARM = false; b.textContent = 'خروج'; b.classList.remove('arm'); }, 5000);
-    return;
-  }
-  clearTimeout(OUTT); OUTARM = false;
-  call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); });
+// التأكيد نافذة صغيرة تحت الزر تبقى حتى يختار التاجر.
+function outClose() { el('outPop').classList.add('hide'); el('bOut').classList.remove('arm'); }
+el('bOut').addEventListener('click', function (ev) {
+  ev.stopPropagation();
+  var pop = el('outPop');
+  if (pop.classList.contains('hide')) { pop.classList.remove('hide'); el('bOut').classList.add('arm'); } else outClose();
 });
+el('bOutNo').addEventListener('click', outClose);
+el('bOutYes').addEventListener('click', function () { outClose(); call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
+document.addEventListener('click', function (ev) { var pop = el('outPop'); if (!pop.classList.contains('hide') && !pop.contains(ev.target)) outClose(); });
 
 // رابط دخول جديد لُصق في تبويب مفتوح: تغيّر ما بعد # لا يعيد التحميل وحده.
 window.addEventListener('hashchange', function () { var hh = location.hash || ''; if (hh.indexOf('t=') >= 0 || hh.indexOf('s=') >= 0) location.reload(); });
