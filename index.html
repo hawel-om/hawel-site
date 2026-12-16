@@ -206,11 +206,15 @@
     .features{padding-top:80px}
   }
 
-  .hero.souq{background:linear-gradient(to left,rgba(14,18,20,.92) 0%,rgba(14,18,20,.7) 33%,rgba(14,18,20,0) 47%,rgba(14,18,20,0) 60%,rgba(14,18,20,.55) 78%,rgba(14,18,20,.8) 100%),linear-gradient(to top,#15181B 0%,rgba(21,24,27,0) 22%),url(assets/hero-souq.jpg?v=2) 52% 62%/auto 116% no-repeat,#0e1214}
+  .hero.souq{background:linear-gradient(to left,rgba(14,18,20,.92) 0%,rgba(14,18,20,.8) 35%,rgba(14,18,20,.15) 52%,rgba(14,18,20,0) 60%,rgba(14,18,20,.2) 85%,rgba(14,18,20,.6) 100%),linear-gradient(to top,#15181B 0%,rgba(21,24,27,0) 20%),url(assets/hero-souq.jpg?v=3) 78% 65%/cover no-repeat,#0e1214}
   .hero.souq .moon,.hero.souq .stars{display:none}
   .hero.souq .skyline svg{display:none}
   .souq-m{display:none}
   @media(max-width:899px){.hero.souq{background:radial-gradient(120% 80% at 80% 0%,#2a3038 0%,#15181B 60%)}.souq-m{display:block;margin:6px -20px 0;height:520px;-webkit-mask:linear-gradient(to bottom,transparent 0,#000 14%,#000 80%,transparent 100%);mask:linear-gradient(to bottom,transparent 0,#000 14%,#000 80%,transparent 100%)}.souq-m img{width:100%;height:100%;object-fit:cover;object-position:50% 70%}}
+
+  .hero.souq .reveal .phone-stage{margin:30px 0 0;zoom:.62;justify-self:auto}
+  @media(min-width:980px){.hero.souq .reveal .phone-stage{margin-right:0;margin-left:auto;margin-inline-start:0}.hero.souq .hero-grid{align-items:start}}
+  @media(max-width:899px){.hero.souq .reveal .phone-stage{zoom:.85;margin:34px auto 0}}
 </style>
 </head>
 <body>
@@ -250,9 +254,6 @@
           <span class="br" aria-hidden="true"></span>
           <a class="btn btn-ghost" href="#features">كيف يعمل؟</a>
         </div>
-      </div>
-
-      <div class="souq-m" aria-hidden="true"><img src="assets/hero-souq.jpg?v=2" alt=""></div>
       <div class="phone-stage">
         <div class="ph-shadow" aria-hidden="true"></div>
         <div class="phone" aria-label="مثال لمحادثة">
@@ -291,6 +292,9 @@
           </div>
         </div>
       </div>
+      </div>
+
+      <div class="souq-m" aria-hidden="true"><img src="assets/hero-souq.jpg?v=3" alt=""></div>
     </div>
     <div class="skyline" aria-hidden="true">
       <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">
