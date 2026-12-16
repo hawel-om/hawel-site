@@ -493,7 +493,14 @@ function render() {
 }
 function load() {
   return call({ op: 'list', tok: S }).then(function (d) {
-    if (!d.ok) { needLink('انتهت الجلسة'); return; }
+    if (!d.ok) {
+      // لا نُخرج التاجر إلا إذا قال الخادم إن الجلسة انتهت؛ انقطاع الإنترنت أو كثرة الطلبات لا تمسح الجلسة.
+      if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; }
+      if (el('vApp').className.indexOf('hide') < 0) { toast(d.error || 'تعذّر التحميل. حاول مرة أخرى.', true); return; }
+      showMsg('تعذّر التحميل', esc(d.error || 'تعذّر الاتصال.') + '<br><a href="#" id="bRetry" style="color:#9A6F10;font-weight:700">حاول مرة أخرى</a>');
+      var rb = el('bRetry'); if (rb) rb.addEventListener('click', function (ev) { ev.preventDefault(); showMsg('جارٍ التحميل…', ''); load(); });
+      return;
+    }
     G = d.goods || []; MAX = d.max || 150; buildP();
     el('sName').textContent = d.store || 'لوحة المتجر';
     PHONE = String(d.phone || '').replace(/\D/g, '');
