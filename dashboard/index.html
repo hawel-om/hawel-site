@@ -15,6 +15,7 @@ button,input,textarea{font:inherit;color:inherit}
 .top b{font-weight:800;font-size:1.05rem}
 .top small{display:block;font-weight:300;color:#D5D9DD;font-size:.78rem}
 .top .sp{flex:1}
+.top .btn.arm{background:#E5B53C;color:#22262a;border-color:#E5B53C;font-weight:700}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:520px){.top{gap:8px;padding:12px 10px}.top .btn{padding:8px 11px;font-size:.85rem}.top small{display:none}}
 .btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer;background:#E5B53C;color:#3a3e43}
@@ -1494,7 +1495,19 @@ el('bTop').addEventListener('click', function () {
   if (t === 'i') loadInfo(); else if (t === 'q') loadAsks(); else if (t === 'r') loadRec();
   load().then(function () { toast('حُدّثت البيانات.'); });
 });
-el('bOut').addEventListener('click', function () { call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); }); });
+// «خروج» يحتاج تأكيداً: الخروج يحذف الجلسة، والدخول بعده يحتاج رمزاً جديداً من واتساب.
+var OUTARM = false, OUTT = 0;
+el('bOut').addEventListener('click', function () {
+  var b = el('bOut');
+  if (!OUTARM) {
+    OUTARM = true; b.textContent = 'متأكد؟'; b.classList.add('arm');
+    toast('ستحتاج رمزاً جديداً من واتساب لتدخل مرة أخرى. اضغط «متأكد؟» للخروج.');
+    clearTimeout(OUTT); OUTT = setTimeout(function () { OUTARM = false; b.textContent = 'خروج'; b.classList.remove('arm'); }, 5000);
+    return;
+  }
+  clearTimeout(OUTT); OUTARM = false;
+  call({ op: 'logout', tok: S }).then(function () { needLink('خرجت من اللوحة'); });
+});
 
 // رابط دخول جديد لُصق في تبويب مفتوح: تغيّر ما بعد # لا يعيد التحميل وحده.
 window.addEventListener('hashchange', function () { var hh = location.hash || ''; if (hh.indexOf('t=') >= 0 || hh.indexOf('s=') >= 0) location.reload(); });
