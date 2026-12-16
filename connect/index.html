@@ -200,7 +200,7 @@ h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
 <script>
 (function(){var V=document.getElementById('vV'),P=document.getElementById('vP');
 function shut(){P.pause();V.style.display='none'}
-document.querySelectorAll('.jvb[data-v]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-v');var src='/assets/videos/lawha-'+k+'.mp4';if(P.getAttribute('src')!==src){P.poster='/assets/videos/lawha-'+k+'.jpg';P.src=src}V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})})});
+document.querySelectorAll('.jvb[data-v]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-v');var src='/assets/videos/lawha-'+k+'-g.mp4';if(P.getAttribute('src')!==src){P.poster='/assets/videos/lawha-'+k+'-g.jpg';P.src=src}V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})})});
 document.getElementById('vX').addEventListener('click',shut);
 V.addEventListener('click',function(e){if(e.target===V)shut()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&V.style.display==='flex')shut()});})();

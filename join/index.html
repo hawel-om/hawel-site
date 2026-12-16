@@ -404,11 +404,11 @@ document.body.className = isMob() ? 'm' : 'd';
 #jvV video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
 #jvV .hx{position:absolute;top:-46px;left:0;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#1d2326;font:inherit;font-weight:700;cursor:pointer}
 </style>
-<div id="jvV" role="dialog" aria-modal="true" aria-label="رحلة الانضمام"><div class="hv"><button class="hx" type="button" id="bJVX">✕ إغلاق</button><video id="jvP" controls playsinline preload="none" poster="/assets/videos/rehla.jpg"></video></div></div>
+<div id="jvV" role="dialog" aria-modal="true" aria-label="رحلة الانضمام"><div class="hv"><button class="hx" type="button" id="bJVX">✕ إغلاق</button><video id="jvP" controls playsinline preload="none" poster="/assets/videos/rehla-g.jpg"></video></div></div>
 <script>
 (function(){var V=document.getElementById('jvV'),P=document.getElementById('jvP');
 function shut(){P.pause();V.style.display='none'}
-document.getElementById('bJV').addEventListener('click',function(){if(!P.src)P.src='/assets/videos/rehla.mp4';V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})});
+document.getElementById('bJV').addEventListener('click',function(){if(!P.src)P.src='/assets/videos/rehla-g.mp4';V.style.display='flex';var q=P.play();if(q&&q.catch)q.catch(function(){})});
 document.getElementById('bJVX').addEventListener('click',shut);
 V.addEventListener('click',function(e){if(e.target===V)shut()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&V.style.display==='flex')shut()});})();

@@ -1509,7 +1509,7 @@ window.addEventListener('hashchange', function () { var hh = location.hash || ''
  var V=document.getElementById('howVeil'),P=document.getElementById('howVid');
  function shut(){P.pause();V.style.display='none'}
  document.querySelectorAll('.howto').forEach(function(b){b.addEventListener('click',function(){
-  var k=b.getAttribute('data-how');P.poster='/assets/videos/lawha-'+k+'.jpg';P.src='/assets/videos/lawha-'+k+'.mp4';
+  var k=b.getAttribute('data-how');P.poster='/assets/videos/lawha-'+k+'-g.jpg';P.src='/assets/videos/lawha-'+k+'-g.mp4';
   V.style.display='flex';var p=P.play();if(p&&p.catch)p.catch(function(){});});});
  document.getElementById('bHowX').addEventListener('click',shut);
  V.addEventListener('click',function(e){if(e.target===V)shut()});
