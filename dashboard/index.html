@@ -187,8 +187,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .imghint{margin:0 0 14px;font-size:.78rem;color:#5d646b}
 .hide{display:none}
 .linkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FCF5E3;border:1px solid #EBCB7A;border-radius:18px;padding:14px 16px;margin:0 0 14px}
-.linkbar div{flex:1 1 240px}.linkbar b{display:block}.linkbar span{font-size:.9rem;color:#4A4F55}
+.linkbar.hide{display:none}.linkbar div{flex:1 1 240px}.linkbar b{display:block}.linkbar span{font-size:.9rem;color:#4A4F55}
 .linkbar .btn{text-decoration:none;display:inline-flex;align-items:center}
+.helpbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #DFE1E4;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.helpbar.hide{display:none}.helpbar.end{margin:26px 0 8px}
+.helpbar .ht{flex:1 1 230px}.helpbar b{display:block;color:#1F2327}.helpbar .ht span{font-size:.9rem;color:#4A4F55}
+.helpbar .hb{display:flex;gap:8px;flex:0 1 auto}.helpbar .btn{justify-content:center;white-space:nowrap}.helpbar #hbW{background:#4A4F55;color:#fff}
+@media(max-width:520px){.helpbar .hb{flex:1 1 100%}.helpbar .hb .btn:first-child{flex:1}}
 :focus-visible{outline:3px solid #34B7F1;outline-offset:2px}
 </style>
 </head>
@@ -207,6 +212,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </header>
   <main class="wrap">
     <div class="linkbar hide" id="linkBar"><div><b id="lbH">رقم متجرك لم يُربط بعد</b><span id="lbP">اربط رقم واتساب متجرك، ثم اضغط «ابدأ» هنا مرة واحدة حين تجهز، ومن يومها يبدأ شهرك المجاني.</span><button class="howto" type="button" id="lbHow" data-how="rabt" style="margin:8px 0 0">▶ شرح الربط</button></div><a class="btn" id="lbA" href="/connect/">اربط رقم متجرك</a><button class="btn" id="lbGo" type="button" style="display:none">ابدأ</button></div>
+    <div class="helpbar hide" id="helpBar"><div class="ht"><b>معك إبراهيم، صاحب نظام حوّل</b><span>عندك سؤال؟ أرد عليك بنفسي.</span></div><div class="hb"><a class="btn" id="hbW" target="_blank" rel="noopener">راسلني على واتساب</a><a class="btn line" id="hbC">اتصل بي</a></div></div>
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tabG" role="tab" aria-selected="true">السلع</button>
       <button type="button" class="tab" id="tabI" role="tab" aria-selected="false">المعلومات</button>
@@ -529,8 +535,19 @@ function linkCheck() {
       else if (show && d.declined) { el('lbH').textContent = 'لم يُقبل متجرك في هذه المرحلة'; el('lbP').textContent = ''; el('lbA').style.display = 'none'; }
       else if (show && d.silent) { el('lbH').textContent = 'رقم متجرك مربوط، والنظام صامت مع زبائنك'; el('lbP').textContent = 'أضف طريقة الدفع لدى ميتا، ثم حين تجهز سلعك ومعلومات متجرك اضغط «ابدأ» مرة واحدة فقط، فيرد نظام حوّل على زبائنك دائماً ويبدأ شهرك المجاني.'; el('lbHow').setAttribute('data-how','dafa'); el('lbHow').textContent = '▶ شرح: أضف طريقة الدفع لدى ميتا'; el('lbA').style.display = 'none'; el('lbGo').style.display = ''; }
       el('linkBar').classList.toggle('hide', !show);
+      helpShow(d, show);
     })
     .catch(function () {});
+}
+// مساعدة إبراهيم المباشرة (قرار 17/12/2026). الرقم يأتي من الخادم بعد التحقق من الجلسة وللمتجر المقبول فقط، فلا يُكتب هنا لأن كود الموقع عام.
+// في مرحلة التجهيز والربط تظهر فوق التبويبات، وبعد «ابدأ» تنتقل إلى آخر الصفحة.
+function helpShow(d, setup) {
+  var n = String((d && d.help) || '').replace(/\D/g, ''), h = el('helpBar');
+  if (!d || !d.ok || !/^968\d{8}$/.test(n)) { h.classList.add('hide'); return; }
+  el('hbW').href = 'https://wa.me/' + n + '?text=' + encodeURIComponent('السلام عليكم إبراهيم، معك متجر «' + (d.name || el('sName').textContent) + '». أحتاج مساعدة في: ');
+  el('hbC').href = 'tel:+' + n;
+  if (setup) el('linkBar').insertAdjacentElement('afterend', h); else document.querySelector('#vApp main').appendChild(h);
+  h.classList.toggle('end', !setup); h.classList.remove('hide');
 }
 // زر «ابدأ» (قرار إبراهيم 12/12/2026): بدل إرسال «ابدأ» في واتساب. ضغطة أولى تطلب التأكيد، والثانية تشغّل الرد.
 var GOARM = false;
