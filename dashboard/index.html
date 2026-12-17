@@ -59,6 +59,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .f select{font:inherit;color:#1F2327}
 .gwst{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:#3a3e43;background:#FAEFD2;border-radius:12px;padding:8px 12px}
 .gwst.off{color:#4A4F55;background:#f1f2f3}
+.setc>b .must{margin-inline-start:auto;font-size:.74rem;font-weight:700;background:#E5B53C;color:#2f3337;border-radius:999px;padding:2px 10px}
+.acc{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.acc li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FAEFD2;border-radius:12px;padding:8px 12px;font-weight:600;color:#3a3e43}
+.acc button{border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:#A33B2A;cursor:pointer;padding:10px 4px}
+.accq{border:2px solid #E5B53C;border-radius:14px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:8px}
+.accq b{font-size:1.02rem;color:#1F2327}.accq .num{font-size:1.25rem;font-weight:700;color:#1F2327;unicode-bidi:plaintext;text-align:right}
+.accq #bAccYes{flex:3 1 auto;white-space:nowrap}.accq #bAccNo{flex:1 1 auto}.dz li{flex-wrap:wrap}.dz li span{white-space:normal}.accq small{font-size:.86rem;color:#4A4F55}
 .gwrow{display:flex;gap:16px;flex-wrap:wrap}
 .gwacts{display:flex;gap:8px;flex-wrap:wrap}
 .gwacts .btn{flex:1}
@@ -236,6 +243,16 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="howto" type="button" data-how="info">▶ شرح هذا التبويب</button>
       <p class="ihint">يجيب المساعد زبائنك من كل ما في هذه الصفحة: التوصيل، وأقسام المعلومات مثل ساعات العمل وطريقة الدفع والاستبدال والعنوان وما تضيفه أنت.</p>
       <div class="ihead" style="margin-top:14px"><h3>إعدادات المتجر</h3></div>
+      <div class="setc shut hide" id="accSet">
+        <b role="button" tabindex="0" aria-expanded="false">معلومات التحويل<i class="must hide" id="accMust" style="font-style:normal">مطلوبة قبل التشغيل</i></b>
+        <span class="ssum" id="accSum"></span>
+        <span id="accP">ارفع إيصالاً وصلك من زبون، ومنه يعرف المساعد أن التحويل لك، فيرفض أي إيصال حُوّل إلى غيرك. لا تكتب أي رقم.</span>
+        <ul class="acc" id="accList"></ul>
+        <div class="accq hide" id="accQ"><b id="accQT">هل وصلك هذا التحويل؟</b><span class="num" id="accN"></span><small id="accNm"></small><small>نحفظ آخر 8 أرقام منه للمقارنة فقط.</small>
+          <div class="gwacts"><button class="btn" id="bAccYes" type="button">نعم، وصلني</button><button class="btn line" id="bAccNo" type="button">لا</button></div></div>
+        <div id="accUp"><span class="ihint" id="accH" style="margin:0 0 8px;display:block">لا نطلب رقم حسابك ولا أي بيانات دخول، ولا نحفظ صورة الإيصال.</span>
+          <div class="gwacts"><button class="btn" id="bAcc" type="button">ارفع إيصالاً وصلك</button></div><input type="file" id="fAcc" accept="image/*,application/pdf" hidden></div>
+      </div>
       <div class="setc shut" id="dlvSet">
         <b role="button" tabindex="0" aria-expanded="false">التوصيل</b>
         <span class="ssum" id="dzSum"></span>
@@ -553,6 +570,7 @@ function helpShow(d, setup) {
 var GOARM = false;
 el('lbGo').addEventListener('click', function () {
   var b = el('lbGo');
+  if (ACC && !ACC.demo && !(ACC.accounts || []).length) { goAcc(); return; }
   if (!GOARM) { GOARM = true; b.textContent = 'تأكيد: ابدأ الرد على زبائني'; el('lbP').textContent = 'بعد الضغط يرد نظام حوّل على كل من يراسل رقم متجرك، ويبدأ شهرك المجاني اليوم.'; setTimeout(function () { if (GOARM && !b.disabled) { GOARM = false; b.textContent = 'ابدأ'; } }, 8000); return; }
   b.disabled = true; b.textContent = 'جارٍ التشغيل…';
   fetch('https://shoogp.app.n8n.cloud/webhook/hawel-onboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'go', tok: S }) })
@@ -560,7 +578,7 @@ el('lbGo').addEventListener('click', function () {
     .catch(function () { return { ok: false, err: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; })
     .then(function (d) {
       GOARM = false; b.disabled = false; b.textContent = 'ابدأ';
-      if (!d || !d.ok) { if (d && d.login) { needLink('انتهت الجلسة'); return; } toast((d && d.err) || 'لم يبدأ. حاول مرة أخرى.', true); return; }
+      if (!d || !d.ok) { if (d && d.login) { needLink('انتهت الجلسة'); return; } if (d && d.needAcct) { goAcc(); return; } toast((d && d.err) || 'لم يبدأ. حاول مرة أخرى.', true); return; }
       el('linkBar').classList.add('hide'); LINKED = true;
       toast('بدأ نظام حوّل الرد على زبائنك ✅ ومن اليوم يبدأ شهرك المجاني.');
     });
@@ -1225,6 +1243,71 @@ function depoChange() {
 }
 el('depoOn').addEventListener('change', depoChange);
 el('depoOff').addEventListener('change', depoChange);
+// معلومات التحويل (قرار إبراهيم 17/12/2026): يُقرأ من إيصال سابق، ولا يُحفظ إلا بعد «نعم، وصلني». وهو شرط لزر «ابدأ».
+var ACCAPI = 'https://shoogp.app.n8n.cloud/webhook/hw-acct-707ddb1c25f98752/api', ACC = null, ACCF = null, ACCARM = '';
+function accCall(b) {
+  b.tok = S;
+  return fetch(ACCAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+    .then(function (r) { return r.json(); }).catch(function () { return { ok: false, net: true, error: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; });
+}
+function loadAcc() { return accCall({ op: 'get' }).then(function (d) { if (!d || !d.ok) return; ACC = d; drawAcc(); }); }
+function drawAcc() {
+  var l = ACC.accounts || [], n = l.length, demo = ACC.demo; ACCARM = '';
+  el('accSet').classList.remove('hide');
+  el('accMust').classList.toggle('hide', demo || n > 0);
+  el('accSum').textContent = demo ? 'المتجر التجريبي يقبل أي إيصال للتجربة' : n === 0 ? 'لم ترفع إيصالاً بعد' : n === 1 ? 'مكتملة، لرقم ينتهي بـ ' + l[0].slice(-4) : n === 2 ? 'مكتملة، لرقمين' : 'مكتملة، لعدد ' + n + ' أرقام';
+  el('accP').textContent = demo ? 'هذا متجر تجريبي، فيقبل المساعد فيه أي إيصال. في المتجر الحقيقي يُرفض الإيصال المحوَّل إلى غير صاحبه.' : 'ارفع إيصالاً وصلك من زبون، ومنه يعرف المساعد أن التحويل لك، فيرفض أي إيصال حُوّل إلى غيرك. لا تكتب أي رقم.';
+  el('accList').innerHTML = l.map(function (a) { return '<li><span>✓ تحويلات إلى رقم ينتهي بـ <bdi dir="ltr">' + esc(a.slice(-4)) + '</bdi></span><button type="button" data-acc="' + esc(a) + '">حذف</button></li>'; }).join('');
+  el('accList').classList.toggle('hide', !n);
+  el('accQ').classList.toggle('hide', !ACCF);
+  el('accUp').classList.toggle('hide', demo || !!ACCF || n >= 5);
+  el('bAcc').textContent = n ? '+ ارفع إيصالاً آخر' : 'ارفع إيصالاً وصلك'; el('accH').textContent = n ? 'يحوّل لك زبائنك بأكثر من طريقة؟ ارفع إيصالاً من كل طريقة، حتى لا يُرفض إيصال صحيح.' : 'لا نطلب رقم حسابك ولا أي بيانات دخول، ولا نحفظ صورة الإيصال.'; el('bAcc').className = n ? 'btn line' : 'btn';
+  if (ACCF) { el('accN').textContent = ACCF.name || ('•••• ' + ACCF.acct.slice(-4)); el('accNm').textContent = ACCF.name ? 'حُوّل إلى رقم ينتهي بـ ' + ACCF.acct.slice(-4) : 'الرقم المحوَّل إليه ينتهي بهذه الأرقام'; }
+  if (!('accSet' in SETOPEN)) setShut(el('accSet'), demo || n > 0);
+}
+function accBusy(b) { BUSY = b; ['bAcc', 'bAccYes', 'bAccNo'].forEach(function (i) { el(i).disabled = b; }); }
+function accErr(d) { if (d && d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast((d && d.error) || 'لم يكتمل. حاول مرة أخرى.', true); }
+// الصورة تُصغّر في الجهاز قبل الرفع، وملف PDF يُرفع كما هو.
+function accFile(f) {
+  return new Promise(function (ok, no) {
+    function raw() { var r = new FileReader(); r.onload = function () { ok({ mime: f.type, data: String(r.result).split(',')[1] || '' }); }; r.onerror = no; r.readAsDataURL(f); }
+    if (f.type === 'application/pdf') { raw(); return; }
+    var u = URL.createObjectURL(f), i = new Image();
+    i.onload = function () { var k = Math.min(1, 1800 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', .88).split(',')[1] }); };
+    i.onerror = function () { URL.revokeObjectURL(u); no(); }; i.src = u;
+  });
+}
+el('bAcc').addEventListener('click', function () { if (!BUSY) el('fAcc').click(); });
+el('fAcc').addEventListener('change', function () {
+  var f = el('fAcc').files && el('fAcc').files[0]; el('fAcc').value = '';
+  if (!f || BUSY) return;
+  if (f.type === 'application/pdf' && f.size > 5 * 1024 * 1024) { toast('الملف أكبر من 5 ميجابايت.', true); return; }
+  accBusy(true); el('bAcc').textContent = 'جارٍ قراءة الإيصال…';
+  accFile(f).then(function (x) { return accCall({ op: 'read', mime: x.mime, data: x.data }); }, function () { return { ok: false, error: 'تعذّر فتح هذه الصورة. جرّب صورة أخرى.' }; }).then(function (d) {
+    accBusy(false);
+    if (!d || !d.ok || !d.found) { drawAcc(); accErr(d); return; }
+    if (d.found.saved) { drawAcc(); toast('هذا الإيصال إلى رقم محفوظ من قبل.'); return; }
+    ACCF = d.found; drawAcc(); el('accQ').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+});
+el('bAccNo').addEventListener('click', function () { if (BUSY) return; ACCF = null; drawAcc(); toast('لم يُحفظ شيء. ارفع إيصالاً وصلك أنت من زبون.'); });
+el('bAccYes').addEventListener('click', function () {
+  if (BUSY || !ACCF) return;
+  accBusy(true); el('bAccYes').textContent = 'جارٍ الحفظ…';
+  accCall({ op: 'save', acct: ACCF.acct }).then(function (d) {
+    accBusy(false); el('bAccYes').textContent = 'نعم، وصلني';
+    if (!d || !d.ok) { accErr(d); return; }
+    ACC = d; ACCF = null; SETOPEN.accSet = true; drawAcc(); toast('تم ✅ يعرف المساعد الآن التحويلات التي تصلك.');
+  });
+});
+el('accList').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-acc]'), a; if (!b || BUSY) return; a = b.getAttribute('data-acc');
+  if (ACCARM !== a) { drawAcc(); ACCARM = a; b = el('accList').querySelector('button[data-acc="' + a + '"]'); b.textContent = 'اضغط مرة أخرى للحذف'; return; }
+  accBusy(true); b.textContent = 'جارٍ الحذف…';
+  accCall({ op: 'del', acct: a }).then(function (d) { accBusy(false); if (!d || !d.ok) { drawAcc(); accErr(d); return; } ACC = d; SETOPEN.accSet = true; drawAcc(); toast((d.accounts || []).length ? 'تم الحذف.' : 'تم الحذف. لن يؤكد المساعد أي إيصال حتى ترفع إيصالاً وصلك.'); });
+});
+// ينقل التاجر إلى البطاقة حين يضغط «ابدأ» قبل إكمالها.
+function goAcc() { showTab('i'); if (ACC) { setShut(el('accSet'), false); SETOPEN.accSet = true; } el('accSet').scrollIntoView({ block: 'center', behavior: 'smooth' }); toast('أكمل معلومات التحويل أولاً، ثم اضغط «ابدأ».', true); }
 function locVal() { var x = SETS.filter(function (s) { return s.name === LOCSET; })[0]; var m = x && String(x.content).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); return m ? { lat: +m[1], lng: +m[2] } : null; }
 function drawLoc() {
   var v = locVal(); LOCARM = false;
@@ -1296,7 +1379,7 @@ function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
   return call({ op: 'info_list', tok: S }).then(function (d) {
     if (!d.ok) { if (d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } el('iCnt').textContent = ''; toast(d.error || 'تعذّر تحميل المعلومات.', true); return; }
-    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); drawLoc(); drawDepo(); loadGw();
+    var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); drawLoc(); drawDepo(); loadGw(); loadAcc();
   });
 }
 function openInfo(i) {

@@ -272,11 +272,12 @@ function render() {
     if (s.owner) meta += '<a href="https://wa.me/' + esc(s.owner) + '" target="_blank" rel="noopener">واتساب ' + esc(local(s.owner)) + '</a>';
     if (s.ig) { var ig = s.ig.replace(/^@/, ''); meta += '<a href="https://instagram.com/' + encodeURIComponent(ig) + '" target="_blank" rel="noopener" dir="ltr">@' + esc(ig) + '</a>'; }
     if (s.num) meta += '<span>رقم المتجر: ' + esc(s.num) + '</span>';
-    var stats = c ? ('<span class="st ' + (c.g ? 'ok' : 'warn') + '"><b>' + c.g + '</b> سلعة</span>'
+    var accTag = s.acct === undefined || /تجريبي/.test(s.name) ? '' : '<span class="st ' + (s.acct ? 'ok">معلومات التحويل مكتملة' : 'warn">بلا معلومات تحويل') + '</span>';
+    var stats = accTag + (c ? ('<span class="st ' + (c.g ? 'ok' : 'warn') + '"><b>' + c.g + '</b> سلعة</span>'
       + '<span class="st ' + (c.g && c.img === c.g ? 'ok' : '') + '"><b>' + c.img + '</b> بصورة</span>'
       + '<span class="st ' + (c.i === c.it && c.it ? 'ok' : 'warn') + '">المعلومات <b>' + c.i + '/' + c.it + '</b></span>'
       + (s.stage === 'accepted' && ready(c) ? '<span class="st ok">جاهز للربط</span>' : '')
-      + '<span class="st">' + ago(c.ts) + '</span>') : '<span class="st">' + (s.sheet ? 'جارٍ عدّ السلع…' : 'لا جدول') + '</span>';
+      + '<span class="st">' + ago(c.ts) + '</span>') : '<span class="st">' + (s.sheet ? 'جارٍ عدّ السلع…' : 'لا جدول') + '</span>');
     var acts = '';
     if (s.stage === 'wait' && s.owner) acts += '<button class="btn" type="button" data-dec="قبول" data-o="' + esc(s.owner) + '" data-n="' + esc(s.name) + '">قبول</button>'
       + '<button class="btn red' + (ARM === s.owner ? ' arm' : '') + '" type="button" data-dec="اعتذار" data-o="' + esc(s.owner) + '" data-n="' + esc(s.name) + '">' + (ARM === s.owner ? 'اضغط مرة ثانية: اعتذار وحذف بياناته' : 'اعتذار') + '</button>';
