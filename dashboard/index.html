@@ -249,8 +249,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <div><button class="howto" type="button" data-how="tahweel" style="margin:4px 0 0">▶ شرح معلومات التحويل</button></div>
         <span id="accP">ارفع إيصالاً سابقاً حوّله لك زبون، ومنه يعرف المساعد أن التحويل لك، فيرفض أي إيصال حُوّل إلى غيرك. لا تكتب أي رقم.</span>
         <ul class="acc" id="accList"></ul>
-        <div class="accq hide" id="accQ"><b id="accQT">هل وصلك هذا التحويل؟</b><span class="num" id="accN"></span><small id="accNm"></small><small>نحفظ آخر 8 أرقام منه للمقارنة فقط.</small>
-          <div class="gwacts"><button class="btn" id="bAccYes" type="button">نعم، وصلني</button><button class="btn line" id="bAccNo" type="button">لا</button></div></div>
+        <div class="accq hide" id="accQ"><b id="accQT">هل هذا التحويل لك؟</b><span class="num" id="accN"></span><small id="accNm"></small><small class="hide" id="accMk">البنك أخفى جزءاً من الاسم في الإيصال.</small><small>نحفظ نهاية هذا الرقم فقط، ليعرف المساعد أن التحويل لك. ولا نحفظ صورة الإيصال.</small>
+          <div class="gwacts"><button class="btn" id="bAccYes" type="button">نعم، التحويل لي</button><button class="btn line" id="bAccNo" type="button">لا</button></div></div>
         <div id="accUp"><span class="ihint" id="accH" style="margin:0 0 8px;display:block">لا نطلب رقم حسابك ولا أي بيانات دخول، ولا نحفظ صورة الإيصال.</span>
           <div class="gwacts"><button class="btn" id="bAcc" type="button">ارفع إيصالاً سابقاً</button></div><input type="file" id="fAcc" accept="image/*,application/pdf" hidden></div>
       </div>
@@ -1244,7 +1244,7 @@ function depoChange() {
 }
 el('depoOn').addEventListener('change', depoChange);
 el('depoOff').addEventListener('change', depoChange);
-// معلومات التحويل (قرار إبراهيم 17/12/2026): يُقرأ من إيصال سابق، ولا يُحفظ إلا بعد «نعم، وصلني». وهو شرط لزر «ابدأ».
+// معلومات التحويل (قرار إبراهيم 17/12/2026): يُقرأ من إيصال سابق، ولا يُحفظ إلا بعد «نعم، التحويل لي». وهو شرط لزر «ابدأ».
 var ACCAPI = 'https://shoogp.app.n8n.cloud/webhook/hw-acct-707ddb1c25f98752/api', ACC = null, ACCF = null, ACCARM = '';
 function accCall(b) {
   b.tok = S;
@@ -1263,7 +1263,7 @@ function drawAcc() {
   el('accQ').classList.toggle('hide', !ACCF);
   el('accUp').classList.toggle('hide', demo || !!ACCF || n >= 5);
   el('bAcc').textContent = n ? '+ ارفع إيصالاً آخر' : 'ارفع إيصالاً سابقاً'; el('accH').textContent = n ? 'عندك حسابات في أكثر من بنك، أو يُحوَّل لك على رقم هاتفك؟ ارفع إيصالاً سابقاً لكل واحد، لأن الرقم يختلف، حتى لا يُرفض إيصال صحيح.' : 'لا نطلب رقم حسابك ولا أي بيانات دخول، ولا نحفظ صورة الإيصال.'; el('bAcc').className = n ? 'btn line' : 'btn';
-  if (ACCF) { el('accN').textContent = ACCF.name || ('•••• ' + ACCF.acct.slice(-4)); el('accNm').textContent = ACCF.name ? 'حُوّل إلى رقم ينتهي بـ ' + ACCF.acct.slice(-4) : 'الرقم المحوَّل إليه ينتهي بهذه الأرقام'; }
+  if (ACCF) { var mk = /[#*•]{2,}|[xX]{3,}/.test(ACCF.name || ''); el('accMk').className = mk ? '' : 'hide'; el('accN').textContent = (ACCF.name || '').replace(/[#*•]{2,}|[xX]{3,}/g, '•••••') || ('•••• ' + ACCF.acct.slice(-4)); el('accNm').textContent = ACCF.name ? 'حُوّل إلى رقم ينتهي بـ ' + ACCF.acct.slice(-4) : 'الرقم المحوَّل إليه ينتهي بهذه الأرقام'; }
   if (!('accSet' in SETOPEN)) setShut(el('accSet'), demo || n > 0);
 }
 function accBusy(b) { BUSY = b; ['bAcc', 'bAccYes', 'bAccNo'].forEach(function (i) { el(i).disabled = b; }); }
@@ -1296,7 +1296,7 @@ el('bAccYes').addEventListener('click', function () {
   if (BUSY || !ACCF) return;
   accBusy(true); el('bAccYes').textContent = 'جارٍ الحفظ…';
   accCall({ op: 'save', acct: ACCF.acct }).then(function (d) {
-    accBusy(false); el('bAccYes').textContent = 'نعم، وصلني';
+    accBusy(false); el('bAccYes').textContent = 'نعم، التحويل لي';
     if (!d || !d.ok) { accErr(d); return; }
     ACC = d; ACCF = null; SETOPEN.accSet = true; drawAcc(); toast('تم ✅ يعرف المساعد الآن التحويلات التي تصلك.');
   });
