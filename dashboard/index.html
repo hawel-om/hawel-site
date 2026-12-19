@@ -589,8 +589,8 @@ function helpShow(d, setup) {
 var GOARM = false;
 el('lbGo').addEventListener('click', function () {
   var b = el('lbGo');
-  if (ACC && !accDone()) { goAcc(); return; }
-  if (!GOARM) { GOARM = true; b.textContent = 'تأكيد: ابدأ الرد على زبائني'; el('lbP').textContent = 'بعد الضغط يرد نظام حوّل على كل من يراسل رقم متجرك، ويبدأ شهرك المجاني اليوم.'; setTimeout(function () { if (GOARM && !b.disabled) { GOARM = false; b.textContent = 'ابدأ'; } }, 8000); return; }
+  if (ACC && !ACC.demo && !(ACC.accounts || []).length) { goAcc(); return; }
+  if (!GOARM) { GOARM = true; b.textContent = 'تأكيد: ابدأ الرد على زبائني'; el('lbP').textContent = 'بعد الضغط يرد نظام حوّل على كل من يراسل رقم متجرك، ويبدأ شهرك المجاني اليوم.' + (ACC && !ACC.demo && !tnVal() ? ' تنبيه: لم تضف «أين يحوّل لك زبائنك؟» في معلومات التحويل، فسيُحال إليك كل زبون يسأل أين يحوّل. تستطيع إضافته الآن أو بعد التشغيل.' : ''); setTimeout(function () { if (GOARM && !b.disabled) { GOARM = false; b.textContent = 'ابدأ'; } }, 8000); return; }
   b.disabled = true; b.textContent = 'جارٍ التشغيل…';
   fetch('https://shoogp.app.n8n.cloud/webhook/hawel-onboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'go', tok: S }) })
     .then(function (r) { return r.json(); })
@@ -1273,7 +1273,7 @@ function loadAcc() { return accCall({ op: 'get' }).then(function (d) { if (!d ||
 function drawAcc() {
   var l = ACC.accounts || [], n = l.length, demo = ACC.demo; ACCARM = '';
   el('accSet').classList.remove('hide');
-  el('accMust').classList.toggle('hide', accDone());
+  el('accMust').classList.toggle('hide', accDone()); el('accMust').textContent = (!demo && n > 0) ? 'ناقص: رقم التحويل' : 'مطلوبة قبل التشغيل';
   el('accSum').textContent = demo ? 'المتجر التجريبي يقبل أي إيصال للتجربة' : n === 0 ? 'لم ترفع إيصالاً بعد' : !tnVal() ? 'بقي: أين يحوّل لك زبائنك؟' : n === 1 ? 'مكتملة، لرقم ينتهي بـ ' + l[0].slice(-4) : n === 2 ? 'مكتملة، لرقمين' : 'مكتملة، لعدد ' + n + ' أرقام';
   el('accP').textContent = demo ? 'هذا متجر تجريبي، فيقبل المساعد فيه أي إيصال. في المتجر الحقيقي يُرفض الإيصال المحوَّل إلى غير صاحبه.' : 'ارفع إيصالاً سابقاً حوّله لك زبون، ومنه يعرف المساعد أن التحويل لك، فيرفض أي إيصال حُوّل إلى غيرك.';
   el('accList').innerHTML = l.map(function (a) { return '<li><span>✓ تحويلات إلى رقم ينتهي بـ <bdi dir="ltr">' + esc(a.slice(-4)) + '</bdi></span><button type="button" data-acc="' + esc(a) + '">حذف</button></li>'; }).join('');
