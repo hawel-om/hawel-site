@@ -182,14 +182,14 @@ window.fbAsyncInit = function () {
 el('go').addEventListener('click', function () {
   busy = true; ready(); el('status').className = 'status';
   FB.login(function (r) {
-    if (!(r && r.authResponse && r.authResponse.code)) { busy = false; ready(); msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); return; }
+    if (!(r && r.authResponse && r.authResponse.accessToken)) { busy = false; ready(); msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); return; }
     msg('info', 'جارٍ إكمال الربط… لا تغلق الصفحة.');
-    api({ op: 'link', tok: S, code: r.authResponse.code }).then(function (d) {
+    api({ op: 'link', tok: S, utoken: r.authResponse.accessToken }).then(function (d) {
       busy = false; ready();
       if (d.ok) { el('doneP').textContent = 'رُبط حساب ‎@' + (d.ig || '') + '. نظام حوّل يرد الآن على رسائل زبائنك الخاصة فيه.'; show('sDone'); }
       else msg('err', d.err || 'تعذّر إكمال الربط من جهتنا. راسلنا على info@hawel.om وسنكمله معك.');
     });
-  }, { config_id: CONFIG.CONFIG_ID, response_type: 'code', override_default_response_type: true });
+  }, { config_id: CONFIG.CONFIG_ID });
 });
 el('again').addEventListener('click', function () { show('sReady'); ready(); loadSdk(); });
 (function start() {
