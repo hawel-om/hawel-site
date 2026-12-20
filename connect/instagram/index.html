@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اربط إنستقرام متجرك — نظام حوّل</title>
+<meta name="description" content="اربط حساب إنستقرام متجرك بنظام حوّل ليرد على رسائل زبائنك الخاصة من سلعك ومعلوماتك.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#ffffff;--soft:#FCF7EC;--ink:#22262a;--mute:#4A4F55;--line:#e2e4e6;--g:#E5B53C;--gd:#9A6F10;--b:#34B7F1;--bad:#B3261E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--soft),var(--bg) 360px);color:var(--ink);font:16px/1.7 Alexandria,"Noto Kufi Arabic",Tahoma,sans-serif}
+h1,h2{margin:0;line-height:1.25;font-weight:800;text-wrap:balance}
+a{color:var(--gd)}
+.top{border-bottom:1px solid var(--line);background:#fff}
+.top .in{max-width:680px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.brand svg{width:50px;height:60px}
+.brand .bw{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.brand .bw b{font-weight:800;font-size:22px;white-space:nowrap}
+.brand .bw small{display:block;margin-top:5px;font-weight:600;white-space:nowrap;letter-spacing:.04em;color:var(--mute)}
+.top .sp{margin-inline-start:auto;color:var(--mute);font-size:15px;text-decoration:none}
+main{max-width:680px;margin:0 auto;padding:28px 16px 64px}
+.screen{display:none}.screen.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+h1{font-size:clamp(26px,5vw,34px);margin-bottom:10px}
+.lead{color:var(--mute);font-size:17px;margin:0 0 22px}
+.store{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;margin-bottom:16px}
+.store i{width:10px;height:10px;border-radius:50%;background:#F5A524}
+.opts{display:grid;gap:12px;margin:0 0 22px}
+.opt{position:relative;display:block;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px 16px 18px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt b{display:block;font-size:17px;padding-inline-start:32px}
+.opt span{display:block;color:var(--mute);font-size:14.5px;padding-inline-start:32px}
+.opt::before{content:"";position:absolute;inset-inline-start:18px;top:20px;width:20px;height:20px;border-radius:50%;border:2px solid #b7c2bc;background:#fff}
+.opt:has(input:checked){border-color:var(--g);box-shadow:0 0 0 3px rgba(229,181,60,.18)}
+.opt:has(input:checked)::before{border-color:var(--g);background:radial-gradient(circle,var(--g) 0 5px,#fff 6px)}
+.opt:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.opt b .tag,.tag{display:inline-block;padding-inline-start:8px;margin-inline-start:6px;background:#FAEFD2;color:var(--gd);border-radius:8px;padding:0 8px;font-size:12.5px;font-weight:700;vertical-align:middle}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 22px}
+.box h2{font-size:17px;margin-bottom:8px}
+.box ol,.box ul{margin:0;padding-inline-start:22px}
+.box li{margin:4px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--g);color:#3a3e43;font:700 18px Alexandria,sans-serif;cursor:pointer;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.note{font-size:13.5px;color:var(--mute);margin-top:16px}
+.status{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff;line-height:1.7}
+.status.on{display:block}.status.err{border:1.5px solid var(--bad);color:var(--bad)}.status.info{border:1.5px solid var(--b)}
+.ok-ic{width:64px;height:64px;border-radius:20px;background:var(--g);display:grid;place-items:center;margin-bottom:14px}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center;color:var(--mute)}
+.pre{border-color:#d7dadd}
+.pre h3{font-size:15.5px;margin:14px 0 6px;font-weight:800}
+.pre h3:first-of-type{margin-top:4px}
+.pre li{font-size:15px}
+.pre li b{color:var(--ink)}
+.ack{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px;cursor:pointer;font-size:15px}
+.ack input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--gd)}
+.ack:has(input:checked){border-color:var(--g)}
+.ack:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.jvb{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;font-family:inherit;font-size:15px;font-weight:700;color:#3a3e43;background:#E5B53C;border:0;border-radius:999px;padding:10px 18px 10px 20px;min-height:42px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(229,181,60,.8)}
+.jvb i{width:0;height:0;border-left:9px solid #3a3e43;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#vV{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(10,14,16,.85)}
+#vV .hv{position:relative;width:min(92vw,calc(86vh*9/16));max-width:420px}
+#vV video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+#vV .hx{position:absolute;top:-46px;left:0;min-height:38px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#1d2326;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="https://hawel.om">
+    <svg aria-hidden="true" viewBox="35 25 36 52"><mask id="hm1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#fff"/><path d="M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z" transform="translate(50 43) scale(0.01381) translate(-764.0 165.5)" fill="#000"/><path d="M43 69l5.5 5.5 17-19" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#E5B53C" mask="url(#hm1)"/><path d="M43 69l5.5 5.5 17-19" stroke="#E5B53C" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="bw"><b>نظام حوّل</b><small dir="ltr">Hawel System</small></span></a>
+  <a class="sp" href="/dashboard/">لوحة متجري</a>
+</div></header>
+
+<main>
+  <section class="screen on" id="sLoad"><div class="spin" aria-hidden="true"></div><p class="center">جارٍ التحقق…</p></section>
+
+  <section class="screen" id="sLogin">
+    <h1>ادخل لوحة متجرك أولاً</h1>
+    <p class="lead">ربط إنستقرام يتم من حساب متجرك في نظام حوّل، حتى يرد النظام على زبائنك من سلعك ومعلوماتك التي جهّزتها.</p>
+    <a class="btn" href="/join/">ادخل لوحتك</a>
+    <a class="btn line" href="/join/">ليس لي متجر بعد، أريد التسجيل</a>
+  </section>
+
+  <section class="screen" id="sAlready">
+    <h1>إنستقرام متجرك مربوط ✅</h1>
+    <p class="lead" id="alreadyP">نظام حوّل يرد على رسائل زبائنك الخاصة في إنستقرام.</p>
+    <a class="btn" href="/dashboard/">افتح لوحة متجرك</a>
+    <button class="btn line" id="again" type="button">اربط حساباً آخر</button>
+  </section>
+
+  <section class="screen" id="sReady">
+    <div class="store"><i aria-hidden="true"></i><span id="storeName">متجرك</span></div>
+    <h1>اربط إنستقرام متجرك</h1>
+    <p class="lead">يرد نظام حوّل على الرسائل الخاصة التي تصل حساب متجرك في إنستقرام، من سلعك ومعلوماتك نفسها، ويرسل صور السلع. وما لا يعرفه يرسله لك على واتساب لترد بنفسك.</p>
+
+    <div class="box pre">
+      <h2>قبل أن تبدأ</h2>
+      <h3>ما تحتاجه</h3>
+      <ul>
+        <li><b>حساب إنستقرام احترافي لمتجرك</b> (أعمال أو صانع محتوى). إن كان شخصياً فحوّله من إعدادات إنستقرام: «نوع الحساب والأدوات» ← «التبديل إلى حساب احترافي». التحويل مجاني ولا يمس متابعيك ولا منشوراتك.</li>
+        <li><b>صفحة فيسبوك مربوطة بحساب إنستقرام هذا.</b> إن لم تكن لديك، فأنشئها واربطها من إنستقرام: «مركز الحسابات» ← «الحسابات».</li>
+        <li><b>حساب فيسبوك</b> تدير به هذه الصفحة، تدخل به في نافذة الربط.</li>
+      </ul>
+      <h3>ما يجب أن تعرفه</h3>
+      <ul>
+        <li><b>حسابك يبقى باسمك.</b> تمنح نظام حوّل إذناً بقراءة رسائل متجرك الخاصة والرد عليها فقط، وتستطيع سحبه متى شئت من إعدادات فيسبوك.</li>
+        <li><b>لا رسوم من ميتا</b> على ردود إنستقرام.</li>
+        <li><b>يرد النظام على من راسل متجرك</b> خلال 24 ساعة من آخر رسالة، ولا يرسل رسائل إعلانية من حسابك.</li>
+        <li><b>إيصالات التحويل</b> تُفحص على واتساب متجرك، والنظام يوجّه الزبون إليه.</li>
+        <li><b>لن نطلب منك</b> كلمة مرور ولا أي رمز تحقق.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>ماذا سيحدث؟</h2>
+      <ol>
+        <li>تفتح نافذة من فيسبوك: ادخل بحسابك في فيسبوك.</li>
+        <li>اختر صفحة متجرك وحساب إنستقرام المربوط بها.</li>
+        <li>وافق على الأذونات، وتعود إلى هذه الصفحة.</li>
+      </ol>
+    </div>
+
+    <label class="ack"><input type="checkbox" id="ack"><span>قرأت ما سبق، وأوافق أن يرد نظام حوّل على رسائل متجري الخاصة في إنستقرام.</span></label>
+    <button class="btn" id="go" type="button" disabled>جارٍ التحميل…</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <p class="note">بالمتابعة توافق على <a href="/privacy/">سياسة الخصوصية</a>.</p>
+  </section>
+
+  <section class="screen" id="sDone">
+    <div class="ok-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#3a3e43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>تم ربط إنستقرام متجرك</h1>
+    <p class="lead" id="doneP">نظام حوّل يرد الآن على رسائل زبائنك الخاصة في إنستقرام.</p>
+    <div class="box">
+      <h2>جرّبه الآن</h2>
+      <ol>
+        <li>من حساب إنستقرام آخر، أرسل رسالة خاصة إلى حساب متجرك تسأل فيها عن سلعة.</li>
+        <li>يصلك الرد آلياً من سلعك ومعلوماتك.</li>
+        <li>أي سلعة أو معلومة ناقصة أضفها من لوحتك، فيعرفها النظام فوراً.</li>
+      </ol>
+    </div>
+    <a class="btn" href="/dashboard/">افتح لوحة متجرك</a>
+  </section>
+</main>
+
+<script>
+var CONFIG = {
+  APP_ID: '4717353265189777',
+  CONFIG_ID: '2722676871486175', // إعداد «Hawel Instagram connect»: رمز مستخدم، أذونات إنستقرام والصفحات.
+  GRAPH_VERSION: 'v25.0',
+  API: 'https://shoogp.app.n8n.cloud/webhook/hawel-ig-link'
+};
+var S = ''; try { S = localStorage.getItem('hw_s') || ''; } catch (e) {}
+var sdkReady = false, busy = false;
+function el(id) { return document.getElementById(id); }
+function show(id) { ['sLoad', 'sLogin', 'sAlready', 'sReady', 'sDone'].forEach(function (k) { el(k).classList.toggle('on', k === id); }); window.scrollTo(0, 0); }
+function msg(cls, t) { var b = el('status'); b.className = 'status on ' + cls; b.textContent = t; }
+function api(body) {
+  return fetch(CONFIG.API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, err: 'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.' }; });
+}
+function ready() { var g = el('go'); var ok = el('ack').checked; g.disabled = busy || !sdkReady || !ok; g.textContent = !sdkReady ? 'جارٍ التحميل…' : (ok ? 'اربط إنستقرام' : 'علّم «قرأت» أولاً'); }
+el('ack').addEventListener('change', ready);
+function loadSdk() {
+  if (window.FB || document.getElementById('fbsdk')) return;
+  var s = document.createElement('script'); s.id = 'fbsdk'; s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://connect.facebook.net/ar_AR/sdk.js'; document.body.appendChild(s);
+}
+window.fbAsyncInit = function () {
+  FB.init({ appId: CONFIG.APP_ID, autoLogAppEvents: true, xfbml: false, version: CONFIG.GRAPH_VERSION });
+  sdkReady = true; ready();
+};
+el('go').addEventListener('click', function () {
+  busy = true; ready(); el('status').className = 'status';
+  FB.login(function (r) {
+    if (!(r && r.authResponse && r.authResponse.code)) { busy = false; ready(); msg('err', 'لم يكتمل الدخول بفيسبوك. يمكنك المحاولة مرة أخرى.'); return; }
+    msg('info', 'جارٍ إكمال الربط… لا تغلق الصفحة.');
+    api({ op: 'link', tok: S, code: r.authResponse.code }).then(function (d) {
+      busy = false; ready();
+      if (d.ok) { el('doneP').textContent = 'رُبط حساب ‎@' + (d.ig || '') + '. نظام حوّل يرد الآن على رسائل زبائنك الخاصة فيه.'; show('sDone'); }
+      else msg('err', d.err || 'تعذّر إكمال الربط من جهتنا. راسلنا على info@hawel.om وسنكمله معك.');
+    });
+  }, { config_id: CONFIG.CONFIG_ID, response_type: 'code', override_default_response_type: true });
+});
+el('again').addEventListener('click', function () { show('sReady'); ready(); loadSdk(); });
+(function start() {
+  if (!/^[0-9a-f]{32,128}$/.test(S)) { show('sLogin'); return; }
+  api({ op: 'check', tok: S }).then(function (d) {
+    if (!d.ok) { if (d.login) { try { localStorage.removeItem('hw_s'); } catch (e) {} } show('sLogin'); return; }
+    el('storeName').textContent = d.name || 'متجرك';
+    if (d.linked) { el('alreadyP').textContent = 'نظام حوّل يرد على رسائل ‎@' + d.ig + ' الخاصة في إنستقرام.'; show('sAlready'); return; }
+    show('sReady'); ready(); loadSdk();
+  });
+})();
+</script>
+<script>(function(){function fit(){document.querySelectorAll('.brand .bw').forEach(function(w){var b=w.querySelector('b'),s=w.querySelector('small');if(!b||!s)return;s.style.fontSize='20px';var r=b.getBoundingClientRect().width/s.getBoundingClientRect().width;s.style.fontSize=(20*r*0.98)+'px'})}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);fit()})();</script>
+</body>
+</html>
