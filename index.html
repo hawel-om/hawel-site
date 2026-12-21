@@ -222,7 +222,7 @@
   /* souq scene: whole alley at full width, anchored to the bottom, sky fades in above */
   @media(min-width:900px){
    .hero.souq{background:linear-gradient(to left,#0c1014 0%,#0c1014 8%,rgba(12,16,20,.6) 22%,rgba(12,16,20,.15) 40%,rgba(12,16,20,0) 50%),linear-gradient(to bottom,#0c1014 0,#0c1014 calc(100% - 55.8vw),rgba(12,16,20,0) calc(100% - 55.8vw + 18vw)),url(assets/hero-souq-v7.jpg) 0 100%/100% auto no-repeat,#0c1014;padding-bottom:clamp(90px,11vw,170px)!important}
-   .hero.souq .hero-grid{top:150px}
+   .hero.souq .hero-grid{top:150px;z-index:1}
    .hero.souq .hero-curve{position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,11vw,170px);background:transparent;margin:0;z-index:1}
   }
   .hero-brand.side{gap:clamp(6px,.7vw,12px);font-size:inherit}
@@ -230,6 +230,22 @@
   .hero-brand.side .bw{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
   .hero-brand.side .bw b{font-weight:800;font-size:clamp(2.2rem,3.4vw,3.4rem);color:#fff;white-space:nowrap}
   .hero-brand.side .bw small{display:block;margin-top:.35em;font-weight:600;color:#fff;white-space:nowrap;letter-spacing:.06em;font-size:1rem;opacity:.92}
+  /* rotating backgrounds: the approved post designs, over the souq scene (first slide) */
+  .hero-rot{display:none}
+  .rot-s{position:absolute;inset:0;isolation:isolate;opacity:0;transition:opacity 1.6s ease;background:#0c1014;overflow:hidden;pointer-events:none}
+  .rot-s.on{opacity:1}
+  .rot-s .amb{display:none}
+  .rot-b{position:absolute;z-index:2;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(12,16,20,.6);color:#fff;cursor:pointer;display:grid;place-items:center}
+  .rot-b svg{width:16px;height:16px;fill:currentColor}
+  @media(max-width:899px){.souq-m{position:relative}.rot-b{left:16px;bottom:17%;width:34px;height:34px}}
+  @media(min-width:900px){
+   .hero-rot{display:block;position:absolute;inset:0;z-index:0;isolation:isolate;pointer-events:none}
+   .rot-s{display:flex;align-items:center;justify-content:flex-end;padding-bottom:clamp(90px,11vw,170px)}
+   .rot-s .amb{display:block;position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(46px) brightness(.34)}
+   .rot-s::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to left,rgba(12,16,20,.82) 0,rgba(12,16,20,.72) 42%,rgba(12,16,20,0) 62%)}
+   .rot-s .pic{position:relative;z-index:1;width:calc(50vw + 40px);height:auto;-webkit-mask:linear-gradient(to left,transparent 0,#000 8%),linear-gradient(to bottom,transparent 0,#000 11%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(to left,transparent 0,#000 8%),linear-gradient(to bottom,transparent 0,#000 11%,#000 88%,transparent 100%);mask-composite:intersect}
+   .rot-b{pointer-events:auto;left:28px;bottom:calc(clamp(90px,11vw,170px) + 18px)}
+  }
 </style>
 </head>
 <body>
@@ -245,6 +261,7 @@
 <main id="top">
   <!-- ===== Hero ===== -->
   <section class="hero souq" style="padding-bottom:0">
+    <div class="hero-rot"></div>
     <div class="stars"></div>
     <div class="moon"></div>
     <div class="wrap hero-grid">
@@ -302,7 +319,7 @@
       </div>
       </div>
 
-      <div class="souq-m" aria-hidden="true"><img src="assets/hero-souq-m5.jpg" alt=""></div>
+      <div class="souq-m"><img src="assets/hero-souq-m5.jpg" alt=""></div>
     </div>
     <div class="skyline" aria-hidden="true">
       <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">
@@ -736,5 +753,40 @@ m.addEventListener('click',function(e){if(e.target===m||e.target.classList.conta
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on'))close();});})();
 </script>
 <script>(function(){function fit(){var b=document.querySelector('.hero-brand.side .bw b'),s=document.querySelector('.hero-brand.side .bw small');if(!b||!s)return;s.style.fontSize='20px';var r=b.getBoundingClientRect().width/s.getBoundingClientRect().width;s.style.fontSize=(20*r*0.98)+'px'}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);fit()})();</script>
+<script>
+/* Rotating hero backgrounds. Each image loads only just before its turn. */
+(function(){
+  var names=['ticker-mall','race-car','home-jewelry','clock','sign','sales-chart','home-fabrics','traffic-amber','door-signs','job','product-photo','stock-board','home-spices','hourglass','ticker-souq','bucket','breakers','shift-board','traffic-carts','notebook'];
+  var HOLD=7000,FADE=1700,mq=matchMedia('(min-width:900px)'),still=matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+  if(still)return;
+  var i=Math.floor(Math.random()*names.length),n=0,cur=null,timer,paused=false,seen=true,gen=0;
+  var PAUSE='<svg viewBox="0 0 16 16"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>',PLAY='<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+  var btn=document.createElement('button');btn.type='button';btn.className='rot-b';
+  function host(){return document.querySelector(mq.matches?'.hero-rot':'.souq-m')}
+  function label(){btn.innerHTML=paused?PLAY:PAUSE;btn.setAttribute('aria-label',paused?'تشغيل تبديل الخلفيات':'إيقاف تبديل الخلفيات')}
+  function plan(){clearTimeout(timer);if(!paused&&seen&&!document.hidden)timer=setTimeout(next,HOLD)}
+  function drop(el){if(el)setTimeout(function(){el.remove()},FADE)}
+  function next(){
+    var g=++gen;
+    // after every full round, the original souq scene shows again
+    if(n===names.length){n=0;if(cur){cur.classList.remove('on');drop(cur);cur=null}plan();return}
+    var im=new Image();im.alt='';im.className='pic';im.src='assets/hero-rot/'+names[i]+'.webp';
+    i=(i+1)%names.length;n++;
+    (im.decode?im.decode():new Promise(function(ok,no){im.onload=ok;im.onerror=no})).then(function(){
+      if(g!==gen)return;
+      var s=document.createElement('div');s.className='rot-s';s.setAttribute('aria-hidden','true');
+      var b=im.cloneNode();b.className='amb';s.appendChild(b);s.appendChild(im);
+      var h=host();h.insertBefore(s,btn.parentNode===h?btn:null);s.offsetWidth;s.classList.add('on');
+      drop(cur);cur=s;plan();
+    },function(){if(g===gen)plan()});
+  }
+  btn.addEventListener('click',function(){paused=!paused;if(paused)gen++;label();plan()});
+  document.addEventListener('visibilitychange',plan);
+  function mount(){gen++;if(cur){cur.remove();cur=null}(mq.matches?document.querySelector('.hero.souq'):host()).appendChild(btn);
+    if(io){io.disconnect();io.observe(host())}plan()}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;plan()}):null;
+  mq.addEventListener('change',mount);label();mount();
+})();
+</script>
 </body>
 </html>
