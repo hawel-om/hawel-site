@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4A4F55">
+<meta name="apple-mobile-web-app-title" content="نظام حوّل">
+<title>كلّم نظام حوّل</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='#3a3e43'/%3E%3Cg transform='translate(50 50) scale(1.55) translate(-51.5 -51)'%3E%3Cmask id='f' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100'%3E%3Crect x='37.5' y='27.5' width='25' height='45' rx='6.5' fill='#fff'/%3E%3Cpath d='M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z' transform='translate(50 43) scale(0.01381) translate(-764.0 165.5)' fill='#000'/%3E%3Cpath d='M43 69l5.5 5.5 17-19' stroke='#000' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect x='37.5' y='27.5' width='25' height='45' rx='6.5' fill='#E5B53C' mask='url(#f)'/%3E%3Cpath d='M43 69l5.5 5.5 17-19' stroke='#E5B53C' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Alexandria',system-ui,sans-serif;background:#4A4F55;color:#fff;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:28px 20px max(20px,env(safe-area-inset-bottom));text-align:center}
+.logo{width:76px;height:76px}
+.logo svg{width:100%;height:100%;display:block}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;width:100%;padding:24px 0}
+.call{position:relative;width:min(58vw,232px);aspect-ratio:1;border:0;border-radius:50%;background:#E5B53C;color:#2c3034;display:grid;place-items:center;transition:background .2s}
+.call svg{width:46%;height:46%;position:relative}
+.call::before{content:"";position:absolute;inset:0;border-radius:50%;background:#E5B53C;opacity:.28;transform:scale(calc(1 + var(--lv,0)*.45));transition:transform .09s linear;z-index:-1}
+.call:focus-visible,.end:focus-visible{outline:4px solid #fff;outline-offset:6px}
+.on .call,.wait .call{cursor:default}
+.wait .call{animation:p 1.1s ease-in-out infinite}
+.done .call{background:#4FB477}
+@keyframes p{50%{transform:scale(.94)}}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+.st{margin:-14px 0 0;min-height:1.7em;color:#E3E6E8;font-size:1.05rem}
+.st.err{color:#FFD9A8}
+.end{display:none;width:84px;height:84px;border:0;border-radius:50%;background:#D93A32;place-items:center}
+.end svg{width:44%;height:44%;transform:rotate(135deg)}
+.on .end,.wait .end{display:grid}
+details{width:100%;max-width:520px;text-align:right;background:#3d4247;border-radius:16px;padding:12px 16px;font-size:.88rem}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+#log{max-height:32vh;overflow:auto;margin-top:8px}
+#log p{margin:0 0 6px;overflow-wrap:anywhere}
+#log b{color:#E5B53C;font-weight:600}
+#cost{color:#D5D9DD;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.wait .call{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#fff"/><path d="M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z" transform="translate(50 43) scale(0.01381) translate(-764.0 165.5)" fill="#000"/><path d="M43 69l5.5 5.5 17-19" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><symbol id="logo" viewBox="35 25 36 52"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#E5B53C" mask="url(#lgm)"/><path d="M43 69l5.5 5.5 17-19" stroke="#E5B53C" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ph" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></symbol></svg>
+<main id="m">
+  <div class="logo"><svg role="img" aria-label="نظام حوّل"><use href="#logo"/></svg></div>
+  <div class="mid">
+    <button class="call" id="call" aria-label="كلّم نظام حوّل"><svg aria-hidden="true"><use href="#ph"/></svg></button>
+    <h1>كلّم نظام حوّل</h1>
+    <p class="st" id="st" role="status">اضغط الزر وتكلّم</p>
+    <button class="end" id="end" aria-label="إنهاء المكالمة"><svg aria-hidden="true"><use href="#ph"/></svg></button>
+  </div>
+  <details><summary>تفاصيل التجربة</summary><div id="log"></div><p id="cost">تظهر هنا مدة المكالمة وتكلفتها التقديرية.</p></details>
+</main>
+<script>
+(function(){
+'use strict';
+var API='https://shoogp.app.n8n.cloud/webhook/hw-talk-9ac51b3d91f1f0ce/api';
+var WS='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=';
+var MAX=5*60; // أقصى مدة للمكالمة بالثواني
+var $=function(i){return document.getElementById(i)};
+// المفتاح في الرابط بعد # فلا يصل إلى الخادم ولا يُكتب في الموقع. يبقى في الرابط ليعمل من أيقونة الشاشة.
+var key=(location.hash.match(/k=([0-9a-f]{48})/)||[])[1]||'';
+try{ if(key) localStorage.setItem('hw_talk',key); else key=localStorage.getItem('hw_talk')||''; }catch(e){}
+var c=null; // المكالمة الجارية
+
+function state(cls,text,err){ $('m').className=cls; $('st').textContent=text; $('st').className='st'+(err?' err':''); }
+function line(who,text){ var p=document.createElement('p'),b=document.createElement('b'); b.textContent=who+': '; p.appendChild(b); p.appendChild(document.createTextNode(text)); $('log').appendChild(p); $('log').scrollTop=1e6; return p; }
+function api(o){ o.k=key; var a=new AbortController(),t=setTimeout(function(){a.abort()},20000);
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:a.signal}).then(function(r){return r.json()}).finally(function(){clearTimeout(t)}); }
+function beep(ctx,f,at,len){ var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.14,t+.02); g.gain.linearRampToValueAtTime(0,t+len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len); }
+function b64(buf){ var u=new Uint8Array(buf),s=''; for(var i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); }
+function norm(t){ return String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g,' ').replace(/ +/g,' ').trim(); }
+// هل قال صاحب المتجر «نعم»؟ أي نفي يمنع الحفظ.
+function saidYes(t){ var w=norm(t).toLowerCase().split(' ');
+  var no=['لا','لاء','مب','مش','مو','الغ','الغي','الغه','خطا','غلط','no','وقف','لحظه','لحظة','انتظر'];
+  var yes=['نعم','نعام','اي','ايه','ايوه','ايوا','ايوة','هيه','تمام','اوكي','اوك','ok','okay','yes','صح','صحيح','احفظ','احفظه','احفظها','موافق','اكيد','زين','اعتمد'];
+  return !w.some(function(x){return no.indexOf(x)>=0}) && w.some(function(x){return yes.indexOf(x)>=0}); }
+
+// الميكروفون يُحوَّل إلى 16 كيلوهرتز في قطع من 40 ملي ثانية.
+var WORK='class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.a=0;this.n=0;this.p=0;this.o=new Int16Array(640);this.i=0;this.e=0}process(x){const d=x[0][0];if(d)for(let k=0;k<d.length;k++){this.a+=d[k];this.n++;this.p++;if(this.p>=this.r){this.p-=this.r;const v=Math.max(-1,Math.min(1,this.a/this.n));this.a=0;this.n=0;this.o[this.i++]=v*32767;this.e+=v*v;if(this.i===640){this.port.postMessage({b:this.o.buffer,l:Math.sqrt(this.e/640)},[this.o.buffer]);this.o=new Int16Array(640);this.i=0;this.e=0}}}return true}}registerProcessor("mic",P)';
+
+function start(){
+  if(c) return;
+  if(!key){ state('','هذا الرابط ناقص. افتح الرابط الكامل.',true); return; }
+  if(!navigator.mediaDevices||!window.AudioWorkletNode){ state('','هذا المتصفح لا يدعم المكالمة. جرّب كروم أو سفاري.',true); return; }
+  $('log').textContent='';
+  var me=c={srcs:[],next:0,pend:null,cost:0,t0:0,ready:false};
+  state('wait','يتصل…');
+  me.ctx=new (window.AudioContext||window.webkitAudioContext)(); me.ctx.resume();
+  me.out=me.ctx.createGain(); me.an=me.ctx.createAnalyser(); me.an.fftSize=512; me.out.connect(me.an); me.an.connect(me.ctx.destination);
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})
+  .then(function(s){ me.stream=s; if(c!==me){ kill(me); throw 0; }
+    var u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));
+    return Promise.all([api({op:'start'}),me.ctx.audioWorklet.addModule(u)]); })
+  .then(function(r){ if(c!==me) throw 0; if(!r[0].ok){ var e=new Error(r[0].error); e.user=true; throw e; }
+    me.goods=r[0].goods; connect(me,r[0]); })
+  .catch(function(e){ if(e===0||c!==me) return;
+    var t=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'اسمح باستعمال الميكروفون ثم اضغط الزر مرة أخرى.':e&&e.name==='NotFoundError'?'لا يوجد ميكروفون في هذا الجهاز.':e&&e.user?e.message:'تعذّر الاتصال. تأكد من الإنترنت ثم حاول.';
+    stop(t,true); });
+}
+
+function connect(me,r){
+  var w=me.ws=new WebSocket(WS+encodeURIComponent(r.token));
+  me.guard=setTimeout(function(){ if(!me.ready&&c===me) stop('تعذّر الاتصال. حاول مرة أخرى.',true); },15000);
+  w.onopen=function(){ w.send(JSON.stringify({setup:{model:r.model}})); };
+  w.onclose=function(e){ if(c===me) stop(me.ready?'انقطعت المكالمة. اضغط الزر لتتصل من جديد.':'تعذّر الاتصال. حاول مرة أخرى.',true,'رمز الإغلاق '+e.code+(e.reason?' — '+e.reason.slice(0,160):'')); };
+  var q=Promise.resolve();
+  w.onmessage=function(e){ q=q.then(function(){ return typeof e.data==='string'?e.data:e.data.text(); }).then(function(t){ if(c===me) got(me,JSON.parse(t)); }).catch(function(x){ console.error(x); }); };
+}
+
+function live(me){
+  me.ready=true; clearTimeout(me.guard); me.t0=Date.now();
+  beep(me.ctx,520,0,.12); beep(me.ctx,700,.13,.14);
+  state('on','المكالمة تعمل');
+  me.mic=me.ctx.createMediaStreamSource(me.stream); me.node=new AudioWorkletNode(me.ctx,'mic',{numberOfOutputs:0}); me.mic.connect(me.node);
+  me.lv=0;
+  me.node.port.onmessage=function(e){ if(c!==me) return; me.lv=e.data.l; if(me.ws.readyState===1) me.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(e.data.b),mimeType:'audio/pcm;rate=16000'}}})); };
+  me.ws.send(JSON.stringify({realtimeInput:{text:'(بدأت المكالمة)'}}));
+  if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ if(c===me) me.lock=l; else l.release(); }).catch(function(){});
+  var a=new Uint8Array(256);
+  me.tick=setInterval(function(){
+    me.an.getByteTimeDomainData(a); var m=0; for(var i=0;i<a.length;i++) m=Math.max(m,Math.abs(a[i]-128)/128);
+    $('call').style.setProperty('--lv',Math.min(1,Math.max(m*1.6,me.lv*5)).toFixed(2));
+    if(!me.flash){ var talking=me.next>me.ctx.currentTime; $('st').textContent=talking?'نظام حوّل يتكلّم':'أسمعك، تكلّم'; }
+    if(Date.now()-me.t0>MAX*1000) stop('انتهت مدة المكالمة. اضغط الزر لتكمل.');
+  },90);
+}
+
+function got(me,m){
+  if(m.setupComplete){ live(me); return; }
+  var s=m.serverContent;
+  if(s){
+    if(s.interrupted) hush(me);
+    var ps=(s.modelTurn&&s.modelTurn.parts)||[];
+    ps.forEach(function(p){ if(p.inlineData){ if(me.pend&&!me.pend.asked){ me.pend.asked=true; me.pend.heard=''; } play(me,p.inlineData.data); } });
+    if(s.inputTranscription&&s.inputTranscription.text){ var t=s.inputTranscription.text; if(me.pend) me.pend.heard+=t; say(me,'أنت',t); }
+    if(s.outputTranscription&&s.outputTranscription.text) say(me,'النظام',s.outputTranscription.text);
+    if(s.turnComplete) me.who='';
+  }
+  if(m.toolCallCancellation&&me.pend) me.pend=null;
+  if(m.toolCall) (m.toolCall.functionCalls||[]).forEach(function(f){ tool(me,f).then(function(r){ if(c===me&&me.ws.readyState===1) me.ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}})); }); });
+  if(m.usageMetadata) usage(me,m.usageMetadata);
+}
+function say(me,who,t){ if(me.who!==who){ me.who=who; me.p=line(who,''); } me.p.lastChild.textContent+=t; $('log').scrollTop=1e6; }
+
+function tool(me,f){
+  if(f.name==='propose_price'){
+    var a=f.args||{},n=norm(a.name),p=Number(a.price),g=me.goods.filter(function(x){return norm(x.name)===n});
+    if(g.length!==1) return Promise.resolve({ok:false,error:'لا توجد سلعة بهذا الاسم حرفياً. اسأل صاحب المتجر أي سلعة يقصد.'});
+    if(!(p>0)) return Promise.resolve({ok:false,error:'السعر غير واضح. اسأل عنه مرة أخرى.'});
+    me.pend={name:g[0].name,price:p,old:g[0].price,good:g[0],asked:false,heard:''};
+    line('تجهيز',g[0].name+' من '+(g[0].price===''?'بلا سعر':g[0].price)+' إلى '+p);
+    me.who='';
+    return Promise.resolve({ok:true,saved:false,name:g[0].name,old_price:g[0].price,new_price:p,next:'قل السلعة والسعر القديم والجديد ثم اسأل: أحفظ؟'});
+  }
+  if(f.name==='confirm_price'){
+    var d=me.pend;
+    if(!d) return Promise.resolve({ok:false,error:'لا يوجد تغيير جاهز. ابدأ بـ propose_price.'});
+    // نص كلامه قد يصل بعد طلب الحفظ بقليل، فننتظره حتى ثانيتين ونصف.
+    return new Promise(function(res){ var n=0; (function w(){ if((d.asked&&saidYes(d.heard))||n++>=25) res(); else setTimeout(w,100); })(); }).then(function(){
+      if(me.pend!==d) return {ok:false,error:'تغيّر الطلب. ابدأ من جديد.'};
+      if(!d.asked||!saidYes(d.heard)){ line('منع','لم أسمع «نعم»، فلم يُحفظ شيء'); me.who=''; d.heard=''; d.asked=false; return {ok:false,error:'لم يُسمع «نعم» واضحة. اسأله مرة أخرى: أحفظ؟'}; }
+      me.pend=null;
+      return api({op:'price',name:d.name,price:d.price,old:d.old}).then(function(r){
+        if(r.ok){ d.good.price=r.price; line('حُفظ',r.name+' = '+r.price+' ر.ع'); me.who='';
+          if(c===me){ me.flash=true; beep(me.ctx,660,0,.1); beep(me.ctx,880,.1,.16); state('on done','حُفظ السعر'); setTimeout(function(){ me.flash=false; if(c===me) state('on','أسمعك، تكلّم'); },1800); } }
+        else line('لم يُحفظ',r.error||'');
+        return r; },function(){ line('لم يُحفظ','لم يصل رد من الخادم'); return {ok:false,error:'لم يصل رد. لا نعرف هل حُفظ السعر، وعليه أن يتأكد لاحقاً.'}; });
+    });
+  }
+  return Promise.resolve({ok:false,error:'أداة غير معروفة'});
+}
+
+function play(me,b){
+  var s=atob(b),n=s.length>>1,buf=me.ctx.createBuffer(1,n,24000),d=buf.getChannelData(0);
+  for(var i=0;i<n;i++){ var v=s.charCodeAt(2*i)|(s.charCodeAt(2*i+1)<<8); d[i]=(v>32767?v-65536:v)/32768; }
+  var x=me.ctx.createBufferSource(); x.buffer=buf; x.connect(me.out);
+  if(me.next<me.ctx.currentTime+.04) me.next=me.ctx.currentTime+.08;
+  x.start(me.next); me.next+=buf.duration; me.srcs.push(x);
+  x.onended=function(){ me.srcs=me.srcs.filter(function(y){return y!==x}); };
+}
+function hush(me){ me.srcs.forEach(function(x){ try{x.stop()}catch(e){} }); me.srcs=[]; me.next=0; }
+
+// أسعار gemini-3.8-live بالدولار لكل مليون رمز (أكتوبر 2026): صوت داخل 3، نص داخل 0.75، صوت خارج 12، نص وتفكير خارج 4.5. وما لم يُفصَّل يُحسب نصاً.
+function usage(me,u){
+  var f=function(l){ return (l||[]).reduce(function(s,x){ return s+(x.modality==='AUDIO'?x.tokenCount||0:0); },0); };
+  var ia=f(u.promptTokensDetails),oa=f(u.responseTokensDetails),i=u.promptTokenCount||0,o=(u.responseTokenCount||0);
+  me.cost+=(ia*3+Math.max(0,i-ia)*.75+oa*12+Math.max(0,o-oa)*4.5)/1e6;
+}
+function kill(me){ clearTimeout(me.guard); clearInterval(me.tick); hush(me);
+  if(me.stream) me.stream.getTracks().forEach(function(t){t.stop()});
+  if(me.ws){ me.ws.onclose=null; try{me.ws.close()}catch(e){} }
+  if(me.lock) me.lock.release().catch(function(){});
+  setTimeout(function(){ me.ctx.close().catch(function(){}); },500); }
+function stop(text,err,detail){
+  var me=c; if(!me) return; c=null;
+  if(err&&me.ctx.state==='running'){ beep(me.ctx,300,0,.18); beep(me.ctx,220,.2,.24); }
+  kill(me); $('call').style.setProperty('--lv',0);
+  if(detail) line('تفصيل',detail);
+  if(me.t0){ var s=(Date.now()-me.t0)/1000; $('cost').textContent='المدة: '+Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')+' — التكلفة التقديرية: '+me.cost.toFixed(4)+' دولار (نحو '+(me.cost*384.5).toFixed(1)+' بيسة).'; }
+  state('',text||'انتهت المكالمة. اضغط الزر لتتصل مرة أخرى.',!!err);
+}
+$('call').onclick=start;
+$('end').onclick=function(){ stop(); };
+addEventListener('pagehide',function(){ stop(); });
+})();
+</script>
+</body>
+</html>
