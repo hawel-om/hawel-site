@@ -60,7 +60,8 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 'use strict';
 var API='https://shoogp.app.n8n.cloud/webhook/hw-talk-9ac51b3d91f1f0ce/api';
 var WS='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=';
-var MAX=5*60; // أقصى مدة للمكالمة بالثواني
+var MAX=3*60; // أقصى مدة للمكالمة بالثواني (قرار إبراهيم 21/12/2026)
+var IDLE=20; // ثواني السكوت قبل الإنهاء التلقائي
 var $=function(i){return document.getElementById(i)};
 // المفتاح في الرابط بعد # فلا يصل إلى الخادم ولا يُكتب في الموقع. يبقى في الرابط ليعمل من أيقونة الشاشة.
 var key=(location.hash.match(/k=([0-9a-f]{48})/)||[])[1]||'';
@@ -113,7 +114,7 @@ function connect(me,r){
 }
 
 function live(me){
-  me.ready=true; clearTimeout(me.guard); me.t0=Date.now();
+  me.ready=true; clearTimeout(me.guard); me.t0=me.act=Date.now();
   beep(me.ctx,520,0,.12); beep(me.ctx,700,.13,.14);
   state('on','المكالمة تعمل');
   me.mic=me.ctx.createMediaStreamSource(me.stream); me.node=new AudioWorkletNode(me.ctx,'mic',{numberOfOutputs:0}); me.mic.connect(me.node);
@@ -126,10 +127,17 @@ function live(me){
     me.an.getByteTimeDomainData(a); var m=0; for(var i=0;i<a.length;i++) m=Math.max(m,Math.abs(a[i]-128)/128);
     $('call').style.setProperty('--lv',Math.min(1,Math.max(m*1.6,me.lv*5)).toFixed(2));
     if(!me.flash){ var talking=me.next>me.ctx.currentTime; $('st').textContent=talking?'نظام حوّل يتكلّم':'أسمعك، تكلّم'; }
-    if(Date.now()-me.t0>MAX*1000) stop('انتهت مدة المكالمة. اضغط الزر لتكمل.');
+    var now=Date.now(),talk=me.next>me.ctx.currentTime;
+    if(talk&&!me.bye) me.act=now;
+    // الوداع: يُطلب من النظام أن يودّعه، ثم تُغلق المكالمة حين ينتهي كلامه. وإن تكلّم صاحب المتجر أثناء وداع السكوت تستمر المكالمة.
+    if(me.bye){ if(talk) me.byeTalk=true; if((me.byeTalk&&!talk&&now-me.bye>1500)||now-me.bye>9000) stop(me.byeWhy==='max'?'انتهت مدة المكالمة. اضغط الزر لتكمل.':'انتهت المكالمة لأنك سكتّ. اضغط الزر لتتصل مرة أخرى.'); }
+    else if(now-me.t0>(MAX-8)*1000) bye(me,'max');
+    else if(now-me.act>IDLE*1000&&!me.busy) bye(me,'idle');
   },90);
 }
 
+function bye(me,why){ me.bye=Date.now(); me.byeWhy=why; me.byeTalk=false; me.pend=null;
+  if(me.ws.readyState===1) me.ws.send(JSON.stringify({realtimeInput:{text:why==='max'?'(انتهى وقت المكالمة. قل فقط: انتهى الوقت، اتصل مرة ثانية إذا احتجت. مع السلامة.)':'(صاحب المتجر ساكت. قل فقط: مع السلامة، اتصل بي متى احتجت.)'}})); }
 function got(me,m){
   if(m.setupComplete){ live(me); return; }
   var s=m.serverContent;
@@ -137,12 +145,12 @@ function got(me,m){
     if(s.interrupted) hush(me);
     var ps=(s.modelTurn&&s.modelTurn.parts)||[];
     ps.forEach(function(p){ if(p.inlineData){ if(me.pend&&!me.pend.asked){ me.pend.asked=true; me.pend.heard=''; } play(me,p.inlineData.data); } });
-    if(s.inputTranscription&&s.inputTranscription.text){ var t=s.inputTranscription.text; if(me.pend) me.pend.heard+=t; say(me,'أنت',t); }
+    if(s.inputTranscription&&s.inputTranscription.text){ var t=s.inputTranscription.text; me.act=Date.now(); if(me.bye&&me.byeWhy==='idle') me.bye=0; if(me.pend) me.pend.heard+=t; say(me,'أنت',t); }
     if(s.outputTranscription&&s.outputTranscription.text) say(me,'النظام',s.outputTranscription.text);
     if(s.turnComplete) me.who='';
   }
   if(m.toolCallCancellation&&me.pend) me.pend=null;
-  if(m.toolCall) (m.toolCall.functionCalls||[]).forEach(function(f){ tool(me,f).then(function(r){ if(c===me&&me.ws.readyState===1) me.ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}})); }); });
+  if(m.toolCall) (m.toolCall.functionCalls||[]).forEach(function(f){ me.busy=(me.busy||0)+1; tool(me,f).then(function(r){ me.busy--; me.act=Date.now(); if(c===me&&me.ws.readyState===1) me.ws.send(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:r}]}})); }); });
   if(m.usageMetadata) usage(me,m.usageMetadata);
 }
 function say(me,who,t){ if(me.who!==who){ me.who=who; me.p=line(who,''); } me.p.lastChild.textContent+=t; $('log').scrollTop=1e6; }
