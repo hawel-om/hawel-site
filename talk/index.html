@@ -17,17 +17,17 @@ html,body{height:100%}
 body{margin:0;font-family:'Alexandria',system-ui,sans-serif;background:#4A4F55;color:#fff;line-height:1.6}
 button{font:inherit;color:inherit;cursor:pointer}
 main{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:28px 20px max(20px,env(safe-area-inset-bottom));text-align:center}
-.logo{width:76px;height:76px}
-.logo svg{width:100%;height:100%;display:block}
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;width:100%;padding:24px 0}
-.call{position:relative;width:min(58vw,232px);aspect-ratio:1;border:0;border-radius:50%;background:#E5B53C;color:#2c3034;display:grid;place-items:center;transition:background .2s}
-.call svg{width:46%;height:46%;position:relative}
-.call::before{content:"";position:absolute;inset:0;border-radius:50%;background:#E5B53C;opacity:.28;transform:scale(calc(1 + var(--lv,0)*.45));transition:transform .09s linear;z-index:-1}
+.call{position:relative;width:min(74vw,300px);aspect-ratio:300/270;border:0;background:none;padding:0;color:#fff;border-radius:36px;-webkit-tap-highlight-color:transparent}
+.call .lg{position:absolute;right:0;top:0;height:100%;width:69%}
+.call .hs{position:absolute;left:0;bottom:4%;width:37%;height:auto;aspect-ratio:1;transform-origin:50% 50%}
+.call .wv{opacity:calc(.35 + var(--lv,0)*.65)}
+.call::before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(229,181,60,.6),rgba(229,181,60,0));opacity:var(--lv,0);transform:scale(calc(1.15 + var(--lv,0)*.35));transition:transform .09s linear,opacity .09s linear;z-index:-1}
 .call:focus-visible,.end:focus-visible{outline:4px solid #fff;outline-offset:6px}
 .on .call,.wait .call{cursor:default}
-.wait .call{animation:p 1.1s ease-in-out infinite}
-.done .call{background:#4FB477}
-@keyframes p{50%{transform:scale(.94)}}
+.wait .call .hs{animation:p .5s ease-in-out infinite}
+.done .call .hs{color:#6FD39A}
+@keyframes p{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 h1{margin:0;font-size:1.6rem;font-weight:800}
 .st{margin:-14px 0 0;min-height:1.7em;color:#E3E6E8;font-size:1.05rem}
 .st.err{color:#FFD9A8}
@@ -40,16 +40,15 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 #log p{margin:0 0 6px;overflow-wrap:anywhere}
 #log b{color:#E5B53C;font-weight:600}
 #cost{color:#D5D9DD;margin:8px 0 0}
-@media(prefers-reduced-motion:reduce){.wait .call{animation:none}}
+@media(prefers-reduced-motion:reduce){.wait .call .hs{animation:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#fff"/><path d="M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z" transform="translate(50 43) scale(0.01381) translate(-764.0 165.5)" fill="#000"/><path d="M43 69l5.5 5.5 17-19" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><symbol id="logo" viewBox="35 25 36 52"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#E5B53C" mask="url(#lgm)"/><path d="M43 69l5.5 5.5 17-19" stroke="#E5B53C" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="ph" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></symbol></svg>
 <main id="m">
-  <div class="logo"><svg role="img" aria-label="نظام حوّل"><use href="#logo"/></svg></div>
   <div class="mid">
-    <button class="call" id="call" aria-label="كلّم نظام حوّل"><svg aria-hidden="true"><use href="#ph"/></svg></button>
+    <button class="call" id="call" aria-label="كلّم نظام حوّل"><svg class="lg" aria-hidden="true"><use href="#logo"/></svg><svg class="hs" viewBox="0 0 24 24" aria-hidden="true"><use href="#ph" width="24" height="24"/><path class="wv" d="M14.2 6.2a4.6 4.6 0 0 1 3.6 3.6M14.6 2.6a8.2 8.2 0 0 1 6.8 6.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <h1>كلّم نظام حوّل</h1>
     <p class="st" id="st" role="status">اضغط الزر وتكلّم</p>
     <button class="end" id="end" aria-label="إنهاء المكالمة"><svg aria-hidden="true"><use href="#ph"/></svg></button>
