@@ -121,7 +121,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .setc>span.ssum{display:none;font-size:.9rem;color:#1F2327;padding:2px 0 12px}
 .setc.shut>span.ssum{display:block}
 .setc>span{font-size:.88rem;color:#4A4F55}
-#locOne{display:flex;flex-direction:column;gap:8px}
+.setc:not(.shut)>.lone{display:flex;flex-direction:column;gap:8px}
 .brs{border-top:1px solid #EBCB7A;margin-top:6px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .brs h4{margin:0;font-size:1rem;color:#1F2327}
 .brs .ihint{margin:0}
@@ -134,7 +134,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .brl button{border:0;background:none;color:#3a3e43;font:inherit;font-size:.9rem;font-weight:700;text-decoration:underline;min-height:44px;padding:0 0 0 12px;cursor:pointer}
 .brl button[data-brd]{color:#b3261e}
 .brf{background:#fff;border:1px solid #dfe1e4;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.brf.hide,.brl.hide,#locOne.hide{display:none}
+.brf.hide,.brl.hide,.setc>.lone.hide{display:none}
 .rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
 .rad input{margin-top:4px;accent-color:#E5B53C}
 .lnk{border:1px solid #dde0e3;background:#f4f5f6;border-radius:16px;padding:12px 12px 4px;margin:6px 0 14px}
@@ -328,7 +328,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <b role="button" tabindex="0" aria-expanded="false">موقع المحل والفروع</b>
         <span class="ssum" id="locSum"></span>
         <span>يرسله المساعد دبوساً على الخريطة لكل زبون يسأل عن مكان محلك، أو يختار أن يستلم طلبه من المحل.</span>
-        <div id="locOne">
+        <div id="locOne" class="lone">
         <div class="gwst off" id="locSt">لم يُحفظ بعد</div>
         <div class="gwacts"><button class="btn" id="bLocHere" type="button">📍 أنا في المحل الآن: احفظ موقعي</button></div>
         <label class="f"><span>أو الصق رابط موقع المحل من خرائط جوجل</span><input id="locUrl" dir="ltr" placeholder="https://maps.app.goo.gl/…" autocomplete="off" spellcheck="false"></label>
