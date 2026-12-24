@@ -121,6 +121,20 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .setc>span.ssum{display:none;font-size:.9rem;color:#1F2327;padding:2px 0 12px}
 .setc.shut>span.ssum{display:block}
 .setc>span{font-size:.88rem;color:#4A4F55}
+#locOne{display:flex;flex-direction:column;gap:8px}
+.brs{border-top:1px solid #EBCB7A;margin-top:6px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.brs h4{margin:0;font-size:1rem;color:#1F2327}
+.brs .ihint{margin:0}
+.brs .iadd{margin:2px 0 0}
+.brl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.brl li{background:#fff;border:1px solid #dfe1e4;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.brl li>div{flex:1 1 100%;min-width:0}
+.brl b{display:block;color:#1F2327}
+.brl i{display:block;font-style:normal;font-size:.86rem;color:#4A4F55;overflow-wrap:anywhere}
+.brl button{border:0;background:none;color:#3a3e43;font:inherit;font-size:.9rem;font-weight:700;text-decoration:underline;min-height:44px;padding:0 0 0 12px;cursor:pointer}
+.brl button[data-brd]{color:#b3261e}
+.brf{background:#fff;border:1px solid #dfe1e4;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.brf.hide,.brl.hide,#locOne.hide{display:none}
 .rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
 .rad input{margin-top:4px;accent-color:#E5B53C}
 .lnk{border:1px solid #dde0e3;background:#f4f5f6;border-radius:16px;padding:12px 12px 4px;margin:6px 0 14px}
@@ -311,13 +325,32 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         </div>
       </div>
       <div class="setc shut" id="locSet">
-        <b role="button" tabindex="0" aria-expanded="false">موقع المحل</b>
+        <b role="button" tabindex="0" aria-expanded="false">موقع المحل والفروع</b>
         <span class="ssum" id="locSum"></span>
         <span>يرسله المساعد دبوساً على الخريطة لكل زبون يسأل عن مكان محلك، أو يختار أن يستلم طلبه من المحل.</span>
+        <div id="locOne">
         <div class="gwst off" id="locSt">لم يُحفظ بعد</div>
         <div class="gwacts"><button class="btn" id="bLocHere" type="button">📍 أنا في المحل الآن: احفظ موقعي</button></div>
         <label class="f"><span>أو الصق رابط موقع المحل من خرائط جوجل</span><input id="locUrl" dir="ltr" placeholder="https://maps.app.goo.gl/…" autocomplete="off" spellcheck="false"></label>
         <div class="gwacts"><button class="btn line" id="bLocUrl" type="button">احفظ من الرابط</button><button class="btn danger hide" id="bLocDel" type="button">حذف الموقع</button></div>
+        </div>
+        <div class="brs">
+          <h4>الفروع</h4>
+          <span class="ihint" id="brHint"></span>
+          <ul class="brl hide" id="brList"></ul>
+          <div class="brf hide" id="brForm">
+            <b id="brFT"></b>
+            <label class="f"><span>اسم الفرع</span><input id="brN" maxlength="20" placeholder="فرع بركاء" autocomplete="off"></label>
+            <label class="f"><span>الولاية</span><input id="brW" list="wilayat" maxlength="30" autocomplete="off"></label>
+            <label class="f"><span>ساعات العمل</span><input id="brH" maxlength="60" placeholder="9 ص إلى 10 م، والجمعة من 4 م" autocomplete="off"></label>
+            <label class="f"><span>هاتف الفرع (اختياري)</span><input id="brP" maxlength="12" inputmode="tel" dir="ltr" autocomplete="off"></label>
+            <label class="f"><span>رابط موقع الفرع من خرائط جوجل</span><input id="brU" dir="ltr" placeholder="https://maps.app.goo.gl/…" autocomplete="off" spellcheck="false"></label>
+            <div class="gwst off" id="brL"></div>
+            <div class="gwacts"><button class="btn line" id="bBrHere" type="button">📍 أنا في هذا الفرع الآن</button></div>
+            <div class="gwacts"><button class="btn" id="bBrSave" type="button">احفظ الفرع</button><button class="btn line" id="bBrNo" type="button">إلغاء</button></div>
+          </div>
+          <button class="iadd" id="bBrAdd" type="button">+ أضف فرعاً</button>
+        </div>
       </div>
       <div class="setc shut" id="depoSet">
         <b role="button" tabindex="0" aria-expanded="false">العربون</b>
@@ -1372,6 +1405,7 @@ function drawLoc() {
   el('bLocDel').className = v ? 'btn danger' : 'btn danger hide'; el('bLocDel').textContent = 'حذف الموقع';
   el('bLocHere').textContent = v ? '📍 أنا في المحل الآن: حدّث موقعي' : '📍 أنا في المحل الآن: احفظ موقعي';
   if (!('locSet' in SETOPEN)) setShut(el('locSet'), !!v);
+  drawBr();
 }
 function locBusy(b) { BUSY = b; ['bLocHere', 'bLocUrl', 'bLocDel'].forEach(function (i) { el(i).disabled = b; }); }
 function locErr(d, m) { if (d && d.error && d.error.indexOf('انتهت الجلسة') === 0) { needLink('انتهت الجلسة'); return; } toast((d && d.error) || m, true); }
@@ -1429,6 +1463,83 @@ el('bLocDel').addEventListener('click', function () {
     SETS = SETS.filter(function (s) { return s.name !== LOCSET; }); drawLoc();
     toast('حُذف موقع المحل. لن يرسله المساعد بعد الآن.');
   });
+});
+// الفروع (قرار إبراهيم 24/12/2026): قسم «إعداد: الفروع»، سطر لكل فرع «الاسم | الولاية | خط العرض,خط الطول | الدوام | الهاتف».
+// من فرعين فأكثر يسأل المساعد «أي فرع؟» حين يحتاج الجواب إليه، ويحل محل «موقع المحل» الواحد. السلع والأسعار والكميات مشتركة بين الفروع.
+var BRSET = 'إعداد: الفروع', BRI = -1, BRLOC = null, BRARM = -1, BRMAX = 10;
+function brAll() {
+  var x = SETS.filter(function (s) { return s.name === BRSET; })[0];
+  return x ? String(x.content).split(/\n+/).map(function (l) { var p = l.split('|').map(function (v) { return v.trim(); }), m = String(p[2] || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/); return { n: p[0], w: p[1] || '', loc: m ? { lat: +m[1], lng: +m[2] } : null, h: p[3] || '', p: p[4] || '' }; }).filter(function (b) { return b.n; }) : [];
+}
+function brText(l) { return l.map(function (b) { return [b.n, b.w, b.loc ? b.loc.lat.toFixed(6) + ',' + b.loc.lng.toFixed(6) : '', b.h, b.p].join(' | '); }).join('\n'); }
+function brClean(v) { return String(v || '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function drawBr() {
+  var l = brAll(), on = l.length > 1; BRARM = -1;
+  el('locOne').classList.toggle('hide', on);
+  if (on) { el('locSum').textContent = 'فروعك: ' + l.map(function (b) { return b.n; }).join('، '); if (!('locSet' in SETOPEN)) setShut(el('locSet'), true); }
+  el('brHint').textContent = on ? 'يسأل المساعد الزبون «أي فرع؟» حين يسأل عن الموقع أو الدوام أو يستلم طلبه بنفسه. السلع والأسعار والكميات واحدة لكل الفروع.'
+    : l.length ? 'أضف الفرع الثاني ليبدأ المساعد بالتفريق بين فروعك.' : 'لك أكثر من محل؟ أضفها كلها هنا، ومنها محلك الأول، ليعرف المساعد أي فرع يقصد الزبون.';
+  el('brList').innerHTML = l.map(function (b, i) {
+    return '<li><div><b>' + esc(b.n) + '</b><i>' + [b.w ? 'ولاية ' + b.w : '', b.h || 'الدوام غير مكتوب', b.p].filter(Boolean).map(esc).join(' · ') + '</i><i>' + (b.loc ? '<a href="https://maps.google.com/?q=' + b.loc.lat + ',' + b.loc.lng + '" target="_blank" rel="noopener">موقعه على الخريطة</a>' : 'الموقع غير محفوظ') + '</i></div><button type="button" data-bre="' + i + '">تعديل</button><button type="button" data-brd="' + i + '">حذف</button></li>';
+  }).join('');
+  el('brList').classList.toggle('hide', !l.length);
+  el('bBrAdd').classList.toggle('hide', l.length >= BRMAX || !el('brForm').classList.contains('hide'));
+}
+function brLocShow() { el('brL').className = 'gwst ' + (BRLOC ? '' : 'off'); el('brL').innerHTML = BRLOC ? '✓ موقع الفرع محدد · <a href="https://maps.google.com/?q=' + BRLOC.lat + ',' + BRLOC.lng + '" target="_blank" rel="noopener">افتحه على الخريطة</a>' : 'لم يُحدد موقع الفرع بعد'; }
+function brOpen(i) {
+  var l = brAll(), b = i >= 0 ? l[i] : { n: '', w: '', loc: l.length ? null : locVal(), h: '', p: '' };
+  BRI = i; BRLOC = b.loc;
+  el('brFT').textContent = i >= 0 ? 'تعديل ' + b.n : l.length ? 'فرع جديد' : 'الفرع الأول (محلك الحالي)';
+  el('brN').value = b.n; el('brW').value = b.w; el('brH').value = b.h; el('brP').value = b.p; el('brU').value = '';
+  brLocShow(); el('brForm').classList.remove('hide'); drawBr(); el('brN').focus();
+}
+function brClose() { el('brForm').classList.add('hide'); drawBr(); }
+function brBusy(v) { BUSY = v; ['bBrHere', 'bBrSave', 'bBrNo', 'bBrAdd'].forEach(function (i) { el(i).disabled = v; }); }
+function brPut(l, msg) {
+  var had = SETS.some(function (s) { return s.name === BRSET; }), content = brText(l);
+  if (content.length > 1450) { toast('بيانات الفروع طويلة. اختصر ساعات العمل.', true); return; }
+  brBusy(true);
+  call(l.length ? { op: 'info_save', tok: S, item: { name: BRSET, content: content, isNew: !had } } : { op: 'info_delete', tok: S, item: { name: BRSET } }).then(function (d) {
+    brBusy(false);
+    if (!d.ok) { locErr(d, 'لم يُحفظ الفرع.'); drawBr(); return; }
+    SETS = SETS.filter(function (s) { return s.name !== BRSET; }).concat(l.length ? [{ name: BRSET, content: content }] : []);
+    SETOPEN.locSet = true; el('brForm').classList.add('hide'); drawLoc(); toast(msg);
+  });
+}
+el('bBrAdd').addEventListener('click', function () { if (!BUSY) brOpen(-1); });
+el('bBrNo').addEventListener('click', function () { if (!BUSY) brClose(); });
+el('brList').addEventListener('click', function (e) {
+  var b = e.target.closest('button'), i; if (!b || BUSY) return;
+  if (b.hasAttribute('data-bre')) { brOpen(+b.getAttribute('data-bre')); return; }
+  i = +b.getAttribute('data-brd');
+  if (BRARM !== i) { drawBr(); BRARM = i; el('brList').querySelector('button[data-brd="' + i + '"]').textContent = 'اضغط مرة أخرى للحذف'; return; }
+  var l = brAll(), n = l[i].n; l.splice(i, 1); brPut(l, 'حُذف ' + n + '.');
+});
+el('bBrHere').addEventListener('click', function () {
+  if (BUSY) return;
+  if (!navigator.geolocation) { toast('متصفحك لا يتيح تحديد الموقع. الصق رابط خرائط جوجل بدلاً منه.', true); return; }
+  brBusy(true); el('bBrHere').textContent = 'جارٍ تحديد موقعك…';
+  function end() { brBusy(false); el('bBrHere').textContent = '📍 أنا في هذا الفرع الآن'; }
+  navigator.geolocation.getCurrentPosition(function (p) {
+    end(); var c = p.coords;
+    if (!(c.latitude > 15 && c.latitude < 28 && c.longitude > 50 && c.longitude < 61)) { toast('الموقع الذي حدده جهازك خارج عُمان. الصق رابط خرائط جوجل بدلاً منه.', true); return; }
+    BRLOC = { lat: c.latitude, lng: c.longitude }; el('brU').value = ''; brLocShow();
+  }, function () { end(); toast('تعذّر تحديد موقعك. اسمح للصفحة بمعرفته، أو الصق رابط خرائط جوجل.', true); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+el('bBrSave').addEventListener('click', function () {
+  if (BUSY) return;
+  var l = brAll(), n = brClean(el('brN').value), u = el('brU').value.trim();
+  if (!n) { toast('اكتب اسم الفرع.', true); el('brN').focus(); return; }
+  if (l.some(function (b, i) { return i !== BRI && b.n === n; })) { toast('يوجد فرع بهذا الاسم.', true); return; }
+  function go() {
+    var b = { n: n, w: brClean(el('brW').value), loc: BRLOC, h: brClean(el('brH').value), p: brClean(el('brP').value) };
+    if (BRI >= 0) l[BRI] = b; else l.push(b);
+    brPut(l, l.length > 1 ? 'حُفظ ' + n + '. يعرف المساعد الآن فروعك.' : 'حُفظ ' + n + '. أضف الفرع الثاني.');
+  }
+  if (!u) { go(); return; }
+  var g = pickLoc(u); if (g) { BRLOC = g; go(); return; }
+  brBusy(true);
+  call({ op: 'gw_loc', tok: S, item: { url: u } }).then(function (d) { brBusy(false); if (!d.ok) { locErr(d, 'لم أستطع قراءة الموقع من هذا الرابط.'); return; } BRLOC = { lat: +d.lat, lng: +d.lng }; go(); });
 });
 function loadInfo() {
   el('iCnt').textContent = 'جارٍ التحميل…';
