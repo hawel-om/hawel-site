@@ -146,6 +146,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .hpg>b button{border:0;background:none;color:#b3261e;font:inherit;font-size:.88rem;font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer}
 .hpt{display:flex;align-items:center;gap:8px;color:#4A4F55;font-size:.92rem}
 .hp .hpt select{flex:1 1 0;width:auto;min-width:0;min-height:46px;border:1px solid #C9CED3;border-radius:14px;padding:8px 10px;background:#fff;font:inherit;color:#1F2327}
+.hpn{font-size:.88rem;line-height:1.7;color:#4A4F55}
 .hpv{background:#FAEFD2;color:#3a3e43;border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.7}
 .hpo{background:#f1f2f3;color:#3a3e43;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.7;white-space:pre-line}
 .rad{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;cursor:pointer;min-height:32px}
@@ -1565,7 +1566,7 @@ function loadInfo() {
     var all = d.info || []; SETS = all.filter(isSet); DZROW = all.filter(isDz)[0] || null; INFO = all.filter(function (x) { return !isSet(x) && !isDz(x); }); IMAX = (d.max || 30) - SETS.length - (DZROW ? 1 : 0); ILOADED = true; drawBulkSet(); renderInfo(); drawDz(); drawLoc(); drawDepo(); loadGw(); loadAcc();
   });
 }
-// ساعات العمل بالأزرار (طلب إبراهيم 24/12/2026): أيام تُضغط، وفترة أو فترتان أو 24 ساعة، ودوام مختلف لأيام أخرى. تُحفظ نصاً يفهمه المساعد وتعود اللوحة فتقرؤه.
+// ساعات العمل بالأزرار (طلب إبراهيم 24/12/2026): أيام تُضغط، وفترة أو فترتان أو «المحل لا يُغلق» (لا «24 ساعة»، حتى لا تُخلط بردّ النظام طوال اليوم)، ودوام مختلف لأيام أخرى. تُحفظ نصاً يفهمه المساعد وتعود اللوحة فتقرؤه.
 var HDAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 function hTime(m) { var h = Math.floor(m / 60) % 24, n = m % 60, k = h % 12 || 12; if (!n && h === 0) return '12 ليلاً'; if (!n && h === 12) return '12 ظهراً'; return k + (n ? ':' + (n < 10 ? '0' : '') + n : '') + (h < 12 ? ' ص' : ' م'); }
 function hMin(t) { t = String(t).trim(); if (t === '12 ليلاً') return 0; if (t === '12 ظهراً') return 720; var m = t.match(/^(\d{1,2})(?::(\d{2}))? (ص|م)$/); return m ? (+m[1] % 12) * 60 + (+m[2] || 0) + (m[3] === 'م' ? 720 : 0) : null; }
@@ -1578,7 +1579,7 @@ function hDaysTxt(a) {
 function hText(gs) {
   var used = [], out = gs.filter(function (g) { return g.d.length; }).map(function (g) {
     used = used.concat(g.d);
-    return hDaysTxt(g.d) + ': ' + (g.m === 24 ? '24 ساعة' : 'من ' + hTime(g.t[0]) + ' إلى ' + hTime(g.t[1]) + (g.m === 2 ? '، ومن ' + hTime(g.t[2]) + ' إلى ' + hTime(g.t[3]) : ''));
+    return hDaysTxt(g.d) + ': ' + (g.m === 24 ? 'مفتوح ليلاً ونهاراً' : 'من ' + hTime(g.t[0]) + ' إلى ' + hTime(g.t[1]) + (g.m === 2 ? '، ومن ' + hTime(g.t[2]) + ' إلى ' + hTime(g.t[3]) : ''));
   }), off = HDAYS.map(function (x, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0; });
   if (!out.length) return '';
   if (off.length) out.push(hDaysTxt(off) + ': مغلق');
@@ -1593,7 +1594,7 @@ function hParse(s) {
     if (m[1] === 'كل يوم') d = [0, 1, 2, 3, 4, 5, 6];
     else if (!m[1].split(/ و(?=ال)/).every(function (r) { var q = r.split(' إلى ').map(function (x) { return HDAYS.indexOf(x.trim()); }), k; if (q.some(function (x) { return x < 0; }) || q.length > 2) return false; for (k = q[0]; k <= (q.length > 1 ? q[1] : q[0]); k++) d.push(k); return true; })) return false;
     if (m[2] === 'مغلق') return true;
-    if (m[2] === '24 ساعة') { gs.push({ d: d, m: 24, t: [540, 780, 960, 1320] }); return true; }
+    if (m[2] === 'مفتوح ليلاً ونهاراً') { gs.push({ d: d, m: 24, t: [540, 780, 960, 1320] }); return true; }
     var t = m[2].match(/^من (.+?) إلى (.+?)(?:، ومن (.+?) إلى (.+))?$/); if (!t) return false;
     var v = t.slice(1).filter(function (x) { return x; }).map(hMin); if (v.some(function (x) { return x === null; })) return false;
     gs.push({ d: d, m: v.length / 2, t: v.length === 4 ? v : [v[0], v[1], 960, 1320] }); return true;
@@ -1606,10 +1607,11 @@ function hPicker(box) {
   function chip(at, on, t) { return '<button type="button" class="chip" ' + at + ' aria-pressed="' + on + '">' + t + '</button>'; }
   function preview() { box.querySelector('.hpv').style.display = old && !touched ? 'none' : ''; box.querySelector('.hpv').textContent = hText(gs) ? 'سيجيب المساعد: ' + hText(gs) : 'اختر يوماً واحداً على الأقل.'; }
   function draw() {
-    var h = old ? '<div class="hpo">المكتوب الآن:\n' + esc(old) + '\n\n' + (touched ? 'سيحل اختيارك محله عند الحفظ.' : 'اضبط الأزرار لتحل محله، أو اتركها فيبقى كما هو.') + '</div>' : '';
+    var h = '<div class="hpn">هذه أوقات فتح المحل نفسه. أما نظام حوّل فيرد على زبائنك في كل وقت.</div>';
+    h += old ? '<div class="hpo">المكتوب الآن:\n' + esc(old) + '\n\n' + (touched ? 'سيحل اختيارك محله عند الحفظ.' : 'اضبط الأزرار لتحل محله، أو اتركها فيبقى كما هو.') + '</div>' : '';
     gs.forEach(function (g, i) {
-      h += '<div class="hpg"><b><span>' + (i ? 'دوام مختلف' : 'أيام الدوام') + '</span>' + (i ? '<button type="button" data-x="' + i + '">حذف</button>' : '') + '</b><div class="chips">' + HDAYS.map(function (n, k) { return chip('data-d="' + i + ',' + k + '"', g.d.indexOf(k) >= 0, n); }).join('') + '</div><div class="chips">' +
-        [[1, 'فترة واحدة'], [2, 'فترتان'], [24, '24 ساعة']].map(function (o) { return chip('data-m="' + i + ',' + o[0] + '"', g.m === o[0], o[1]); }).join('') + '</div>';
+      h += '<div class="hpg"><b><span>' + (i ? 'دوام مختلف' : 'أيام فتح المحل') + '</span>' + (i ? '<button type="button" data-x="' + i + '">حذف</button>' : '') + '</b><div class="chips">' + HDAYS.map(function (n, k) { return chip('data-d="' + i + ',' + k + '"', g.d.indexOf(k) >= 0, n); }).join('') + '</div><div class="chips">' +
+        [[1, 'فترة واحدة'], [2, 'فترتان'], [24, 'المحل لا يُغلق']].map(function (o) { return chip('data-m="' + i + ',' + o[0] + '"', g.m === o[0], o[1]); }).join('') + '</div>';
       if (g.m !== 24) for (var p = 0; p < g.m; p++) h += '<div class="hpt"><span>من</span><select aria-label="من" data-t="' + i + ',' + p * 2 + '">' + opts(g.t[p * 2]) + '</select><span>إلى</span><select aria-label="إلى" data-t="' + i + ',' + (p * 2 + 1) + '">' + opts(g.t[p * 2 + 1]) + '</select></div>';
       h += '</div>';
     });
