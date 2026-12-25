@@ -82,6 +82,12 @@
   .btn-join{background:#fff;color:#3a3e43;font-weight:700;box-shadow:0 10px 30px -12px rgba(255,255,255,.45)}
   .btn-join:hover{transform:translateY(-2px)}
   .btn-join .new{font-size:.72rem;font-weight:700;line-height:1.6;background:#E5B53C;color:#3a3e43;padding:1px 9px;border-radius:999px}
+  .hero-join{background:#E5B53C;flex-basis:100%;justify-content:center;font-size:1.1rem;padding:16px 22px;box-shadow:0 10px 30px -10px rgba(229,181,60,.75)}
+  .btn-try{background:#fff;color:#3a3e43;font-weight:700}
+  .btn-try svg{color:#25a35a}
+  .btn-try:hover{transform:translateY(-2px)}
+  .hero-login{margin-top:16px;font-size:.92rem;color:#aab0b6}
+  .hero-login a{color:#E5B53C;font-weight:700;text-decoration:underline;text-underline-offset:4px}
   .step .btn-join{margin-top:14px;padding:10px 16px;font-size:.9rem;background:var(--green);box-shadow:0 8px 22px -10px rgba(229,181,60,.7)}
   .note{margin-top:14px;font-size:.8rem;color:#8d949b}
 
@@ -274,11 +280,11 @@
         <h1>اجعل متجرك<br><em>لا ينام</em></h1>
         <p class="lead">نظام حوّل يرد على زبائن متجرك في واتساب، ويفحص إيصالات التحويل البنكي، ويرسل صور السلع، ليلاً ونهاراً، وأنت مرتاح.</p>
         <div class="actions">
-          <a class="btn btn-in" href="/join/?login">دخول التاجر</a>
-          <a class="btn btn-join" href="/join/">سجّل متجرك <span class="new">الآن</span></a>
-          <span class="br" aria-hidden="true"></span>
+          <a class="btn btn-join hero-join" href="/join/">سجّل متجرك الآن</a>
+          <a class="btn btn-try" href="https://wa.me/96892944294?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener"><svg><use href="#wa"/></svg> جرّبه الآن كأنك زبون</a>
           <a class="btn btn-ghost" href="#features">كيف يعمل؟</a>
         </div>
+        <p class="hero-login">سجّلت متجرك من قبل؟ <a href="/join/?login">دخول التاجر</a></p>
       <div class="phone-stage">
         <div class="ph-shadow" aria-hidden="true"></div>
         <div class="phone" aria-label="مثال لمحادثة">
