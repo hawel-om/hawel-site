@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سوق حوّل | نموذج تجريبي</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="نموذج تجريبي لسوق حوّل: ابحث عن السلعة ونحوّلك إلى أقرب محل عنده طلبك.">
+<meta name="theme-color" content="#4A4F55">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='#3a3e43'/%3E%3Cg transform='translate(50 50) scale(1.55) translate(-51.5 -51)'%3E%3Cmask id='f' maskUnits='userSpaceOnUse' x='0' y='0' width='100' height='100'%3E%3Crect x='37.5' y='27.5' width='25' height='45' rx='6.5' fill='#fff'/%3E%3Cpath d='M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z' transform='translate(50 43) scale(0.01381) translate(-764.0 165.5)' fill='#000'/%3E%3Cpath d='M43 69l5.5 5.5 17-19' stroke='#000' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect x='37.5' y='27.5' width='25' height='45' rx='6.5' fill='#E5B53C' mask='url(#f)'/%3E%3Cpath d='M43 69l5.5 5.5 17-19' stroke='#E5B53C' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--amber:#E5B53C;--amber-ink:#7A560A;--gray:#4A4F55;--gray-d:#3A3E43;--ink:#22262A;--mute:#5F666D;--line:#DFE2E5;--fog:#EEF0F2;--ok:#1E7A4F;--no:#A23B2A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Alexandria',system-ui,sans-serif;color:var(--ink);background:var(--fog);line-height:1.6;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+svg{display:block}
+#app{position:relative;height:100vh;height:100dvh;overflow:hidden}
+#map{position:absolute;inset:0;z-index:0;background:#e6e8ea;font-family:inherit}
+#map .leaflet-tile-pane{filter:grayscale(.85) contrast(.92) brightness(1.04)}
+.leaflet-container .leaflet-control-attribution{font-size:10px;direction:ltr}
+.demo{position:absolute;z-index:30;top:0;inset-inline:0;background:var(--amber);font-size:.78rem;font-weight:600;text-align:center;padding:5px 12px;padding-top:calc(5px + env(safe-area-inset-top))}
+
+/* اللوح */
+.panel{position:absolute;z-index:10;inset-inline:0;bottom:0;display:flex;flex-direction:column}
+.home{background:var(--gray);color:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.02rem;margin-bottom:12px}
+.brand svg{width:34px;height:34px}
+h1{font-size:clamp(2rem,9.4vw,2.7rem);font-weight:800;line-height:1.3}
+.home p.lead{color:#E3E6E8;margin:4px 0 18px;font-size:1rem}
+.field{display:flex;background:#fff;border-radius:14px;color:var(--ink);overflow:hidden}
+.field:focus-within{box-shadow:0 0 0 3px var(--amber)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0 16px;height:54px;font-size:1rem}
+.field input::placeholder{color:#737A81}
+.field input::-webkit-search-cancel-button{display:none}
+.field button{width:58px;background:var(--amber);display:grid;place-items:center;flex:none}
+.field svg{width:22px;height:22px}
+.tries{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:3px 20px;scrollbar-width:none}
+.tries::-webkit-scrollbar{display:none}
+.tries button{flex:none;height:44px;padding:0 15px;border-radius:12px;background:#5B6168;color:#fff;font-size:.9rem;font-weight:500}
+.where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:.88rem;color:#E3E6E8}
+.where button{min-height:44px;color:var(--amber);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* النتائج */
+.results{top:0;pointer-events:none}
+.results>*{pointer-events:auto}
+.bar{background:var(--gray);color:#fff;padding:calc(38px + env(safe-area-inset-top)) 14px 12px}
+.bar .row{display:flex;gap:8px;align-items:center}
+.bar .back{width:44px;height:46px;display:grid;place-items:center;flex:none}
+.bar .back svg{width:24px;height:24px}
+.bar .field{flex:1}
+.bar .field input{height:46px}
+.bar .field button{width:48px}
+.tools{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.seg{display:flex;background:var(--gray-d);border-radius:11px;padding:3px}
+.seg button{height:40px;padding:0 13px;border-radius:9px;color:#E3E6E8;font-size:.86rem;font-weight:600;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.sort button{padding:0 10px}
+.sort button[aria-pressed=true]{background:none;color:var(--amber)}
+.list{flex:1;overflow-y:auto;background:#fff;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.count{padding:14px 18px 4px;font-size:.9rem;color:var(--mute)}
+.item{padding:16px 18px;border-bottom:1px solid var(--line)}
+.item .open{display:flex;gap:14px;width:100%;text-align:start;align-items:flex-start}
+.thumb{width:84px;height:84px;border-radius:12px;background:var(--fog);flex:none;padding:10px}
+.thumb svg{width:100%;height:100%}
+.item .t{flex:1;min-width:0}
+.item h2{font-size:1rem;font-weight:600;line-height:1.45}
+.price{font-size:1.3rem;font-weight:800;line-height:1.5;white-space:nowrap}
+.price small{font-size:.82rem;font-weight:600}
+.fresh{display:inline-flex;align-items:center;gap:5px;font-size:.84rem;color:var(--mute)}
+.fresh.now{color:var(--ok);font-weight:700}
+.fresh svg{width:16px;height:16px}
+.pr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shop{font-size:.87rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 14px}
+.shop b{color:var(--ink);font-weight:600;flex-basis:100%}
+.shut{color:var(--no)}
+.acts{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:8px;margin-top:12px}
+.acts button{height:46px;border-radius:12px;font-size:.9rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--fog)}
+.acts button:first-child{background:var(--amber)}
+.acts svg{width:18px;height:18px;flex:none}
+.ask{margin:18px;padding:18px;background:var(--fog);border-radius:16px}
+.ask h2{font-size:1.08rem;font-weight:700}
+.ask p{font-size:.92rem;color:var(--mute);margin:4px 0 14px}
+.big{width:100%;min-height:50px;border-radius:13px;background:var(--amber);font-weight:700;padding:8px 14px}
+.big.dark{background:var(--gray);color:#fff}
+
+/* وضع الخريطة في الجوال */
+.cards{position:absolute;z-index:12;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:0;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.cards .item{flex:none;width:min(88vw,380px);scroll-snap-align:center;background:#fff;border:2px solid transparent;border-radius:18px;padding:14px;box-shadow:0 6px 22px rgba(34,38,42,.2)}
+.cards .item.on{border-color:var(--amber)}
+.cards .thumb{width:70px;height:70px}
+
+/* علامات الخريطة */
+.pin{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:var(--amber);color:var(--ink);font:700 14px/1 'Alexandria',sans-serif;padding:9px 11px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 8px rgba(34,38,42,.3)}
+.pin:after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:inherit;border:solid #fff;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.pin.on{background:var(--ink);color:var(--amber)}
+.pin.dot{padding:0;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border-width:3px}
+.pin.dot:after{display:none}
+.me{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--gray);border:4px solid #fff;box-shadow:0 0 0 9px rgba(74,79,85,.22)}
+
+/* الورقة */
+.scrim{position:absolute;inset:0;z-index:40;background:rgba(34,38,42,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:90%;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet .body{overflow-y:auto;padding:0 20px 20px}
+.sheet .top{display:flex;justify-content:flex-end;padding:10px 12px 0}
+.x{width:44px;height:44px;display:grid;place-items:center}
+.x svg{width:22px;height:22px}
+.hero{background:var(--fog);border-radius:18px;height:180px;display:grid;place-items:center;margin-bottom:16px}
+.hero svg{width:140px;height:140px}
+.sheet h2{font-size:1.25rem;font-weight:700;line-height:1.45}
+.sheet h3{font-size:1rem;font-weight:700;margin:20px 0 6px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:12px;font-size:.93rem}
+.facts dt{color:var(--mute)}
+.foot{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.foot .acts{margin:0}
+.more button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);text-align:start;font-size:.93rem}
+.more b{white-space:nowrap}
+.link{min-height:44px;color:var(--amber-ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-top:10px;font-size:.92rem}
+.bubble{background:#E7F3E4;border-radius:14px 14px 4px 14px;padding:12px 14px;margin:12px 0 18px;font-size:.96rem}
+.replies{list-style:none;margin:12px 0 16px}
+.replies li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line);font-size:.94rem}
+.replies small{display:block;color:var(--mute);font-size:.82rem}
+.replies .s{white-space:nowrap;color:var(--mute)}
+.replies .y{color:var(--ok);font-weight:700}.replies .n{color:var(--no)}
+.toast{position:absolute;z-index:60;bottom:28px;inset-inline:20px;margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:12px;padding:13px 16px;font-size:.92rem;text-align:center}
+
+@media(min-width:900px){
+  .panel{inset-inline:0 auto;width:440px;top:30px;bottom:0}
+  .home{border-radius:0;justify-content:center;padding:32px}
+  .home h1{font-size:2.9rem}
+  .tries{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}
+  .bar{padding-top:16px}
+  .view,.cards{display:none!important}
+  .list{display:block!important}
+  .item.on{background:#FDF7E6}
+  .scrim{align-items:center}.sheet{border-radius:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#fff"/><path d="M572 -91Q572 53 509 152Q400 178 309 178Q183 178 111.5 124Q40 70 40 -44Q40 -157 102 -313L240 -268Q204 -163 204 -108Q204 -58 232.5 -32.5Q261 -7 324 -7Q367 -7 420 -18Q420 -115 410 -272Q400 -429 387 -557L548 -566Q554 -497 563 -311Q572 -125 572 -91ZM700 -520Q700 -546 705 -568H740Q741 -533 748 -519.5Q755 -506 768 -506Q788 -506 797 -526Q806 -546 811 -579L845 -572Q841 -519 865 -519Q876 -519 882 -532Q888 -545 889 -579H924L925 -563Q925 -519 910.5 -481.5Q896 -444 862 -444Q834 -444 822 -468H818Q798 -422 761 -422Q729 -422 714.5 -451Q700 -480 700 -520ZM1033 -93Q1033 -45 1027 -22.5Q1021 0 1006 0Q969 0 928 -6Q903 67 863 133.5Q823 200 783 248Q751 236 703.5 204.5Q656 173 632 146Q635 142 639.5 138Q644 134 648 129Q732 42 774 -21Q715 -34 675 -70.5Q635 -107 635 -162Q635 -211 662 -262.5Q689 -314 730.5 -347.5Q772 -381 813 -381Q857 -381 889 -353Q921 -325 938.5 -281Q956 -237 959 -188Q991 -186 1006 -186Q1022 -186 1027.5 -163Q1033 -140 1033 -93ZM789 -183Q813 -180 839 -180Q861 -180 871 -181Q854 -202 828.5 -215.5Q803 -229 779 -229Q761 -229 749.5 -221.5Q738 -214 738 -200Q744 -189 789 -183ZM1300 -383Q1384 -329 1427 -303.5Q1470 -278 1488 -278Q1485 -221 1475.5 -181.5Q1466 -142 1444 -91Q1418 -93 1406 -93Q1347 -93 1276 -68Q1249 -58 1226 -49Q1165 -25 1117 -12.5Q1069 0 1006 0Q991 0 985 -22.5Q979 -45 979 -93Q979 -140 984.5 -163Q990 -186 1006 -186Q1060 -186 1098.5 -193Q1137 -200 1200 -215L1225 -221L1287 -235Q1249 -256 1223 -266Q1195 -277 1163 -281.5Q1131 -286 1080 -289L1058 -290L1054 -294Q1058 -332 1069.5 -378.5Q1081 -425 1092 -447Q1113 -450 1131 -450Q1168 -450 1200 -438.5Q1232 -427 1265 -406Z" transform="translate(50 43) scale(0.01381) translate(-764.0 165.5)" fill="#000"/><path d="M43 69l5.5 5.5 17-19" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><symbol id="logo" viewBox="35 25 36 52"><rect x="37.5" y="27.5" width="25" height="45" rx="6.5" fill="#E5B53C" mask="url(#lgm)"/><path d="M43 69l5.5 5.5 17-19" stroke="#E5B53C" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div id="app">
+  <div class="demo">نموذج تجريبي: المحلات والأسعار غير حقيقية</div>
+  <div id="map" aria-label="خريطة المحلات"></div>
+
+  <main class="panel home" id="home">
+    <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span>حوّل</span></div>
+    <h1>موجود؟ اسأل حوّل</h1>
+    <p class="lead">نحوّلك إلى أقرب محل عنده طلبك.</p>
+    <form class="field" role="search"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="اسم السلعة" placeholder="اكتب اسم السلعة"><button aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form>
+    <div class="tries" id="tries"></div>
+    <div class="where"><span class="loc">موقعك: وسط بركاء</span><button id="gps" type="button">استعمل موقعي</button></div>
+  </main>
+
+  <section class="panel results" id="results" hidden>
+    <div class="bar">
+      <div class="row">
+        <button class="back" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <form class="field" role="search"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="اسم السلعة"><button aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form>
+      </div>
+      <div class="tools" id="tools">
+        <div class="seg view"><button data-view="list">قائمة</button><button data-view="map">خريطة</button></div>
+        <div class="seg sort"><button data-sort="near">الأقرب</button><button data-sort="cheap">الأرخص</button></div>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+  <div class="cards" id="cards" hidden></div>
+  <div id="over"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script src="leaflet.js"></script>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var G='#4A4F55',L='#C3C9CE',A='#E5B53C',W='#fff';
+/* رسومات السلع: مؤقتة حتى تأتي صور المحلات */
+var ART={
+battery:'<rect x="22" y="26" width="14" height="10" rx="2" fill="'+L+'"/><rect x="64" y="26" width="14" height="10" rx="2" fill="'+A+'"/><rect x="12" y="34" width="76" height="48" rx="6" fill="'+G+'"/><rect x="12" y="48" width="76" height="20" fill="'+A+'"/><path d="M24 58h10M66 58h10M71 53v10" stroke="'+G+'" stroke-width="4" stroke-linecap="round"/>',
+tyre:'<circle cx="50" cy="50" r="40" fill="'+G+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="'+L+'" stroke-width="2" stroke-dasharray="5 6"/><circle cx="50" cy="50" r="22" fill="'+L+'"/><circle cx="50" cy="50" r="7" fill="'+G+'"/><path d="M50 30v12M50 58v12M30 50h12M58 50h12" stroke="'+G+'" stroke-width="5"/>',
+wiper:'<path d="M14 70C34 40 62 24 88 20" stroke="'+G+'" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M18 78C38 48 66 32 90 28" stroke="'+L+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 40l20 42" stroke="'+G+'" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="82" r="8" fill="'+A+'"/>',
+oil:'<path d="M30 30h32l16 14v40a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" fill="'+G+'"/><rect x="34" y="16" width="20" height="14" rx="3" fill="'+A+'"/><rect x="32" y="50" width="36" height="28" rx="4" fill="'+W+'"/><path d="M50 54c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="'+A+'"/>',
+breaker:'<rect x="28" y="12" width="44" height="76" rx="5" fill="'+L+'"/><rect x="36" y="32" width="28" height="36" rx="4" fill="'+G+'"/><rect x="42" y="36" width="16" height="16" rx="3" fill="'+A+'"/><circle cx="50" cy="22" r="4" fill="'+G+'"/><circle cx="50" cy="78" r="4" fill="'+G+'"/>',
+bulb:'<path d="M50 10a28 28 0 0 1 16 51c-3 2-4 5-4 9H38c0-4-1-7-4-9a28 28 0 0 1 16-51z" fill="'+A+'"/><path d="M38 74h24v6H38zM41 84h18v5H41z" fill="'+G+'"/><path d="M42 42l8 8 8-8M50 50v20" stroke="'+W+'" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+faucet:'<path d="M20 84V44a20 20 0 0 1 20-20h14a20 20 0 0 1 20 20v8H60v-6a8 8 0 0 0-8-8h-9a8 8 0 0 0-8 8v38z" fill="'+G+'"/><rect x="12" y="82" width="32" height="8" rx="3" fill="'+L+'"/><path d="M44 24V12h22" stroke="'+G+'" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M67 60c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z" fill="'+A+'"/>',
+drill:'<path d="M20 24h42a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H44l6 26H30l-6-26h-4a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z" fill="'+G+'"/><rect x="24" y="74" width="34" height="14" rx="4" fill="'+A+'"/><path d="M68 31h8v12h-8z" fill="'+L+'"/><path d="M76 37h16" stroke="'+L+'" stroke-width="5" stroke-linecap="round"/><path d="M48 54h6" stroke="'+A+'" stroke-width="5" stroke-linecap="round"/>',
+charger:'<path d="M38 12v16M62 12v16" stroke="'+L+'" stroke-width="7" stroke-linecap="round"/><rect x="22" y="26" width="56" height="48" rx="12" fill="'+G+'"/><path d="M53 34L41 52h9l-3 14 13-19h-9z" fill="'+A+'"/><path d="M50 74v16" stroke="'+L+'" stroke-width="6" stroke-linecap="round"/>',
+cable:'<path d="M26 34v24c0 26 40 26 40 2V46c0-22 20-20 20-4v40" stroke="'+G+'" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="17" y="18" width="18" height="24" rx="4" fill="'+A+'"/><rect x="21" y="8" width="10" height="11" rx="2" fill="'+L+'"/><rect x="78" y="74" width="16" height="18" rx="4" fill="'+A+'"/>',
+glass:'<rect x="22" y="10" width="46" height="80" rx="9" fill="'+G+'"/><rect x="34" y="16" width="46" height="74" rx="8" fill="'+L+'" opacity=".85"/><path d="M44 62l24-28M52 72l16-19" stroke="'+W+'" stroke-width="5" stroke-linecap="round"/><path d="M34 16h12L34 28z" fill="'+A+'"/>',
+buds:'<path d="M32 16a14 14 0 0 1 14 14v6a10 10 0 0 1-10 10v24a5 5 0 0 1-10 0V44a16 16 0 0 1-8-14 14 14 0 0 1 14-14z" fill="'+G+'"/><path d="M68 16a14 14 0 0 0-14 14v6a10 10 0 0 0 10 10v24a5 5 0 0 0 10 0V44a16 16 0 0 0 8-14 14 14 0 0 0-14-14z" fill="'+G+'"/><circle cx="33" cy="30" r="6" fill="'+A+'"/><circle cx="67" cy="30" r="6" fill="'+A+'"/>'};
+function art(k){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg>'}
+var I={
+wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/></svg>',
+tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.500C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>',
+ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+
+/* المحلات: أسماء مخترعة على مواقع تقريبية في بركاء */
+var D=[[8,13],[16,22]], F=[[9,23]];
+var SHOPS={
+a:{n:'الطريق السريع لقطع الغيار',p:[23.6692,57.8857],h:D},
+b:{n:'زاوية المحرّك',p:[23.6928,57.8879],h:D},
+c:{n:'إطارات الملتقى',p:[23.6707,57.8797],h:[[8,22]]},
+d:{n:'بيت الفيوز للكهرباء',p:[23.6786,57.9003],h:D},
+e:{n:'العدّة والصنبور',p:[23.6629,57.8900],h:D},
+f:{n:'جوال المرسى',p:[23.7061,57.8917],h:F},
+g:{n:'ركن الشاحن',p:[23.6740,57.8888],h:F},
+h:{n:'مواد بناء السدرة',p:[23.6637,57.9046],h:[[7,13],[15,21]]},
+i:{n:'نقطة الجوال',p:[23.6817,57.8668],h:F}};
+/* السلعة: الاسم، الرسم، كلمات البحث، الوصف، العروض [المحل، السعر، أيام منذ التأكيد، ضمان] */
+var GOODS=[
+['بطارية سيارة 70 أمبير','battery','بطاريه بطاريات سياره سيارات بتري باتري امبير','بطارية جافة بلا صيانة، تناسب أغلب السيارات المتوسطة.',[['a',28,0,'سنة'],['b',26.5,3,'سنة'],['c',29,0,'18 شهراً']]],
+['إطار سيارة مقاس 205/55 R16','tyre','اطار اطارات تاير تواير كفر كفرات سياره سيارات','إطار جديد مع التركيب والترصيص في المحل.',[['c',24,0,'سنة'],['b',25.5,6,'سنة']]],
+['مسّاحات زجاج أمامي، زوج','wiper','مساحه مساحات وايبر زجاج سياره سيارات','زوج مسّاحات مرنة، 24 و18 بوصة.',[['a',4.5,1,''],['b',3.8,0,''],['c',5,4,'']]],
+['زيت محرّك 5W-30، أربعة لترات','oil','زيت زيوت محرك مكينه سياره سيارات','زيت صناعي بالكامل، عبوة أربعة لترات.',[['a',9.5,0,''],['b',8.9,2,''],['c',10,0,'']]],
+['قاطع كهرباء 32 أمبير','breaker','قاطع قواطع بريكر فيوز كهرباء امبير','قاطع أحادي للوحة المنزل، يركّبه كهربائي.',[['d',2.2,0,'سنة'],['h',1.9,5,''],['e',2.5,1,'']]],
+['لمبة LED بقوة 12 واط','bulb','لمبه لمبات ليد انارة اناره مصباح اضاءه كهرباء led','إضاءة بيضاء، قاعدة E27.',[['d',.9,0,'سنة'],['h',.7,2,''],['e',.8,0,'']]],
+['خلّاط مغسلة نحاس','faucet','خلاط خلاطات مغسله حنفيه صنبور سباكه','خلّاط بمقبض واحد مع الليّات.',[['e',11,0,'سنتان'],['h',9.5,7,'سنة']]],
+['دريل لاسلكي 20 فولت','drill','دريل دريلات مثقاب شنيور عده','مع بطاريتين وشاحن وحقيبة.',[['e',26,1,'سنة'],['h',23.5,0,'6 أشهر'],['d',28,9,'سنة']]],
+['شاحن سريع USB-C بقوة 30 واط','charger','شاحن شواحن راس جوال هاتف ايفون سامسونج usb','يشحن أغلب الجوالات الحديثة، بلا سلك.',[['g',5.5,0,'سنة'],['f',4.9,2,'6 أشهر'],['i',6,0,'سنة']]],
+['سلك شحن USB-C، متران','cable','سلك اسلاك كيبل كابل وصله شحن جوال هاتف usb','سلك مغلّف بالقماش.',[['g',2.5,0,''],['f',2,0,''],['i',2.2,3,'']]],
+['حماية شاشة زجاج','glass','حمايه شاشه لاصق لزقه ستيكر زجاج جوال هاتف ايفون','تُركّب في المحل، ويتوفر أغلب المقاسات.',[['g',2,0,''],['i',1.5,1,''],['f',2.5,0,'']]],
+['سمّاعات لاسلكية','buds','سماعه سماعات بلوتوث ايربودز جوال هاتف','مع علبة شحن، حتى 20 ساعة.',[['f',9,0,'6 أشهر'],['g',11.5,2,'سنة'],['i',8.5,8,'']]]];
+var TRY=['بطارية سيارة','شاحن سريع','خلّاط مغسلة','إطار','لمبة LED','مضخة ماء'];
+var OFFERS=[];GOODS.forEach(function(g,i){g[4].forEach(function(o){OFFERS.push({id:i+o[0],g:i,name:g[0],art:g[1],kw:g[2],desc:g[3],shop:SHOPS[o[0]],price:o[1],days:o[2],war:o[3]})})});
+
+var HOME=[23.6775,57.8868], me=HOME.slice(), st={q:'',view:'list',sort:'near',sel:null}, res=[];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\u0621-\u064Aa-z0-9 ]/g,' ')}
+var STOP=' ابي ابغي ابغا اريد احتاج ادور وين القي اجد عندكم موجود موجوده متوفر متوفره محل محلات في من عن علي لو سمحت كم سعر اقرب مع ';
+function bare(w){return w.length>4&&w.slice(0,2)=='ال'?w.slice(2):w}
+function search(q){
+  var ws=norm(q).split(/\s+/).filter(function(w){return w&&STOP.indexOf(' '+w+' ')<0}).map(bare);
+  if(!ws.length)return [];
+  return OFFERS.filter(function(o){var hay=norm(o.name+' '+o.kw).split(/\s+/).map(bare);
+    return ws.every(function(w){return hay.some(function(h){return h==w||(w.length>2&&h.indexOf(w)==0)||(h.length>3&&w.indexOf(h)==0)})})})}
+function clean(q){return q.split(/\s+/).filter(function(w){return STOP.indexOf(' '+norm(w).trim()+' ')<0}).join(' ')||q}
+function km(p){var r=Math.PI/180,a=Math.pow(Math.sin((p[0]-me[0])*r/2),2)+Math.cos(me[0]*r)*Math.cos(p[0]*r)*Math.pow(Math.sin((p[1]-me[1])*r/2),2);return 12742*Math.asin(Math.sqrt(a))}
+function dist(k){return k<1?Math.max(50,Math.round(k*20)*50)+' م':k.toFixed(1)+' كم'}
+function hour(h){var t=h>12?h-12:h;return t+(h<12?' صباحاً':h<16?' ظهراً':' مساءً')}
+function hours(s){var d=new Date(Date.now()+144e5),n=d.getUTCHours()+d.getUTCMinutes()/60,i;
+  for(i=0;i<s.h.length;i++)if(n>=s.h[i][0]&&n<s.h[i][1])return {o:1,t:'مفتوح حتى '+hour(s.h[i][1])};
+  for(i=0;i<s.h.length;i++)if(n<s.h[i][0])return {o:0,t:'مغلق، يفتح '+hour(s.h[i][0])};
+  return {o:0,t:'مغلق، يفتح غداً '+hour(s.h[0][0])}}
+function ago(d){return d==1?'أمس':d==2?'قبل يومين':'قبل '+d+' أيام'}
+function fresh(o){var h=hours(o.shop).o;return o.days||!h?'<span class="fresh">تأكّد '+(o.days?ago(o.days):'اليوم')+'</span>':'<span class="fresh now">'+I.ok+'موجود الآن</span>'}
+function price(o){return '<span class="price">'+o.price+' <small>ر.ع</small></span>'}
+function acts(o){return '<div class="acts"><button data-do="wa" data-id="'+o.id+'">'+I.wa+'واتساب</button><button data-do="tel" data-id="'+o.id+'">'+I.tel+'اتصال</button><button data-do="go" data-id="'+o.id+'">'+I.go+'الاتجاهات</button></div>'}
+function row(o){var h=hours(o.shop);return '<article class="item" data-item="'+o.id+'"><button class="open" data-do="open" data-id="'+o.id+'"><span class="thumb">'+art(o.art)+'</span><span class="t"><h2>'+o.name+'</h2><span class="pr">'+price(o)+fresh(o)+'</span><span class="shop"><b>'+o.shop.n+'</b><span>'+dist(km(o.shop.p))+'</span><span class="'+(h.o?'':'shut')+'">'+h.t+'</span></span></span></button>'+acts(o)+'</article>'}
+function by(id){return OFFERS.filter(function(o){return o.id==id})[0]}
+
+/* الخريطة */
+var map=L_map(),pins=L_(),meM;
+function L_map(){return window.L.map('map',{zoomControl:false}).setView(HOME,14)}
+function L_(){return window.L.layerGroup().addTo(map)}
+window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+map.attributionControl.setPrefix(false).setPosition('topleft');
+function icon(h){return window.L.divIcon({className:'',html:h,iconSize:[0,0]})}
+function wide(){return innerWidth>=900}
+function drawMe(){if(meM)meM.remove();meM=window.L.marker(me,{icon:icon('<div class="me"></div>'),interactive:false,keyboard:false}).addTo(map)}
+function drawPins(){pins.clearLayers();
+  if(!st.q){Object.keys(SHOPS).forEach(function(k){window.L.marker(SHOPS[k].p,{icon:icon('<div class="pin dot"></div>'),interactive:false,keyboard:false}).addTo(pins)});return}
+  res.forEach(function(o){var on=o.id==st.sel;window.L.marker(o.shop.p,{icon:icon('<div class="pin'+(on?' on':'')+'">'+o.price+' ر.ع</div>'),zIndexOffset:on?900:0,title:o.shop.n,alt:o.shop.n+' '+o.price+' ر.ع'}).on('click',function(){select(o.id,true)}).addTo(pins)})}
+function fit(){map.invalidateSize();$('.leaflet-top').style.marginTop=(st.q&&!wide()?$('.bar').offsetHeight:$('.demo').offsetHeight)+'px';
+  var pts=(st.q?res.map(function(o){return o.shop.p}):Object.keys(SHOPS).map(function(k){return SHOPS[k].p})).concat([me]);
+  if(pts.length<2){map.setView(me,14);return}
+  /* اللوح على اليمين في الشاشات العريضة، وفي الأسفل في الجوال */
+  var H=$('#app').clientHeight,w=wide(),tl=[36,80],br=[36,36];
+  if(w)br=[440+50,50];else if(!st.q)br=[36,$('#home').offsetHeight+20];else{tl=[44,$('.bar').offsetHeight+50];br=[44,Math.min(H*.42,$('#cards').offsetHeight+40||230)]}
+  map.fitBounds(pts,{paddingTopLeft:tl,paddingBottomRight:br,maxZoom:15,animate:false})}
+function select(id,move){st.sel=id;drawPins();$$('[data-item]').forEach(function(e){e.classList.toggle('on',e.dataset.item==id)});
+  if(move){var c=$((wide()?'#list':'#cards')+' [data-item="'+id+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}}
+
+/* العرض */
+function render(){
+  var on=!!st.q;$('#home').hidden=on;$('#results').hidden=!on;
+  $$('.field input').forEach(function(i){i.value=st.q});
+  if(on){
+    res=search(st.q);res.sort(function(a,b){return st.sort=='cheap'?a.price-b.price:km(a.shop.p)-km(b.shop.p)});
+    if(!res.length)st.view='list';
+    if(!res.some(function(o){return o.id==st.sel}))st.sel=res[0]?res[0].id:null;
+    $('#tools').hidden=!res.length;
+    $$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view==st.view)});
+    $$('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sort==st.sort)});
+    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(clean(st.q))+'» في القوائم')+'</h2><p>نسأل المحلات القريبة منك، ومن عنده طلبك يرد عليك.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
+    $('#list').innerHTML=(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+ask;
+    $('#list').scrollTop=0;
+    $('#cards').innerHTML=res.map(row).join('');
+  }
+  $('#list').hidden=st.view=='map'&&!wide();
+  $('#cards').hidden=!(on&&st.view=='map');
+  drawPins();drawMe();fit();if(on&&st.sel)select(st.sel,st.view=='map')}
+function hash(){return st.q?'#'+encodeURIComponent(st.q)+(st.view=='map'?'&map':''):'#'}
+function go(p,rep){for(var k in p)st[k]=p[k];history[rep?'replaceState':'pushState'](null,'',hash());render()}
+function read(){var h=location.hash.slice(1),m=/&map$/.test(h);try{h=decodeURIComponent(h.replace(/&map$/,''))}catch(e){h=''}st.q=h;st.view=m?'map':'list'}
+
+/* النوافذ */
+var last,timers=[];
+function sheet(body,foot,label){if(!$('#over').firstChild)last=document.activeElement;
+  $('#over').innerHTML='<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(label)+'"><div class="top"><button class="x" data-do="close" aria-label="إغلاق">'+I.x+'</button></div><div class="body">'+body+'</div>'+(foot?'<div class="foot">'+foot+'</div>':'')+'</div></div>';$('.x').focus({preventScroll:true})}
+function close(){timers.forEach(clearTimeout);timers=[];$('#over').innerHTML='';if(last&&last.isConnected)last.focus({preventScroll:true})}
+function detail(o){var h=hours(o.shop),same=OFFERS.filter(function(x){return x.shop==o.shop&&x!=o}).slice(0,4);
+  sheet('<div class="hero">'+art(o.art)+'</div><h2>'+o.name+'</h2><div class="pr">'+price(o)+fresh(o)+'</div><p>'+o.desc+'</p><dl class="facts"><dt>المحل</dt><dd>'+o.shop.n+'</dd><dt>المسافة</dt><dd>'+dist(km(o.shop.p))+'</dd><dt>الدوام</dt><dd class="'+(h.o?'':'shut')+'">'+h.t+'</dd>'+(o.war?'<dt>الضمان</dt><dd>'+o.war+'</dd>':'')+'</dl><button class="link" data-do="wrong">السعر مختلف؟ أخبرنا</button><h3>من المحل نفسه</h3><div class="more">'+same.map(function(x){return '<button data-do="open" data-id="'+x.id+'"><span>'+x.name+'</span><b>'+x.price+' ر.ع</b></button>'}).join('')+'</div>',acts(o),o.name)}
+function contact(o,k){var b=k=='wa'?'<h2>يفتح واتساب المحل بهذه الرسالة</h2><p class="bubble">السلام عليكم، وجدت عندكم في حوّل: '+o.name+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟</p>':k=='tel'?'<h2>يبدأ الاتصال بالمحل</h2><p style="margin:8px 0 18px">يرنّ هاتف «'+o.shop.n+'» مباشرة.</p>':'<h2>تفتح خرائط الجوال</h2><p style="margin:8px 0 18px">تبدأ الاتجاهات من موقعك إلى «'+o.shop.n+'»، والمسافة '+dist(km(o.shop.p))+'.</p>';
+  sheet(b+'<p style="font-size:.9rem;color:var(--mute);margin-bottom:14px">هذا محل تجريبي، فلا يفتح الزر شيئاً الآن.</p><button class="big dark" data-do="close">فهمت</button>','','تواصل مع المحل')}
+function ask(){var near=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5),r=[1,0,1,0,2];
+  sheet('<h2>نسأل أقرب 5 محلات عن «'+esc(clean(st.q))+'»</h2><ul class="replies" aria-live="polite">'+near.map(function(s){return '<li><span>'+s.n+'<small>'+dist(km(s.p))+'</small></span><span class="s">بانتظار الرد</span></li>'}).join('')+'</ul><p style="font-size:.9rem;color:var(--mute)">الردود هنا محاكاة. في السوق الفعلي يضغط التاجر «موجود» أو «غير موجود» من واتساب.</p>','','اسأل المحلات القريبة');
+  $$('.replies .s').forEach(function(e,i){if(r[i]<2)timers.push(setTimeout(function(){e.className='s '+(r[i]?'y':'n');e.textContent=r[i]?'موجود':'غير موجود'},[1400,2300,3600,4700][i]))})}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3800)}
+
+/* الأحداث */
+$('#tries').innerHTML=TRY.map(function(t){return '<button type="button" data-try="'+t+'">'+t+'</button>'}).join('');
+$$('form.field').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var i=$('input',f),v=i.value.trim();if(!v){i.focus();return}i.blur();go({q:v,sel:null})})});
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('scrim'))return close();
+  var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.try)go({q:d.try,view:'list',sel:null});
+  else if(d.view){if(d.view!=st.view)go({view:d.view})}
+  else if(d.sort)go({sort:d.sort,sel:null},1);
+  else if(d.do=='open'){select(d.id);detail(by(d.id))}
+  else if(d.do=='close')close();
+  else if(d.do=='ask')ask();
+  else if(d.do=='wrong'){close();toast('وصل بلاغك. نسأل المحل ونصحّح السعر.')}
+  else if(d.do)contact(by(d.id),d.do);
+  else if(b.id=='back')go({q:'',view:'list',sel:null});
+});
+document.addEventListener('keydown',function(e){var s=$('.sheet');if(!s)return;if(e.key=='Escape')close();
+  if(e.key=='Tab'){var f=$$('button',s),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}}});
+$('#list').addEventListener('mouseover',function(e){var i=e.target.closest('.item');if(wide()&&i&&i.dataset.item!=st.sel)select(i.dataset.item)});
+var ct;$('#cards').addEventListener('scroll',function(){clearTimeout(ct);ct=setTimeout(function(){var c=$('#cards').getBoundingClientRect(),m=c.left+c.width/2,best,bd=1e9;$$('#cards .item').forEach(function(i){var r=i.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-m);if(d<bd){bd=d;best=i}});if(best&&best.dataset.item!=st.sel)select(best.dataset.item)},110)});
+$('#gps').addEventListener('click',function(){var b=this;if(!navigator.geolocation)return toast('جهازك لا يتيح تحديد الموقع.');b.textContent='نحدد موقعك';
+  navigator.geolocation.getCurrentPosition(function(p){b.textContent='استعمل موقعي';var old=me;me=[p.coords.latitude,p.coords.longitude];
+    if(km(HOME)>40){me=old;return toast('المحلات التجريبية في بركاء وأنت بعيد عنها، فأبقينا الموقع في وسط بركاء.')}
+    $('.loc').textContent='موقعك: مكانك الحالي';render()},function(){b.textContent='استعمل موقعي';toast('لم نصل إلى موقعك. فعّل إذن الموقع من إعدادات المتصفح.')},{timeout:9000})});
+addEventListener('popstate',function(){close();read();render()});
+var rt,rw=innerWidth;addEventListener('resize',function(){if(innerWidth==rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(render,150)});
+read();render();
+})();
+</script>
+</body>
+</html>
