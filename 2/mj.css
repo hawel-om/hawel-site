@@ -66,6 +66,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gray);box-s
 .ph input{position:absolute;opacity:0;width:1px;height:1px}
 .ph:focus-within{outline:3px solid var(--amber)}
 .toast{position:fixed;z-index:2000;bottom:calc(24px + env(safe-area-inset-bottom));inset-inline:20px;margin:auto;max-width:440px;background:var(--ink);color:#fff;border-radius:12px;padding:13px 16px;font-size:.93rem;text-align:center}
+.code{display:flex;justify-content:center;gap:8px;margin:18px 0}
+.code b{width:56px;height:66px;border-radius:14px;background:var(--fog);display:grid;place-items:center;font-size:2rem;font-weight:800}
 ul.p{list-style:none}ul.p li{padding:12px 0;border-bottom:1px solid var(--line)}ul.p li:last-child{border:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

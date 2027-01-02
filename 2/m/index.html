@@ -29,7 +29,6 @@ var K=MJ.key('mj_k'),D=null,tab='goods',SUP='96891496256';
 var X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var PIN='<svg class="cross" viewBox="0 0 44 62"><path d="M22 61L40 33A21 21 0 1 0 4 33z" fill="#E5B53C" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="22" cy="22" r="8.500" fill="#fff"/></svg>';
 $('#lg').innerHTML=MJ.LOGO;
-function myLink(){return location.origin+location.pathname+'#k='+K}
 function shopLink(){return location.origin+location.pathname.replace(/m\/(index\.html)?$/,'')+'#s='+D.shop.sid}
 function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t||'لحظة'}else b.textContent=b.dataset.t||b.textContent}
 function call(o){o.k=K;return MJ.post(o).then(function(r){if(r.auth){MJ.put('mj_k','');K='';D=null;home(r.err)}return r})}
@@ -38,12 +37,25 @@ function call(o){o.k=K;return MJ.post(o).then(function(r){if(r.auth){MJ.put('mj_
 function home(err){$('#ttl').innerHTML='<h1>محلك في موجود</h1>';
   $('#app').innerHTML=(err?'<p class="err" style="margin:0 0 14px">'+esc(err)+'</p>':'')+
   '<section class="card"><h2>زبونك يدوّر على سلعتك، وأنت قريب منه</h2><p class="s" style="margin:6px 0 16px">يكتب الزبون ما يريد في موجود، فتظهر له أقرب المحلات التي عندها السلعة، مع سعرها ومقاساتها ومكان المحل. ويتواصل معك مباشرة على واتساب.</p><div class="two" style="align-items:end"><button class="big" data-go="join">سجّل محلك</button><div><p class="s" style="text-align:center;font-size:.82rem;margin-bottom:5px">هل سجّلت محلك من قبل؟</p><button class="big dark" data-go="enter">ادخل محلك</button></div></div></section>'+
-  '<section class="card"><h3>كيف تبدأ</h3><ul class="p"><li><b>1. سجّل محلك</b><br><span class="s">الاسم ورقم واتساب والمكان والدوام.</span></li><li><b>2. أضف سلعك</b><br><span class="s">صوّر السلعة واكتب سعرها ومقاساتها.</span></li><li><b>3. نراجع محلك</b><br><span class="s">بعد القبول تظهر سلعك لمن يبحث عنها.</span></li></ul></section>'+
+  '<section class="card"><h3>كيف تبدأ</h3><ul class="p"><li><b>1. سجّل محلك</b><br><span class="s">الاسم والمكان والدوام، وتؤكد رقمك من واتساب.</span></li><li><b>2. أضف سلعك</b><br><span class="s">صوّر السلعة واكتب سعرها ومقاساتها.</span></li><li><b>3. نراجع محلك</b><br><span class="s">بعد القبول تظهر سلعك لمن يبحث عنها.</span></li></ul></section>'+
   '<p class="s" style="text-align:center">حالياً: المستلزمات الرجالية في بركاء والمصنعة.</p>'}
 
-/* الدخول من جهاز جديد: يلصق التاجر رابط لوحته */
-function enter(){sheet('ادخل محلك','<p>الصق رابط لوحتك الذي ظهر لك عند تسجيل محلك في موجود.</p><label for="lk">رابط لوحتك</label><input type="text" id="lk" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="hawel.om/2/m/#k=..."><p class="err" id="le" role="alert" hidden></p><p class="s" style="margin-top:16px">ضاع الرابط؟ <a class="link" target="_blank" rel="noopener" href="https://wa.me/'+SUP+'?text='+encodeURIComponent('السلام عليكم، ضاع رابط لوحة محلي في موجود. اسم المحل: ')+'">راسلنا على واتساب</a></p>','<button class="big" id="lg2">ادخل</button>')}
-function login(){var m=$('#lk').value.match(/(?:k=|^\s*)([0-9a-f]{48})/);if(!m){var e=$('#le');e.textContent='الرابط غير مكتمل. انسخه كاملاً من حيث حفظته.';e.hidden=false;return}K=m[1];MJ.put('mj_k',K);close();start()}
+/* ---------- الدخول: رمز يرسله التاجر من واتساب محله ---------- */
+var W=null,BOT='96892944294',pollT,polls;
+function enter(ph){sheet('ادخل محلك','<label for="lp" style="margin-top:4px">رقم واتساب المحل <small>الذي سجّلت به في موجود</small></label><input type="tel" id="lp" dir="ltr" style="text-align:right" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="9xxxxxxx" value="'+esc(ph||'')+'"><p class="err" id="le" role="alert" hidden></p>','<button class="big" id="lg2">التالي</button>')}
+function login(b){var e=$('#le');e.hidden=true;busy(b,1);MJ.post({op:'login',phone:$('#lp').value}).then(function(r){if(!r.ok){busy(b,0);e.innerHTML=esc(r.err)+(r.none?' <button class="link" data-go="join" style="color:inherit">سجّل محلك</button>':'');e.hidden=false;return}waitCode(r)})}
+function waitCode(r){W={k:r.k,code:r.code,phone:r.phone,exp:Date.now()+595e3,join:r.join};MJ.put('mj_w',JSON.stringify(W));showCode()}
+function showCode(){var t='موجود '+W.code,u='https://wa.me/'+BOT+'?text='+encodeURIComponent(t);
+  sheet('أكّد أن الرقم لك','<p>أرسل هذا الرمز من واتساب المحل <b dir="ltr">'+esc(W.phone)+'</b>، ثم ارجع إلى هنا.</p><div class="code" dir="ltr">'+W.code.split('').map(function(x){return '<b>'+x+'</b>'}).join('')+'</div><a class="big" id="wa" target="_blank" rel="noopener" href="'+esc(u)+'">أرسل الرمز من واتساب</a><p class="s" id="ws" role="status" style="margin-top:12px;text-align:center">الرمز صالح 10 دقائق.</p><p class="s" style="margin-top:14px">واتساب المحل في هاتف آخر؟ اكتب منه «<b>'+t+'</b>» إلى الرقم <b dir="ltr">9294 4294</b>.</p>','<button class="big soft" data-go="check">أرسلته، افتح لوحتي</button>');
+  polls=0;clearTimeout(pollT);pollT=setTimeout(poll,6000)}
+function gone(){clearTimeout(pollT);W=null;MJ.put('mj_w','')}
+function poll(hand){clearTimeout(pollT);if(!W||!$('#ws'))return;if(Date.now()>W.exp)return late();if(!hand&&document.hidden)return;
+  MJ.post({op:'me',k:W.k}).then(function(r){if(!W||!$('#ws'))return;
+    if(r.ok){var j=W.join;K=W.k;MJ.put('mj_k',K);gone();D=r;tab='goods';close();board();return MJ.toast(j?'وصل طلبك. أضف سلعك الآن.':'أهلاً بك.')}
+    if(r.expired)return late();if(hand)$('#ws').textContent=r.wait?'لم يصل الرمز بعد. تأكد أنك ضغطت إرسال في واتساب.':r.err;
+    if(++polls<24)pollT=setTimeout(poll,5000)})}
+function late(){var ph=W.phone;gone();enter(ph);var e=$('#le');e.textContent='انتهت مدة الرمز. اضغط «التالي» لرمز جديد.';e.hidden=false}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&W)poll()});
 
 /* ---------- نموذج المحل (للتسجيل والتعديل) ---------- */
 var map,F;
@@ -63,7 +75,7 @@ function form(join){
   '<div id="hrs">'+hoursHtml()+'</div>'+
   '<label for="ab">وصف المكان <small>اختياري، مثل: خلف محطة الوقود</small></label><input type="text" id="ab" maxlength="160" value="'+esc(F.about)+'">'+
   (join?'<label class="check"><input type="checkbox" id="ag"><span>قرأت <a href="../terms/" target="_blank">الشروط والخصوصية</a> وأوافق عليها، وأسعاري ومعلومات محلي صحيحة.</span></label><input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;min-height:1px;padding:0;border:0;pointer-events:none">':'<div style="height:18px"></div>')+
-  '<button class="big" id="sv">'+(join?'أرسل الطلب':'احفظ')+'</button><p class="err" id="er" role="alert" hidden></p></form>'+(join?'':'<section class="card"><h3>رابط لوحتك</h3><p class="s">من عنده هذا الرابط يستطيع تعديل سلعك. احفظه، ولا ترسله إلا لمن تثق به.</p><div class="acts"><button data-go="copyme">انسخ الرابط</button><a href="'+esc(MJ.wa('','رابط لوحة محلي في موجود: '+myLink()))+'" target="_blank" rel="noopener">أرسله لنفسي</a></div></section>');
+  '<button class="big" id="sv">'+(join?'أرسل الطلب':'احفظ')+'</button><p class="err" id="er" role="alert" hidden></p></form>'+(join?'':'<button class="big soft" data-go="out" style="background:#fff">اخرج من هذا الجهاز</button>');
   var c=F.lat?[F.lat,F.lng]:MJ.AREAS[F.area];if(map)map.remove();map=L.map('map',{zoomControl:true,scrollWheelZoom:false}).setView(c,F.lat?17:14);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.attributionControl.setPrefix(false);
   map.on('dragstart zoomstart',function(e){if(e.type=='dragstart')F.placed=true})}
@@ -77,11 +89,9 @@ document.addEventListener('submit',function(e){e.preventDefault();if(e.target.id
   if([F.hours.w,F.hours.f].some(function(l){return Array.isArray(l)&&l.length==2&&l[0][1]>l[1][0]}))return fail('الفترة الثانية تبدأ بعد انتهاء الأولى.');
   if(join&&!$('#ag').checked)return fail('وافق على الشروط والخصوصية أولاً.');
   busy(b,1);(join?MJ.post({op:'join',shop:s,agree:true,hp:$('#hp').value}):call({op:'shop',shop:s})).then(function(r){
-    if(!r.ok){if($('#sv')){busy(b,0);fail(r.err)}return}
-    if(join){if(!r.k)return;K=r.k;MJ.put('mj_k',K);D={shop:r.shop,goods:[],wanted:[],reports:[]};tab='goods';board();saved();call({op:'me'}).then(function(m){if(m.ok)D.wanted=m.wanted})}
+    if(!r.ok){if($('#sv')){busy(b,0);fail(r.err);if(r.dup)enter(s.phone)}return}
+    if(join){busy(b,0);if(!r.k)return;r.join=1;waitCode(r)}
     else{D.shop=r.shop;busy(b,0);board();MJ.toast('حُفظت معلومات المحل.')}})});
-function saved(){sheet('وصل طلبك','<p>أضف سلعك الآن، وتظهر للزبائن بعد أن نقبل محلك.</p><div class="lb">احفظ رابط لوحتك</div><p class="s">به تدخل إلى لوحتك من أي جهاز، ولا نستطيع عرضه لك مرة ثانية. لا ترسله إلا لمن تثق به.</p><div class="acts"><a class="y" href="'+esc(MJ.wa('','رابط لوحة محلي في موجود: '+myLink()))+'" target="_blank" rel="noopener">أرسله لنفسي في واتساب</a><button data-go="copyme">انسخه</button></div>','<button class="big dark" data-go="close">حفظته، أضيف سلعي</button>')}
-
 /* ---------- اللوحة ---------- */
 var ST={pending:['','بانتظار القبول'],ok:['ok','يظهر للزبائن'],off:['no','موقوف']};
 function board(){var s=D.shop,t=ST[s.status]||ST.pending;
@@ -132,11 +142,12 @@ function saveGood(b){E.name=$('#gn').value;E.price=$('#gp').value;E.descr=$('#gd
 /* ---------- الأحداث ---------- */
 document.addEventListener('click',function(e){
   if(e.target.classList.contains('scrim'))return;var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.go=='join'){form(1);scrollTo(0,0)}
+  if(d.go=='join'){close();form(1);scrollTo(0,0)}
   else if(d.go=='enter')enter();
-  else if(b.id=='lg2')login();
-  else if(d.go=='close')close();
-  else if(d.go=='copyme')MJ.copy(myLink()).then(function(){MJ.toast('نُسخ رابط لوحتك.')},function(){MJ.toast('لم يُنسخ. أرسله لنفسك في واتساب.')});
+  else if(b.id=='lg2')login(b);
+  else if(d.go=='check')poll(1);
+  else if(d.go=='out'){busy(b,1);call({op:'logout'}).then(function(){MJ.put('mj_k','');K='';D=null;home();scrollTo(0,0)})}
+  else if(d.go=='close'){if(W)gone();close()}
   else if(d.go=='share'){var u=shopLink();navigator.share?navigator.share({title:D.shop.name,text:D.shop.name+' في موجود',url:u}).catch(function(){}):MJ.copy(u).then(function(){MJ.toast('نُسخ رابط صفحة المحل.')})}
   else if(d.tab){tab=d.tab;board()}
   else if('ed' in d)edit(d.ed,d.nm);
@@ -155,7 +166,7 @@ document.addEventListener('change',function(e){var t=e.target,p=t.dataset.per;
   if(p){F.hours[p[0]][+p[1]][+p[2]]=+t.value}
   else if(t.id=='fl'&&t.files[0])shrink(t.files[0]).then(function(d){E.data=d;var p=$('#ph');p.classList.add('has');$$('img,span',p).forEach(function(x){x.remove()});[].slice.call(p.childNodes).forEach(function(n){if(n.nodeType==3)n.remove()});p.insertAdjacentHTML('afterbegin','<img alt="" src="'+d+'"><span>غيّر الصورة</span>')},function(){MJ.toast('لم نستطع قراءة الصورة. جرّب صورة أخرى.')})});
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&$('.sheet'))close()});
-function start(){if(!K)return home();$('#app').innerHTML='<p class="s" style="text-align:center;padding:60px 0">نفتح لوحتك</p>';
+function start(){if(!K){home();try{W=JSON.parse(MJ.get('mj_w')||'null')}catch(e){W=null}if(W&&W.exp>Date.now()){showCode();poll()}else gone();return}$('#app').innerHTML='<p class="s" style="text-align:center;padding:60px 0">نفتح لوحتك</p>';
   call({op:'me'}).then(function(r){if(r.auth)return;if(!r.ok){$('#app').innerHTML='<section class="card"><p>'+esc(r.err)+'</p><button class="big" id="re" style="margin-top:14px">حاول مرة أخرى</button></section>';$('#re').onclick=start;return}D=r;board()})}
 start();
 })();
