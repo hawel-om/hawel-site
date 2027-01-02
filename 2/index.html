@@ -70,7 +70,9 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 .seg{display:flex;background:var(--gray-d);border-radius:11px;padding:3px}
 .seg button{height:40px;padding:0 13px;border-radius:9px;color:#E3E6E8;font-size:.86rem;font-weight:600;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.filt[hidden],.sizes[hidden]{display:none}
+.filt[hidden],.sizes[hidden]{display:none} 
+.shp{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 36px);margin:14px 18px 4px;padding:14px 16px;border-radius:14px;background:var(--fog);text-align:start}
+.shp b{display:block;font-size:1rem}.shp small{font-size:.86rem;color:var(--mute)}.shp i{font-style:normal;font-weight:600;font-size:.88rem;background:var(--amber);border-radius:10px;padding:10px 12px;white-space:nowrap}
 .dl{color:var(--ink);font-weight:600}
 .sort button{padding:0 10px}
 .sort button[aria-pressed=true]{background:none;color:var(--amber)}
@@ -268,6 +270,11 @@ function search(q){
   if(!ws.length)return [];
   return OFFERS.filter(function(o){var hay=norm(o.name+' '+o.kw).split(/\s+/).map(bare);
     return ws.every(function(w){return hay.some(function(h){return h==w||(w.length>2&&h.indexOf(w)==0)||(h.length>3&&w.indexOf(h)==0)})})})}
+/* البحث باسم المحل: يظهر المحل فوق السلع ويفتح صفحته */
+function shopsNamed(q){var ws=norm(q).split(/\s+/).filter(function(w){return w&&STOP.indexOf(' '+w+' ')<0}).map(bare);
+  if(!ws.length||ws.join('').length<3)return [];
+  return Object.keys(SHOPS).map(function(k){return SHOPS[k]}).filter(function(s){var h=norm(s.n).split(/\s+/).map(bare);return ws.every(function(w){return h.some(function(x){return x==w||(w.length>2&&x.indexOf(w)==0)})})}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5)}
+function shopRow(s){return '<button class="shp" data-do="shop" data-s="'+s.sid+'"><span><b>'+esc(s.n)+'</b><small>'+MJ.num(goodsOf(s).length,'سلعة واحدة','سلعتان','سلع','سلعة')+'، '+dist(km(s.p))+'</small></span><i>افتح المحل</i></button>'}
 function clean(q){return q.split(/\s+/).filter(function(w){return STOP.indexOf(' '+norm(w).trim()+' ')<0}).join(' ')||q}
 function km(p){var r=Math.PI/180,a=Math.pow(Math.sin((p[0]-me[0])*r/2),2)+Math.cos(me[0]*r)*Math.cos(p[0]*r)*Math.pow(Math.sin((p[1]-me[1])*r/2),2);return 12742*Math.asin(Math.sqrt(a))}
 function dist(k){return k<1?Math.max(50,Math.round(k*20)*50)+' م':k.toFixed(1)+' كم'}
@@ -340,9 +347,10 @@ function render(){
     $('#tools').hidden=!res.length;$('#filt').hidden=!all.length;$('[data-near]').setAttribute('aria-pressed',st.near);$('[data-dlv]').setAttribute('aria-pressed',st.dlv);
     $$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view==st.view)});
     $$('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sort==st.sort)});
+    var named=shopsNamed(st.q);
     var n=res.length,ask=all.length&&!n?'<div class="ask"><h2>لا نتائج مع هذه التصفية</h2><p>توجد '+MJ.num(all.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة')+' لبحثك بلا تصفية.</p><button class="big" data-do="nofilt">اعرض كل النتائج</button></div>':'<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'»')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
-    if(!all.length&&LOADED&&!DEMO&&!ERR)missed(want());
-    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+ask;
+    if(!all.length&&!named.length&&LOADED&&!DEMO&&!ERR)missed(want());
+    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':named.map(shopRow).join('')+(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+(named.length&&!all.length?'':ask);
     $('#list').scrollTop=0;
     $('#cards').innerHTML=res.map(row).join('');
   }
