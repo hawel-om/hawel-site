@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>موجود؟ | نموذج تجريبي</title>
+<title>موجود</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="نموذج تجريبي: اكتب ما تريد، ونعرض لك أقرب محل عنده.">
+<meta name="description" content="اكتب ما تريد، ونعرض لك أقرب محل عنده.">
 <meta name="theme-color" content="#4A4F55">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234A4F55'/%3E%3Cpath d='M50 88C50 88 78 61 78 40a28 28 0 1 0-56 0c0 21 28 48 28 48z' fill='%23E5B53C'/%3E%3Cpath d='M37 41l10 10 17-19' fill='none' stroke='%234A4F55' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ svg{display:block}
 /* اللوح */
 .panel{position:absolute;z-index:10;inset-inline:0;bottom:0;display:flex;flex-direction:column}
 .home{background:var(--gray);color:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom))}
-h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:flex;align-items:center;justify-content:space-between}h1 svg{height:.95em;flex:none}
+h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 .home p.lead{color:#E3E6E8;margin:4px 0 18px;font-size:1rem}
 .field{display:flex;background:#fff;border-radius:14px;color:var(--ink);overflow:hidden}
 .field:focus-within{box-shadow:0 0 0 3px var(--amber)}
@@ -45,6 +45,16 @@ h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:
 .tries button{flex:none;height:44px;padding:0 15px;border-radius:12px;background:#5B6168;color:#fff;font-size:.9rem;font-weight:500}
 .where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:.88rem;color:#E3E6E8}
 .where #gps{min-height:44px;color:var(--amber);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+.own{display:flex;justify-content:space-between;gap:12px;margin-top:10px;border-top:1px solid #6A7077;padding-top:6px}
+.own a{min-height:44px;display:flex;align-items:center;color:#E3E6E8;font-size:.88rem;text-underline-offset:4px}
+.own a:first-child{color:#fff;font-weight:600}
+.thumb.ph,.hero.ph{padding:0;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hero.ph{height:250px;position:relative}
+.nodemo .bar{padding-top:calc(12px + env(safe-area-inset-top))}
+.why{display:grid;gap:8px;margin:14px 0}.why button{min-height:50px;border-radius:12px;background:var(--fog);font-weight:600}
+.replies .big{width:auto;min-height:44px;font-size:.88rem}
 
 /* النتائج */
 .results{top:0;pointer-events:none}
@@ -108,12 +118,12 @@ h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:
 .cards .thumb{width:70px;height:70px}
 
 /* علامات الخريطة */
-.pin{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:var(--amber);color:var(--ink);font:700 14px/1 'Alexandria',sans-serif;padding:9px 11px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 8px rgba(34,38,42,.3)}
+.pin{position:absolute;left:0;transform:translate(-50%,-100%);white-space:nowrap;background:var(--amber);color:var(--ink);font:700 14px/1 'Alexandria',sans-serif;padding:9px 11px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 8px rgba(34,38,42,.3)}
 .pin:after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:inherit;border:solid #fff;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
 .pin.on{background:var(--ink);color:var(--amber)}
 .pin.dot{padding:0;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border-width:3px}
 .pin.dot:after{display:none}
-.me{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--gray);border:4px solid #fff;box-shadow:0 0 0 9px rgba(74,79,85,.22)}
+.me{position:absolute;left:0;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--gray);border:4px solid #fff;box-shadow:0 0 0 9px rgba(74,79,85,.22)}
 
 /* الورقة */
 .scrim{position:absolute;inset:0;z-index:40;background:rgba(34,38,42,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -145,7 +155,7 @@ h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:
 @media(min-width:900px){
   .panel{inset-inline:0 auto;width:440px;top:30px;bottom:0}
   .home{border-radius:0;justify-content:center;padding:32px}
-  .home h1{font-size:4.6rem}
+  .home h1 .logo{height:132px}
   .tries{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}
   .bar{padding-top:16px}
   .view,.cards{display:none!important}
@@ -159,15 +169,16 @@ h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:
 <body>
 
 <div id="app">
-  <div class="demo">نموذج تجريبي: المحلات والأسعار غير حقيقية</div>
+  <div class="demo" id="demo" hidden>نموذج تجريبي: المحلات والأسعار غير حقيقية</div>
   <div id="map" aria-label="خريطة المحلات"></div>
 
   <main class="panel home" id="home">
-    <h1>موجود؟<svg viewBox="20 10 60 80" aria-hidden="true"><path d="M50 88S78 61 78 40a28 28 0 1 0-56 0c0 21 28 48 28 48z" fill="#E5B53C"/><path d="M37 41l10 10 17-19" fill="none" stroke="#4A4F55" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></h1>
+    <h1 id="logo"></h1>
     <p class="lead">اكتب ما تريد، ونعرض لك أقرب محل عنده.</p>
     <form class="field" role="search"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="اسم السلعة" placeholder="نعال، كمة، مصر"><button aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form>
     <div class="tries" id="tries"></div>
     <div class="where"><div class="seg" role="group" aria-label="الولاية"><button type="button" data-area="بركاء">بركاء</button><button type="button" data-area="المصنعة">المصنعة</button></div><button id="gps" type="button">استعمل موقعي</button></div>
+    <p class="own"><a href="m/">عندك محل؟ سجّله</a><a href="terms/">الشروط والخصوصية</a></p>
   </main>
 
   <section class="panel results" id="results" hidden>
@@ -189,26 +200,13 @@ h1{font-size:clamp(3.2rem,17vw,4.6rem);font-weight:800;line-height:1.25;display:
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 <script src="leaflet.js"></script>
+<script src="mj.js"></script>
+<script src="art.js"></script>
 <script>
 (function(){
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-var G='#4A4F55',L='#C3C9CE',A='#E5B53C',W='#fff';
-/* رسومات السلع: مؤقتة حتى تأتي صور المحلات */
-function sandal(c,s){var one='<path d="M35 10c10 0 15 9 14 22-1 10-4 17-3 27 1 13 0 30-12 30S22 78 23 62c1-12-3-20-3-31 0-13 6-21 15-21z" fill="'+c+'"/><path d="M35 15c7 0 10 7 9 17-1 10-4 17-3 27 1 12 0 25-7 25s-7-10-6-22c1-12-3-20-3-31 0-10 4-16 10-16z" fill="'+s+'"/><path d="M19 46c8-9 20-10 29-3l-1 11c-8-5-18-4-26 2z" fill="'+c+'"/><path d="M33 20c-3 9-2 18 2 24M35 42c5-4 8-9 10-15" stroke="'+c+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
-  return '<g transform="rotate(-8 34 50)">'+one+'</g><g transform="translate(100 0) scale(-1 1) rotate(-8 34 50)">'+one+'</g>'}
-function kumma(a,b){var d='',x;for(x=0;x<6;x++)d+='<path d="M'+(20+x*10)+' 62l5-9 5 9-5 9z" fill="'+(x%2?b:a)+'"/>';for(x=0;x<5;x++)d+='<circle cx="'+(33.2+x*8.400)+'" cy="28" r="2.200" fill="'+(x%2?a:b)+'"/>';
-  return '<path d="M17 38c0-13 15-21 33-21s33 8 33 21v37c0 7-15 12-33 12s-33-5-33-12z" fill="#fff" stroke="'+L+'" stroke-width="2.500"/><path d="M17 40c3 7 16 11 33 11s30-4 33-11" fill="none" stroke="'+L+'" stroke-width="2.500"/>'+d+'<path d="M17.500 73c5 6 17 9 32.500 9s27.500-3 32.500-9" fill="none" stroke="'+a+'" stroke-width="3" stroke-dasharray="4 3"/>'}
-function massar(c,a,b){var s='stroke="#22262A" stroke-opacity=".28" stroke-width="1.800"';
-  return '<path d="M66 60c10 4 16 14 17 28l-9-3-5 5-6-6c0-9-3-16-8-20z" fill="'+c+'" '+s+'/><path d="M70 83l4-3 4 3" stroke="'+a+'" stroke-width="2.500" fill="none"/><path d="M24 44c2-18 13-28 27-28s25 10 27 28z" fill="'+b+'" '+s+'/><path d="M13 58c-2-14 12-27 34-34 14-4 27 2 33 12 5 9 3 17-4 24-16 10-44 14-57 8-4-2-6-6-6-10z" fill="'+c+'" '+s+'/><path d="M15 54c14 2 42-8 58-27M17 65c20 2 48-6 64-23" fill="none" '+s+'/><path d="M19 47c14-2 34-11 46-22M14 60c20 4 50-5 68-24" stroke="'+a+'" stroke-width="3" fill="none" stroke-dasharray="6 4"/><path d="M30 55c-3 3-3 7 0 8 4 0 5-4 3-8zM46 51c-3 3-3 7 0 8 4 0 5-4 3-8zM61 43c-3 3-3 7 0 8 4 0 5-4 3-8z" fill="'+a+'"/>'}
-var ART={
-sandalBrown:sandal('#7A4A2A','#B9814F'),sandalBlack:sandal('#25282C','#5C6269'),sandalSoft:sandal('#4A4F55','#AEB5BB'),
-kummaHand:kumma('#1F6F6B','#C08A1E'),kummaPlain:kumma('#7C8790','#B9C0C6'),
-massarFine:massar('#7B2F3A','#E5B53C','#F4E3C0'),massarCotton:massar('#3F6076','#DDE6EC','#E5B53C'),
-wizar:'<path d="M18 24h64v54H18z" fill="#fff" stroke="'+L+'" stroke-width="2.500"/><path d="M18 36h64M18 48h64" stroke="'+L+'" stroke-width="2"/><path d="M18 60h64v8H18z" fill="#2F5D50"/><path d="M18 72h64" stroke="'+A+'" stroke-width="3"/><path d="M50 24v54" stroke="'+L+'" stroke-width="1.500"/>',
-stick:'<path d="M22 88L66 28c5-8 16-6 17 2 1 6-4 10-9 8" stroke="#9A6A35" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 69l7 5M42 54l7 5M53 39l7 5" stroke="#5E3D1B" stroke-width="2.500"/><path d="M22 88l4-6" stroke="'+G+'" stroke-width="7" stroke-linecap="round"/>',
-wallet:'<rect x="14" y="28" width="72" height="48" rx="7" fill="#6B4226"/><path d="M14 40h72" stroke="#8D5B38" stroke-width="3"/><rect x="60" y="46" width="26" height="16" rx="5" fill="#8D5B38"/><circle cx="68" cy="54" r="3" fill="'+A+'"/><path d="M20 70h60" stroke="#8D5B38" stroke-width="2" stroke-dasharray="4 3"/>',
-vest:'<path d="M32 12c1 14 8 22 18 22s17-8 18-22h8c0 16 3 24 10 30v46H14V42c7-6 10-14 10-30z" fill="#fff" stroke="'+L+'" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 82h72" stroke="'+L+'" stroke-width="2"/>'};
-function art(k){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+ART[k]+'</svg>'}
+var art=MJ.art;
+$('#logo').innerHTML=MJ.LOGO;
 var I={
 wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/></svg>',
 tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
@@ -216,7 +214,7 @@ go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
 ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 7"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 
-/* المحلات: أسماء مخترعة على مواقع تقريبية في بركاء والمصنعة */
+/* نموذج بأسماء مخترعة، يظهر فقط ما دام لا يوجد محل مقبول على مواقع تقريبية في بركاء والمصنعة */
 var D=[[9,13],[16,22]], F=[[9,23]];
 var AREAS={'بركاء':[23.6775,57.8868],'المصنعة':[23.7590,57.6290]};
 var SHOPS={
@@ -243,11 +241,20 @@ var GOODS=[
 ['عصا خيزران','stick','عصا عصاه عصي خيزران باكوره','عصا خفيفة بمقبض معقوف.','',[['a',7,0,''],['d',5.5,7,''],['k',6.5,0,'']]],
 ['محفظة جلد','wallet','محفظه محافظ بوك جلد','جلد طبيعي بستة جيوب للبطاقات.','',[['e',6.5,0,''],['c',5.5,1,''],['j',6,0,'']]],
 ['فانيلة قطن','vest','فانيله فانيلات فنيله داخليه ملابس قطن','قطن ناعم، تُلبس تحت الدشداشة.','',[['d',1.5,0,'M L XL XXL'],['e',1.8,0,'M L XL'],['m',1.4,0,'L XL XXL']]]];
-var TRY=['نعال','كمة','نعال مقاس 42','مصر','وزار','عصا','خنجر'];
-var OFFERS=[];GOODS.forEach(function(g,i){g[5].forEach(function(o){OFFERS.push({id:i+o[0],g:i,name:g[0],art:g[1],kw:g[2],desc:g[3],shop:SHOPS[o[0]],price:o[1],days:o[2],unit:g[4],sizes:o[3]?o[3].split(' '):[]})})});
+var DTRY=['نعال','كمة','نعال مقاس 42','مصر','وزار','عصا','خنجر'];
+var DEMO=false,ERR='',OFFERS=[],TRY=[];
+function demo(){DEMO=true;Object.keys(SHOPS).forEach(function(k){SHOPS[k].sid=k});TRY=DTRY;OFFERS=[];GOODS.forEach(function(g,i){g[5].forEach(function(o){OFFERS.push({id:i+o[0],name:g[0],art:g[1],kw:g[2],desc:g[3],shop:SHOPS[o[0]],price:o[1],days:o[2],unit:g[4],photo:'',sizes:o[3]?o[3].split(' '):[]})})})}
+function real(d){DEMO=false;SHOPS={};d.shops.forEach(function(s){SHOPS[s.sid]={sid:s.sid,n:s.n,p:s.p,h:s.h,t:s.t,d:s.d,a:s.a}});var seen={};
+  OFFERS=d.goods.filter(function(g){return SHOPS[g.s]&&MJ.CATS[g.c]}).map(function(g){var c=MJ.CATS[g.c];seen[g.c]=1;return {id:g.id,name:g.n,art:c.art,kw:c.kw,desc:g.d,shop:SHOPS[g.s],price:g.r,days:MJ.days(g.k),unit:c.u||'',photo:g.f,sizes:g.z?g.z.split(' '):[]}});
+  TRY=Object.keys(MJ.CATS).filter(function(c){return seen[c]&&c!='other'}).map(function(c){return MJ.CATS[c].n})}
+/* القائمة تُحفظ في الجهاز 10 دقائق حتى لا تُطلب مع كل زيارة */
+function load(){var c;try{c=JSON.parse(MJ.get('mj_c')||'null')}catch(e){}
+  if(/[?&]demo/.test(location.search)){return Promise.resolve(demo())}
+  if(c&&Date.now()-c.at<6e5&&c.d.shops.length)return Promise.resolve(real(c.d));
+  return fetch(MJ.API+'/catalog').then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;if(d.shops.length){MJ.put('mj_c',JSON.stringify({at:Date.now(),d:d}));real(d)}else demo()}).catch(function(){if(c)return real(c.d);ERR='تعذّر تحميل المحلات. تأكد من الإنترنت.';SHOPS={};OFFERS=[]})}
 
 var area='بركاء', gps=false, me=AREAS[area].slice(), st={q:'',view:'list',sort:'near',sel:null,size:''}, res=[], all=[], FAR=18;
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var esc=MJ.esc;
 function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\u0621-\u064Aa-z0-9 ]/g,' ')}
 var STOP=' ابي ابغي ابغا اريد احتاج ادور وين القي اجد عندكم موجود موجوده متوفر متوفره مقاس مقاسي قياس محل محلات في من عن علي لو سمحت كم سعر اقرب مع ';
 function bare(w){return w.length>4&&w.slice(0,2)=='ال'?w.slice(2):w}
@@ -263,16 +270,21 @@ function search(q){
 function clean(q){return q.split(/\s+/).filter(function(w){return STOP.indexOf(' '+norm(w).trim()+' ')<0}).join(' ')||q}
 function km(p){var r=Math.PI/180,a=Math.pow(Math.sin((p[0]-me[0])*r/2),2)+Math.cos(me[0]*r)*Math.cos(p[0]*r)*Math.pow(Math.sin((p[1]-me[1])*r/2),2);return 12742*Math.asin(Math.sqrt(a))}
 function dist(k){return k<1?Math.max(50,Math.round(k*20)*50)+' م':k.toFixed(1)+' كم'}
-function hour(h){var t=h>12?h-12:h;return t+(h<12?' صباحاً':h<16?' ظهراً':' مساءً')}
-function hours(s){var d=new Date(Date.now()+144e5),n=d.getUTCHours()+d.getUTCMinutes()/60,i;
-  for(i=0;i<s.h.length;i++)if(n>=s.h[i][0]&&n<s.h[i][1])return {o:1,t:'مفتوح حتى '+hour(s.h[i][1])};
-  for(i=0;i<s.h.length;i++)if(n<s.h[i][0])return {o:0,t:'مغلق، يفتح '+hour(s.h[i][0])};
-  return {o:0,t:'مغلق، يفتح غداً '+hour(s.h[0][0])}}
-function ago(d){return d==1?'أمس':d==2?'قبل يومين':'قبل '+d+' أيام'}
+function hours(s){return MJ.open(s.h)}
+/* تقدير حتى يُحسب الطريق الفعلي */
+function mins(p){var r=ROUTES[rkey(p)];if(r&&r.m)return r.m;var k=km(p)*1.35;return Math.max(1,Math.round(k/(k<3?25:k<8?38:58)*60))}
+function near(p){var m=mins(p);return 'نحو '+MJ.num(m,'دقيقة','دقيقتين','دقائق','دقيقة')+' بالسيارة'}
+function pic(o){return o.photo?'<img alt="" loading="lazy" src="'+esc(MJ.photo(o.photo))+'">':art(o.art)}
+function toMe(u){location.href=u}
+/* روابط wa.me لا تفتح التطبيق من داخل إنستقرام */
+function whats(t,m){var q='phone=968'+t+'&text='+encodeURIComponent(m),U=navigator.userAgent;
+  if(/Instagram|FBAN|FBAV/.test(U))toMe(/Android/.test(U)?'intent://send?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent('https://api.whatsapp.com/send?'+q)+';end':'whatsapp://send?'+q);
+  else window.open(MJ.wa(t,m),'_blank','noopener')}
+var ago=MJ.ago;
 function fresh(o){var h=hours(o.shop).o;return o.days||!h?'<span class="fresh">تأكّد '+(o.days?ago(o.days):'اليوم')+'</span>':'<span class="fresh now">'+I.ok+'موجود الآن</span>'}
 function price(o){return '<span class="price">'+o.price+' <small>ر.ع</small></span>'}
 function acts(o){return '<div class="acts"><button data-do="wa" data-id="'+o.id+'">'+I.wa+'واتساب</button><button data-do="tel" data-id="'+o.id+'">'+I.tel+'اتصال</button><button data-do="go" data-id="'+o.id+'">'+I.go+'الاتجاهات</button></div>'}
-function row(o){var h=hours(o.shop);return '<article class="item" data-item="'+o.id+'"><button class="open" data-do="open" data-id="'+o.id+'"><span class="thumb">'+art(o.art)+'</span><span class="t"><h2>'+o.name+'</h2><span class="pr">'+price(o)+fresh(o)+'</span>'+(o.sizes.length?'<span class="sz">'+(st.size?'مقاس <b>'+st.size+'</b> موجود':'المقاسات '+o.sizes.join('، ')+(o.unit?' '+o.unit:''))+'</span>':'')+'<span class="shop"><b>'+o.shop.n+'</b><span>'+dist(km(o.shop.p))+'</span><span class="'+(h.o?'':'shut')+'">'+h.t+'</span></span></span></button>'+acts(o)+'</article>'}
+function row(o){var h=hours(o.shop);return '<article class="item" data-item="'+o.id+'"><button class="open" data-do="open" data-id="'+o.id+'"><span class="thumb'+(o.photo?' ph':'')+'">'+pic(o)+'</span><span class="t"><h2>'+esc(o.name)+'</h2><span class="pr">'+price(o)+fresh(o)+'</span>'+(o.sizes.length?'<span class="sz">'+(st.size?'مقاس <b>'+st.size+'</b> موجود':'المقاسات '+o.sizes.join('، ')+(o.unit?' '+o.unit:''))+'</span>':'')+'<span class="shop"><b>'+esc(o.shop.n)+'</b><span data-m="'+o.shop.sid+'">'+near(o.shop.p)+'</span><span>'+dist(km(o.shop.p))+'</span><span class="'+(h.o?'':'shut')+'">'+h.t+'</span></span></span></button>'+acts(o)+'</article>'}
 function by(id){return OFFERS.filter(function(o){return o.id==id})[0]}
 
 /* الخريطة */
@@ -290,6 +302,14 @@ function drawPins(){pins.clearLayers();
   var g=[];res.forEach(function(o){var x=g.filter(function(y){return y[0].shop==o.shop})[0];x?x.push(o):g.push([o])});
   g.forEach(function(l){var k=l.map(function(o){return o.id}).indexOf(st.sel),on=k>=0,o=on?l[k]:l[0],low=Math.min.apply(0,l.map(function(x){return x.price})),s=(on||l.length<2?o.price:'من '+low)+' ر.ع';
     window.L.marker(o.shop.p,{icon:icon('<div class="pin'+(on?' on':'')+'">'+s+'</div>'),zIndexOffset:on?900:0,title:o.shop.n,alt:o.shop.n+' '+s}).on('click',function(){select(l[(k+1)%l.length].id,true)}).addTo(pins)})}
+/* الطريق إلى المحل المختار، يُرسم في وضع الخريطة فقط */
+var ROUTES={},way=null,wayT;
+function rkey(p){return me[0].toFixed(4)+','+me[1].toFixed(4)+'>'+p.join(',')}
+/* آخر أمتار بين الشارع والمحل تظهر منقطة، لأن الخدمة تحسب الشوارع فقط */
+function drawWay(g,s){if(way)way.remove();var dot={color:'#22262A',weight:3.5,dashArray:'1 7'};way=window.L.layerGroup([window.L.polyline([me,g[0]],dot),window.L.polyline([g[g.length-1],s.p],dot),window.L.polyline(g,{color:'#22262A',weight:9,opacity:.9}),window.L.polyline(g,{color:'#E5B53C',weight:5.5})]).addTo(map)}
+function route(o){clearTimeout(wayT);if(way){way.remove();way=null}if(!o||!(wide()||st.view=='map')||!st.q)return;var k=rkey(o.shop.p),c=ROUTES[k];if(c)return c.g&&drawWay(c.g,o.shop);
+  wayT=setTimeout(function(){ROUTES[k]={};fetch('https://router.project-osrm.org/route/v1/driving/'+me[1].toFixed(4)+','+me[0].toFixed(4)+';'+o.shop.p[1]+','+o.shop.p[0]+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(d){var x=d.routes&&d.routes[0];if(!x)return;ROUTES[k]={m:Math.max(1,Math.round(x.duration/60)),g:x.geometry.coordinates.map(function(c){return [c[1],c[0]]})};
+    $$('[data-m="'+o.shop.sid+'"]').forEach(function(e){e.textContent=near(o.shop.p)});if(st.sel&&by(st.sel)&&by(st.sel).shop==o.shop)drawWay(ROUTES[k].g,o.shop)}).catch(function(){delete ROUTES[k]})},350)}
 function fit(){map.invalidateSize();$('.leaflet-top').style.marginTop=(st.q&&!wide()?$('.bar').offsetHeight:$('.demo').offsetHeight)+'px';
   var pts=(st.q?res.map(function(o){return o.shop.p}):Object.keys(SHOPS).map(function(k){return SHOPS[k].p}).filter(function(p){return km(p)<=FAR})).concat([me]);
   if(pts.length<2){map.setView(me,14);return}
@@ -297,7 +317,7 @@ function fit(){map.invalidateSize();$('.leaflet-top').style.marginTop=(st.q&&!wi
   var H=$('#app').clientHeight,w=wide(),tl=[36,80],br=[36,36];
   if(w)br=[440+50,50];else if(!st.q)br=[36,$('#home').offsetHeight+20];else{tl=[44,$('.bar').offsetHeight+50];br=[44,Math.min(H*.42,$('#cards').offsetHeight+40||230)]}
   map.fitBounds(pts,{paddingTopLeft:tl,paddingBottomRight:br,maxZoom:15,animate:false})}
-function select(id,move){st.sel=id;drawPins();$$('[data-item]').forEach(function(e){e.classList.toggle('on',e.dataset.item==id)});
+function select(id,move){st.sel=id;drawPins();route(by(id));$$('[data-item]').forEach(function(e){e.classList.toggle('on',e.dataset.item==id)});
   if(move){var c=$((wide()?'#list':'#cards')+' [data-item="'+id+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}}
 
 /* العرض */
@@ -315,35 +335,46 @@ function render(){
     $('#tools').hidden=!res.length;
     $$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view==st.view)});
     $$('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sort==st.sort)});
-    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'» قريباً منك')+'</h2><p>نسأل المحلات القريبة منك، ومن عنده طلبك يرد عليك.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
-    $('#list').innerHTML=(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+(oth?'<div class="other"><button data-area="'+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'">'+(oth==1?'نتيجة واحدة':oth==2?'نتيجتان':oth+' نتائج')+' في '+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'، اعرضها</button></div>':'')+ask;
+    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'» قريباً منك')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
+    if(!n&&!oth&&LOADED&&!DEMO&&!ERR)missed(want());
+    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات القريبة</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+(oth?'<div class="other"><button data-area="'+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'">'+(oth==1?'نتيجة واحدة':oth==2?'نتيجتان':oth+' نتائج')+' في '+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'، اعرضها</button></div>':'')+ask;
     $('#list').scrollTop=0;
     $('#cards').innerHTML=res.map(row).join('');
   }
   $('#list').hidden=st.view=='map'&&!wide();
   $('#cards').hidden=!(on&&st.view=='map');
-  drawPins();drawMe();fit();if(on&&st.sel)select(st.sel,st.view=='map')}
+  $('#demo').hidden=!DEMO;$('#app').classList.toggle('nodemo',!DEMO);if(!on)route(null);drawPins();drawMe();fit();if(on&&st.sel)select(st.sel,st.view=='map')}
 function hash(){return st.q?'#'+encodeURIComponent(st.q)+(st.size?'&'+st.size:'')+(st.view=='map'?'&map':''):'#'}
 function go(p,rep){for(var k in p)st[k]=p[k];history[rep?'replaceState':'pushState'](null,'',hash());render()}
-function read(){var a=location.hash.slice(1).split('&');try{a[0]=decodeURIComponent(a[0])}catch(e){a[0]=''}st.q=a[0];st.view=a.indexOf('map')>0?'map':'list';st.size=a[1]&&a[1]!='map'?decodeURIComponent(a[1]):'';if(st.q&&!st.size){var s=split(st.q);st.q=s.q;st.size=s.size}}
+function read(){if(/^#s=/.test(location.hash)){st.q='';st.size='';return}var a=location.hash.slice(1).split('&');try{a[0]=decodeURIComponent(a[0])}catch(e){a[0]=''}st.q=a[0];st.view=a.indexOf('map')>0?'map':'list';st.size=a[1]&&a[1]!='map'?decodeURIComponent(a[1]):'';if(st.q&&!st.size){var s=split(st.q);st.q=s.q;st.size=s.size}}
 function find(v){var s=split(v);go({q:s.q,size:s.size,sel:null})}
 
 /* النوافذ */
-var last,timers=[];
+var last,LOADED=false,MISS={};
+/* ما لم يوجد يُحفظ بلا أي معلومة عن الزبون، ليعرف التجار ما ينقص */
+function missed(t){t=t.trim();if(t.length<2||MISS[t])return;MISS[t]=1;MJ.post({op:'miss',text:t,area:area})}
 function sheet(body,foot,label){if(!$('#over').firstChild)last=document.activeElement;
   $('#over').innerHTML='<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(label)+'"><div class="top"><button class="x" data-do="close" aria-label="إغلاق">'+I.x+'</button></div><div class="body">'+body+'</div>'+(foot?'<div class="foot">'+foot+'</div>':'')+'</div></div>';$('.x').focus({preventScroll:true})}
-function close(){timers.forEach(clearTimeout);timers=[];$('#over').innerHTML='';if(last&&last.isConnected)last.focus({preventScroll:true})}
-function detail(o){var h=hours(o.shop),same=OFFERS.filter(function(x){return x.shop==o.shop&&x!=o}).slice(0,4);
-  sheet('<div class="hero">'+art(o.art)+'</div><h2>'+o.name+'</h2><div class="pr">'+price(o)+fresh(o)+'</div><p>'+o.desc+'</p><dl class="facts"><dt>المحل</dt><dd>'+o.shop.n+'</dd><dt>المسافة</dt><dd>'+dist(km(o.shop.p))+'</dd><dt>الدوام</dt><dd class="'+(h.o?'':'shut')+'">'+h.t+'</dd>'+'</dl>'+(o.sizes.length?'<h3>المقاسات الموجودة'+(o.unit?' (محيط الرأس بالسنتيمتر)':'')+'</h3><div class="all">'+o.sizes.map(function(z){return '<span'+(z==st.size?' class="on"':'')+'>'+z+'</span>'}).join('')+'</div>':'')+'<button class="link" data-do="wrong">السعر مختلف؟ أخبرنا</button><h3>من المحل نفسه</h3><div class="more">'+same.map(function(x){return '<button data-do="open" data-id="'+x.id+'"><span>'+x.name+'</span><b>'+x.price+' ر.ع</b></button>'}).join('')+'</div>',acts(o),o.name)}
-function contact(o,k){var b=k=='wa'?'<h2>يفتح واتساب المحل بهذه الرسالة</h2><p class="bubble">السلام عليكم، رأيت في «موجود» أن عندكم: '+o.name+(st.size&&o.sizes.length?'، مقاس '+st.size:'')+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟</p>':k=='tel'?'<h2>يبدأ الاتصال بالمحل</h2><p style="margin:8px 0 18px">يرنّ هاتف «'+o.shop.n+'» مباشرة.</p>':'<h2>تفتح خرائط الجوال</h2><p style="margin:8px 0 18px">تبدأ الاتجاهات من موقعك إلى «'+o.shop.n+'»، والمسافة '+dist(km(o.shop.p))+'.</p>';
-  sheet(b+'<p style="font-size:.9rem;color:var(--mute);margin-bottom:14px">هذا محل تجريبي، فلا يفتح الزر شيئاً الآن.</p><button class="big dark" data-do="close">فهمت</button>','','تواصل مع المحل')}
-function ask(){var near=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5),r=[1,0,1,0,2];
-  sheet('<h2>نسأل أقرب 5 محلات عن «'+esc(want())+'»</h2><ul class="replies" aria-live="polite">'+near.map(function(s){return '<li><span>'+s.n+'<small>'+dist(km(s.p))+'</small></span><span class="s">بانتظار الرد</span></li>'}).join('')+'</ul><p style="font-size:.9rem;color:var(--mute)">الردود هنا محاكاة. في السوق الفعلي يضغط التاجر «موجود» أو «غير موجود» من واتساب.</p>','','اسأل المحلات القريبة');
-  $$('.replies .s').forEach(function(e,i){if(r[i]<2)timers.push(setTimeout(function(){e.className='s '+(r[i]?'y':'n');e.textContent=r[i]?'موجود':'غير موجود'},[1400,2300,3600,4700][i]))})}
-var tt;function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3800)}
+function close(){if(/^#s=/.test(location.hash))history.replaceState(null,'','#');$('#over').innerHTML='';if(last&&last.isConnected)last.focus({preventScroll:true})}
+function goodsOf(s){return OFFERS.filter(function(x){return x.shop==s})}
+function lines(l){return '<div class="more">'+l.map(function(x){return '<button data-do="open" data-id="'+x.id+'"><span>'+esc(x.name)+'</span><b>'+x.price+' ر.ع</b></button>'}).join('')+'</div>'}
+function where(s){var h=hours(s);return '<dt>الطريق</dt><dd>'+near(s.p)+' ('+dist(km(s.p))+')</dd>'+(s.d?'<dt>المكان</dt><dd>'+esc(s.d)+'</dd>':'')+'<dt>الدوام</dt><dd class="'+(h.o?'':'shut')+'">'+h.t+'</dd>'}
+function detail(o){var same=goodsOf(o.shop).filter(function(x){return x!=o}).slice(0,4);
+  sheet('<div class="hero'+(o.photo?' ph':'')+'">'+pic(o)+'</div><h2>'+esc(o.name)+'</h2><div class="pr">'+price(o)+fresh(o)+'</div>'+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+'<dl class="facts"><dt>المحل</dt><dd>'+esc(o.shop.n)+'</dd>'+where(o.shop)+'</dl>'+(o.sizes.length?'<h3>المقاسات الموجودة'+(o.unit?' (محيط الرأس بالسنتيمتر)':'')+'</h3><div class="all">'+o.sizes.map(function(z){return '<span'+(z==st.size?' class="on"':'')+'>'+z+'</span>'}).join('')+'</div>':'')+'<button class="link" data-do="wrong" data-id="'+o.id+'">معلومة غير صحيحة؟</button>'+(same.length?'<h3>من المحل نفسه</h3>'+lines(same):'')+'<button class="link" data-do="shop" data-s="'+o.shop.sid+'">صفحة المحل</button>',acts(o),o.name)}
+function shopPage(s){var l=goodsOf(s);history.replaceState(null,'','#s='+s.sid);
+  sheet('<h2>'+esc(s.n)+'</h2><dl class="facts">'+where(s)+'</dl><button class="link" data-do="share" data-s="'+s.sid+'">شارك صفحة المحل</button><h3>'+(l.length?MJ.num(l.length,'سلعة واحدة','سلعتان','سلع','سلعة'):'لا توجد سلع مؤكدة الآن')+'</h3>'+lines(l),'<div class="acts"><button data-do="wa" data-s="'+s.sid+'">'+I.wa+'واتساب</button><button data-do="tel" data-s="'+s.sid+'">'+I.tel+'اتصال</button><button data-do="go" data-s="'+s.sid+'">'+I.go+'الاتجاهات</button></div>',s.n)}
+function contact(o,s,k){
+  if(DEMO)return sheet('<h2>هذا محل تجريبي</h2><p style="margin:8px 0 18px">'+(k=='wa'?'مع المحل الحقيقي يفتح واتساب برسالة جاهزة فيها اسم السلعة وسعرها.':k=='tel'?'مع المحل الحقيقي يبدأ الاتصال مباشرة.':'مع المحل الحقيقي تفتح خرائط الجوال بالاتجاهات.')+'</p><button class="big dark" data-do="close">فهمت</button>','','تواصل مع المحل');
+  if(k=='tel')return toMe('tel:+968'+s.t);
+  if(k=='go')return window.open('https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1],'_blank','noopener');
+  whats(s.t,o?'السلام عليكم، رأيت في «موجود» أن عندكم: '+o.name+(st.size&&o.sizes.length?'، مقاس '+st.size:'')+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟':'السلام عليكم، وصلت إليكم من «موجود».')}
+function ask(){var l=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).filter(function(s){return km(s.p)<=FAR}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5);
+  sheet('<h2>اسأل عن «'+esc(want())+'»</h2><p>أقرب المحلات إليك. يفتح واتساب والسؤال جاهز.</p>'+(l.length?'<ul class="replies">'+l.map(function(s){return '<li><span>'+esc(s.n)+'<small>'+near(s.p)+'، '+hours(s).t+'</small></span><button class="big" data-do="q" data-s="'+s.sid+'">اسأل</button></li>'}).join('')+'</ul>':'<p>لا توجد محلات قريبة منك بعد.</p>'),'','اسأل المحلات القريبة')}
+function wrong(o){sheet('<h2>ما الخطأ في «'+esc(o.name)+'»؟</h2><div class="why">'+[['price','السعر مختلف'],['none','السلعة غير موجودة'],['closed','المحل مغلق'],['other','شيء آخر']].map(function(w){return '<button data-do="rep" data-id="'+o.id+'" data-w="'+w[0]+'">'+w[1]+'</button>'}).join('')+'</div>','','معلومة غير صحيحة')}
+var toast=MJ.toast;
 
 /* الأحداث */
-$('#tries').innerHTML=TRY.map(function(t){return '<button type="button" data-try="'+t+'">'+t+'</button>'}).join('');
+function tries(){$('#tries').innerHTML=TRY.slice(0,8).map(function(t){return '<button type="button" data-try="'+esc(t)+'">'+esc(t)+'</button>'}).join('')}
 $$('form.field').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var i=$('input',f),v=i.value.trim();if(!v){i.focus();return}i.blur();find(v)})});
 document.addEventListener('click',function(e){
   if(e.target.classList.contains('scrim'))return close();
@@ -356,8 +387,13 @@ document.addEventListener('click',function(e){
   else if(d.do=='open'){select(d.id);detail(by(d.id))}
   else if(d.do=='close')close();
   else if(d.do=='ask')ask();
-  else if(d.do=='wrong'){close();toast('وصل بلاغك. نسأل المحل ونصحّح السعر.')}
-  else if(d.do)contact(by(d.id),d.do);
+  else if(d.do=='retry'){ERR='';LOADED=false;render();boot()}
+  else if(d.do=='wrong')wrong(by(d.id));
+  else if(d.do=='rep'){close();if(!DEMO)MJ.post({op:'report',gid:d.id,why:d.w});toast('شكراً، وصلنا بلاغك ونراجعه مع المحل.')}
+  else if(d.do=='shop')shopPage(SHOPS[d.s]);
+  else if(d.do=='share'){var u=location.origin+location.pathname+'#s='+d.s,nm=SHOPS[d.s].n;navigator.share?navigator.share({title:nm,text:nm+' في موجود',url:u}).catch(function(){}):MJ.copy(u).then(function(){toast('نُسخ رابط المحل.')})}
+  else if(d.do=='q'){if(DEMO)contact(null,SHOPS[d.s],'wa');else whats(SHOPS[d.s].t,'السلام عليكم، هل عندكم '+want()+'؟ سألت عنكم من «موجود».')}
+  else if(d.do){var o=d.id?by(d.id):null;contact(o,o?o.shop:SHOPS[d.s],d.do)}
   else if(b.id=='back')go({q:'',view:'list',sel:null,size:''});
 });
 document.addEventListener('keydown',function(e){var s=$('.sheet');if(!s)return;if(e.key=='Escape')close();
@@ -368,9 +404,10 @@ $('#gps').addEventListener('click',function(){var b=this;if(!navigator.geolocati
   navigator.geolocation.getCurrentPosition(function(p){b.textContent='استعمل موقعي';var old=me;me=[p.coords.latitude,p.coords.longitude];
     if(Math.min(km(AREAS['بركاء']),km(AREAS['المصنعة']))>FAR){me=old;return toast('أنت بعيد عن بركاء والمصنعة، فأبقينا الموقع في '+area+'.')}
     gps=true;render();toast('نرتّب المحلات من مكانك الحالي.')},function(){b.textContent='استعمل موقعي';toast('لم نصل إلى موقعك. فعّل إذن الموقع من إعدادات المتصفح.')},{timeout:9000})});
-addEventListener('popstate',function(){close();read();render()});
+addEventListener('popstate',function(){if(/^#s=/.test(location.hash))return;close();read();render()});
 var rt,rw=innerWidth;addEventListener('resize',function(){if(innerWidth==rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(render,150)});
-read();render();
+function boot(){return load().then(function(){LOADED=true;tries();render();var m=location.hash.match(/^#s=(\w+)/);if(m){if(SHOPS[m[1]])shopPage(SHOPS[m[1]]);else toast('هذا المحل غير متاح الآن.')}})}
+read();render();boot();
 })();
 </script>
 </body>
