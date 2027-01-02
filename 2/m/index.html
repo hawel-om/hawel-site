@@ -37,7 +37,7 @@ function call(o){o.k=K;return MJ.post(o).then(function(r){if(r.auth){MJ.put('mj_
 function home(err){$('#ttl').innerHTML='<h1>محلك في موجود</h1>';
   $('#app').innerHTML=(err?'<p class="err" style="margin:0 0 14px">'+esc(err)+'</p>':'')+
   '<section class="card"><h2>زبونك يدوّر على سلعتك، وأنت قريب منه</h2><p class="s" style="margin:6px 0 16px">يكتب الزبون ما يريد في موجود، فتظهر له أقرب المحلات التي عندها السلعة، مع سعرها ومقاساتها ومكان المحل. ويتواصل معك مباشرة على واتساب.</p><div class="two" style="align-items:end"><button class="big" data-go="join">سجّل محلك</button><div><p class="s" style="text-align:center;font-size:.82rem;margin-bottom:5px">هل سجّلت محلك من قبل؟</p><button class="big dark" data-go="enter">ادخل محلك</button></div></div></section>'+
-  '<section class="card"><h3>كيف تبدأ</h3><ul class="p"><li><b>1. سجّل محلك</b><br><span class="s">الاسم والمكان والدوام، وتؤكد رقمك من واتساب.</span></li><li><b>2. أضف سلعك</b><br><span class="s">صوّر السلعة واكتب سعرها ومقاساتها.</span></li><li><b>3. نراجع محلك</b><br><span class="s">بعد القبول تظهر سلعك لمن يبحث عنها.</span></li></ul></section>'+
+  '<section class="card"><h3>كيف تبدأ</h3><ul class="p"><li><b>1. سجّل محلك</b><br><span class="s">الاسم والمكان والدوام، وتؤكد رقمك من واتساب.</span></li><li><b>2. أضف سلعك</b><br><span class="s">صوّر السلعة واكتب سعرها ومقاساتها.</span></li><li><b>3. يجدك الزبون القريب</b><br><span class="s">تظهر سلعك لمن يبحث عنها، ويراسلك على واتساب.</span></li></ul></section>'+
   '<p class="s" style="text-align:center">حالياً: المستلزمات الرجالية في بركاء والمصنعة.</p>'}
 
 /* ---------- الدخول: رمز يرسله التاجر من واتساب محله ---------- */
@@ -51,7 +51,7 @@ function showCode(){var t='موجود '+W.code,u='https://wa.me/'+BOT+'?text='+e
 function gone(){clearTimeout(pollT);W=null;MJ.put('mj_w','')}
 function poll(hand){clearTimeout(pollT);if(!W||!$('#ws'))return;if(Date.now()>W.exp)return late();if(!hand&&document.hidden)return;
   MJ.post({op:'me',k:W.k}).then(function(r){if(!W||!$('#ws'))return;
-    if(r.ok){var j=W.join;K=W.k;MJ.put('mj_k',K);gone();D=r;tab='goods';close();board();return MJ.toast(j?'وصل طلبك. أضف سلعك الآن.':'أهلاً بك.')}
+    if(r.ok){var j=W.join;K=W.k;MJ.put('mj_k',K);gone();D=r;tab='goods';close();board();return MJ.toast(j?'سُجّل محلك. أضف سلعك الآن.':'أهلاً بك.')}
     if(r.expired)return late();if(hand)$('#ws').textContent=r.wait?'لم يصل الرمز بعد. تأكد أنك ضغطت إرسال في واتساب.':r.err;
     if(++polls<24)pollT=setTimeout(poll,5000)})}
 function late(){var ph=W.phone;gone();enter(ph);var e=$('#le');e.textContent='انتهت مدة الرمز. اضغط «التالي» لرمز جديد.';e.hidden=false}
@@ -75,7 +75,7 @@ function form(join){
   '<div id="hrs">'+hoursHtml()+'</div>'+
   '<label for="ab">وصف المكان <small>اختياري، مثل: خلف محطة الوقود</small></label><input type="text" id="ab" maxlength="160" value="'+esc(F.about)+'">'+
   (join?'<label class="check"><input type="checkbox" id="ag"><span>قرأت <a href="../terms/" target="_blank">الشروط والخصوصية</a> وأوافق عليها، وأسعاري ومعلومات محلي صحيحة.</span></label><input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;min-height:1px;padding:0;border:0;pointer-events:none">':'<div style="height:18px"></div>')+
-  '<button class="big" id="sv">'+(join?'أرسل الطلب':'احفظ')+'</button><p class="err" id="er" role="alert" hidden></p></form>'+(join?'':'<button class="big soft" data-go="out" style="background:#fff">اخرج من هذا الجهاز</button>');
+  '<button class="big" id="sv">'+(join?'سجّل':'احفظ')+'</button><p class="err" id="er" role="alert" hidden></p></form>'+(join?'':'<button class="big soft" data-go="out" style="background:#fff">اخرج من هذا الجهاز</button>');
   var c=F.lat?[F.lat,F.lng]:MJ.AREAS[F.area];if(map)map.remove();map=L.map('map',{zoomControl:true,scrollWheelZoom:false}).setView(c,F.lat?17:14);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.attributionControl.setPrefix(false);
   map.on('dragstart zoomstart',function(e){if(e.type=='dragstart')F.placed=true})}
@@ -93,7 +93,7 @@ document.addEventListener('submit',function(e){e.preventDefault();if(e.target.id
     if(join){busy(b,0);if(!r.k)return;r.join=1;waitCode(r)}
     else{D.shop=r.shop;busy(b,0);board();MJ.toast('حُفظت معلومات المحل.')}})});
 /* ---------- اللوحة ---------- */
-var ST={pending:['','بانتظار القبول'],ok:['ok','يظهر للزبائن'],off:['no','موقوف']};
+var ST={pending:['','قيد التجهيز'],ok:['ok','يظهر للزبائن'],off:['no','موقوف']};
 function board(){var s=D.shop,t=ST[s.status]||ST.pending;
   $('#ttl').innerHTML='<h1>'+esc(s.name)+'</h1><span class="tag '+t[0]+'">'+t[1]+'</span>';
   var tb=[['goods','سلعي'],['shop','محلي'],['want','المطلوب']];
@@ -103,7 +103,7 @@ function board(){var s=D.shop,t=ST[s.status]||ST.pending;
 function thumb(g){return '<span class="th">'+(g.photo?'<img alt="" loading="lazy" src="'+esc(MJ.photo(g.photo))+'">':MJ.art(MJ.CATS[g.cat].art))+'</span>'}
 var WHY={price:'السعر مختلف',none:'السلعة غير موجودة',closed:'المحل مغلق',other:'ملاحظة أخرى'};
 function goods(){var l=D.goods,ok=l.filter(function(g){return g.status=='ok'}),old=ok.length?Math.max.apply(0,ok.map(function(g){return MJ.days(g.checked)})):0,h='';
-  if(D.shop.status=='pending')h+='<section class="card"><h3>نراجع محلك</h3><p class="s">أضف سلعك الآن. تظهر للزبائن فور قبول المحل.</p></section>';
+  if(D.shop.status=='pending')h+='<section class="card"><h3>نجهّز محلك للظهور</h3><p class="s">أضف سلعك الآن، وتظهر للزبائن حين يكتمل التجهيز.</p></section>';
   if(D.shop.status=='off')h+='<section class="card"><h3>محلك موقوف الآن</h3><p class="s">سلعك محفوظة ولا تظهر للزبائن. <a class="link" href="https://wa.me/'+SUP+'" target="_blank" rel="noopener">تواصل معنا</a></p></section>';
   /* البلاغ يختفي بعد أن يراجع التاجر السلعة */
   var rp=D.reports.filter(function(r){return l.some(function(g){return g.gid==r.gid&&g.checked<r.ts})});
