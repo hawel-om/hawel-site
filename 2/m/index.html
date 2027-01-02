@@ -46,7 +46,7 @@ function enter(ph){sheet('ادخل محلك','<label for="lp" style="margin-top:
 function login(b){var e=$('#le');e.hidden=true;busy(b,1);MJ.post({op:'login',phone:$('#lp').value}).then(function(r){if(!r.ok){busy(b,0);e.innerHTML=esc(r.err)+(r.none?' <button class="link" data-go="join" style="color:inherit">سجّل محلك</button>':'');e.hidden=false;return}waitCode(r)})}
 function waitCode(r){W={k:r.k,code:r.code,phone:r.phone,exp:Date.now()+595e3,join:r.join};MJ.put('mj_w',JSON.stringify(W));showCode()}
 function showCode(){var t='موجود '+W.code,u='https://wa.me/'+BOT+'?text='+encodeURIComponent(t);
-  sheet('أكّد أن الرقم لك','<p>أرسل هذا الرمز من واتساب المحل <b dir="ltr">'+esc(W.phone)+'</b>، ثم ارجع إلى هنا.</p><div class="code" dir="ltr">'+W.code.split('').map(function(x){return '<b>'+x+'</b>'}).join('')+'</div><a class="big" id="wa" target="_blank" rel="noopener" href="'+esc(u)+'">أرسل الرمز من واتساب</a><p class="s" id="ws" role="status" style="margin-top:12px;text-align:center">الرمز صالح 10 دقائق.</p><p class="s" style="margin-top:14px">واتساب المحل في هاتف آخر؟ اكتب منه «<b>'+t+'</b>» إلى الرقم <b dir="ltr">9294 4294</b>.</p>','<button class="big soft" data-go="check">أرسلته، افتح لوحتي</button>');
+  sheet('أكّد أن الرقم لك','<p>أرسل هذه الرسالة <b>كاملة</b> من واتساب المحل <b dir="ltr">'+esc(W.phone)+'</b>، ثم ارجع إلى هنا.</p><div class="msg"><b>'+t+'</b><button data-go="cpc">نسخ</button></div><a class="big" id="wa" target="_blank" rel="noopener" href="'+esc(u)+'">أرسلها من واتساب</a><p class="s" id="ws" role="status" style="margin-top:12px;text-align:center">الرمز صالح 10 دقائق.</p><p class="s" style="margin-top:14px">واتساب المحل في هاتف آخر؟ أرسل منه «<b>'+t+'</b>»، الكلمة والرقم معاً، إلى <b dir="ltr">9294 4294</b>.</p>','<button class="big soft" data-go="check">أرسلته، افتح لوحتي</button>');
   polls=0;clearTimeout(pollT);pollT=setTimeout(poll,6000)}
 function gone(){clearTimeout(pollT);W=null;MJ.put('mj_w','')}
 function poll(hand){clearTimeout(pollT);if(!W||!$('#ws'))return;if(Date.now()>W.exp)return late();if(!hand&&document.hidden)return;
@@ -148,6 +148,7 @@ document.addEventListener('click',function(e){
   else if(d.go=='check')poll(1);
   else if(d.go=='out'){busy(b,1);call({op:'logout'}).then(function(){MJ.put('mj_k','');K='';D=null;home();scrollTo(0,0)})}
   else if(d.go=='close'){if(W)gone();close()}
+  else if(d.go=='cpc'){MJ.copy('موجود '+W.code).then(function(){MJ.toast('نُسخت الرسالة كاملة.')})}
   else if(d.go=='share'){var u=shopLink();navigator.share?navigator.share({title:D.shop.name,text:D.shop.name+' في تلقاه',url:u}).catch(function(){}):MJ.copy(u).then(function(){MJ.toast('نُسخ رابط صفحة المحل.')})}
   else if(d.tab){tab=d.tab;board()}
   else if('ed' in d)edit(d.ed,d.nm);
