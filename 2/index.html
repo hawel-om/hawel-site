@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>موجود</title>
+<title>تلقاه</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="اكتب ما تريد، ونعرض لك أقرب محل عنده.">
 <meta name="theme-color" content="#4A4F55">
@@ -367,7 +367,7 @@ function contact(o,s,k){
   if(DEMO)return sheet('<h2>هذا محل تجريبي</h2><p style="margin:8px 0 18px">'+(k=='wa'?'مع المحل الحقيقي يفتح واتساب برسالة جاهزة فيها اسم السلعة وسعرها.':k=='tel'?'مع المحل الحقيقي يبدأ الاتصال مباشرة.':'مع المحل الحقيقي تفتح خرائط الجوال بالاتجاهات.')+'</p><button class="big dark" data-do="close">فهمت</button>','','تواصل مع المحل');
   if(k=='tel')return toMe('tel:+968'+s.t);
   if(k=='go')return window.open('https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1],'_blank','noopener');
-  whats(s.t,o?'السلام عليكم، رأيت في «موجود» أن عندكم: '+o.name+(st.size&&o.sizes.length?'، مقاس '+st.size:'')+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟':'السلام عليكم، وصلت إليكم من «موجود».')}
+  whats(s.t,o?'السلام عليكم، رأيت في «تلقاه» أن عندكم: '+o.name+(st.size&&o.sizes.length?'، مقاس '+st.size:'')+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟':'السلام عليكم، وصلت إليكم من «تلقاه».')}
 function ask(){var l=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).filter(function(s){return km(s.p)<=FAR}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5);
   sheet('<h2>اسأل عن «'+esc(want())+'»</h2><p>أقرب المحلات إليك. يفتح واتساب والسؤال جاهز.</p>'+(l.length?'<ul class="replies">'+l.map(function(s){return '<li><span>'+esc(s.n)+'<small>'+near(s.p)+'، '+hours(s).t+'</small></span><button class="big" data-do="q" data-s="'+s.sid+'">اسأل</button></li>'}).join('')+'</ul>':'<p>لا توجد محلات قريبة منك بعد.</p>'),'','اسأل المحلات القريبة')}
 function wrong(o){sheet('<h2>ما الخطأ في «'+esc(o.name)+'»؟</h2><div class="why">'+[['price','السعر مختلف'],['none','السلعة غير موجودة'],['closed','المحل مغلق'],['other','شيء آخر']].map(function(w){return '<button data-do="rep" data-id="'+o.id+'" data-w="'+w[0]+'">'+w[1]+'</button>'}).join('')+'</div>','','معلومة غير صحيحة')}
@@ -391,8 +391,8 @@ document.addEventListener('click',function(e){
   else if(d.do=='wrong')wrong(by(d.id));
   else if(d.do=='rep'){close();if(!DEMO)MJ.post({op:'report',gid:d.id,why:d.w});toast('شكراً، وصلنا بلاغك ونراجعه مع المحل.')}
   else if(d.do=='shop')shopPage(SHOPS[d.s]);
-  else if(d.do=='share'){var u=location.origin+location.pathname+'#s='+d.s,nm=SHOPS[d.s].n;navigator.share?navigator.share({title:nm,text:nm+' في موجود',url:u}).catch(function(){}):MJ.copy(u).then(function(){toast('نُسخ رابط المحل.')})}
-  else if(d.do=='q'){if(DEMO)contact(null,SHOPS[d.s],'wa');else whats(SHOPS[d.s].t,'السلام عليكم، هل عندكم '+want()+'؟ سألت عنكم من «موجود».')}
+  else if(d.do=='share'){var u=location.origin+location.pathname+'#s='+d.s,nm=SHOPS[d.s].n;navigator.share?navigator.share({title:nm,text:nm+' في تلقاه',url:u}).catch(function(){}):MJ.copy(u).then(function(){toast('نُسخ رابط المحل.')})}
+  else if(d.do=='q'){if(DEMO)contact(null,SHOPS[d.s],'wa');else whats(SHOPS[d.s].t,'السلام عليكم، هل عندكم '+want()+'؟ سألت عنكم من «تلقاه».')}
   else if(d.do){var o=d.id?by(d.id):null;contact(o,o?o.shop:SHOPS[d.s],d.do)}
   else if(b.id=='back')go({q:'',view:'list',sel:null,size:''});
 });

@@ -1,4 +1,4 @@
-/* صفحات «موجود» للتاجر والإدارة والشروط */
+/* صفحات «تلقاه» للتاجر والإدارة والشروط */
 :root{--amber:#E5B53C;--amber-ink:#7A560A;--gray:#4A4F55;--gray-d:#3A3E43;--ink:#22262A;--mute:#5F666D;--line:#DFE2E5;--fog:#EEF0F2;--ok:#1E7A4F;--no:#A23B2A}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Alexandria',system-ui,sans-serif;color:var(--ink);background:var(--fog);line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh}

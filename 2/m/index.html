@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>محلك في موجود</title>
+<title>محلك في تلقاه</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4A4F55">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../mj.css">
 </head>
 <body>
-<header class="top"><div class="in"><div id="ttl"><h1>محلك في موجود</h1></div><span id="lg"></span></div></header>
+<header class="top"><div class="in"><div id="ttl"><h1>محلك في تلقاه</h1></div><span id="lg"></span></div></header>
 <main id="app"></main>
 <div id="over"></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -34,15 +34,15 @@ function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textConte
 function call(o){o.k=K;return MJ.post(o).then(function(r){if(r.auth){MJ.put('mj_k','');K='';D=null;home(r.err)}return r})}
 
 /* ---------- قبل التسجيل ---------- */
-function home(err){$('#ttl').innerHTML='<h1>محلك في موجود</h1>';
+function home(err){$('#ttl').innerHTML='<h1>محلك في تلقاه</h1>';
   $('#app').innerHTML=(err?'<p class="err" style="margin:0 0 14px">'+esc(err)+'</p>':'')+
-  '<section class="card"><h2>زبونك يدوّر على سلعتك، وأنت قريب منه</h2><p class="s" style="margin:6px 0 16px">يكتب الزبون ما يريد في موجود، فتظهر له أقرب المحلات التي عندها السلعة، مع سعرها ومقاساتها ومكان المحل. ويتواصل معك مباشرة على واتساب.</p><div class="two" style="align-items:end"><button class="big" data-go="join">سجّل محلك</button><div><p class="s" style="text-align:center;font-size:.82rem;margin-bottom:5px">هل سجّلت محلك من قبل؟</p><button class="big dark" data-go="enter">ادخل محلك</button></div></div></section>'+
+  '<section class="card"><h2>زبونك يدوّر على سلعتك، وأنت قريب منه</h2><p class="s" style="margin:6px 0 16px">يكتب الزبون ما يريد في تلقاه، فتظهر له أقرب المحلات التي عندها السلعة، مع سعرها ومقاساتها ومكان المحل. ويتواصل معك مباشرة على واتساب.</p><div class="two" style="align-items:end"><button class="big" data-go="join">سجّل محلك</button><div><p class="s" style="text-align:center;font-size:.82rem;margin-bottom:5px">هل سجّلت محلك من قبل؟</p><button class="big dark" data-go="enter">ادخل محلك</button></div></div></section>'+
   '<section class="card"><h3>كيف تبدأ</h3><ul class="p"><li><b>1. سجّل محلك</b><br><span class="s">الاسم والمكان والدوام، وتؤكد رقمك من واتساب.</span></li><li><b>2. أضف سلعك</b><br><span class="s">صوّر السلعة واكتب سعرها ومقاساتها.</span></li><li><b>3. يجدك الزبون القريب</b><br><span class="s">تظهر سلعك لمن يبحث عنها، ويراسلك على واتساب.</span></li></ul></section>'+
   '<p class="s" style="text-align:center">حالياً: المستلزمات الرجالية في بركاء والمصنعة.</p>'}
 
 /* ---------- الدخول: رمز يرسله التاجر من واتساب محله ---------- */
 var W=null,BOT='96892944294',pollT,polls;
-function enter(ph){sheet('ادخل محلك','<label for="lp" style="margin-top:4px">رقم واتساب المحل <small>الذي سجّلت به في موجود</small></label><input type="tel" id="lp" dir="ltr" style="text-align:right" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="9xxxxxxx" value="'+esc(ph||'')+'"><p class="err" id="le" role="alert" hidden></p>','<button class="big" id="lg2">التالي</button>')}
+function enter(ph){sheet('ادخل محلك','<label for="lp" style="margin-top:4px">رقم واتساب المحل <small>الذي سجّلت به في تلقاه</small></label><input type="tel" id="lp" dir="ltr" style="text-align:right" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="9xxxxxxx" value="'+esc(ph||'')+'"><p class="err" id="le" role="alert" hidden></p>','<button class="big" id="lg2">التالي</button>')}
 function login(b){var e=$('#le');e.hidden=true;busy(b,1);MJ.post({op:'login',phone:$('#lp').value}).then(function(r){if(!r.ok){busy(b,0);e.innerHTML=esc(r.err)+(r.none?' <button class="link" data-go="join" style="color:inherit">سجّل محلك</button>':'');e.hidden=false;return}waitCode(r)})}
 function waitCode(r){W={k:r.k,code:r.code,phone:r.phone,exp:Date.now()+595e3,join:r.join};MJ.put('mj_w',JSON.stringify(W));showCode()}
 function showCode(){var t='موجود '+W.code,u='https://wa.me/'+BOT+'?text='+encodeURIComponent(t);
@@ -148,7 +148,7 @@ document.addEventListener('click',function(e){
   else if(d.go=='check')poll(1);
   else if(d.go=='out'){busy(b,1);call({op:'logout'}).then(function(){MJ.put('mj_k','');K='';D=null;home();scrollTo(0,0)})}
   else if(d.go=='close'){if(W)gone();close()}
-  else if(d.go=='share'){var u=shopLink();navigator.share?navigator.share({title:D.shop.name,text:D.shop.name+' في موجود',url:u}).catch(function(){}):MJ.copy(u).then(function(){MJ.toast('نُسخ رابط صفحة المحل.')})}
+  else if(d.go=='share'){var u=shopLink();navigator.share?navigator.share({title:D.shop.name,text:D.shop.name+' في تلقاه',url:u}).catch(function(){}):MJ.copy(u).then(function(){MJ.toast('نُسخ رابط صفحة المحل.')})}
   else if(d.tab){tab=d.tab;board()}
   else if('ed' in d)edit(d.ed,d.nm);
   else if(d.sw){var g=D.goods.filter(function(x){return x.gid==d.sw})[0],to=g.status=='ok'?'out':'ok';busy(b,1);call({op:'set',gid:g.gid,status:to}).then(function(r){if(!r.ok){busy(b,0);return MJ.toast(r.err)}keep(r.good);goods();MJ.toast(to=='ok'?(D.shop.status=='ok'?'تظهر في البحث خلال دقائق.':'سُجّلت موجودة.'):'أخفيناها من البحث حتى تتوفر.')})}

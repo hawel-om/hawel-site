@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>إدارة موجود</title>
+<title>إدارة تلقاه</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4A4F55">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../mj.css">
 </head>
 <body>
-<header class="top"><div class="in"><h1>إدارة موجود</h1><span id="lg"></span></div></header>
+<header class="top"><div class="in"><h1>إدارة تلقاه</h1><span id="lg"></span></div></header>
 <main id="app"></main>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../mj.js"></script>
@@ -34,10 +34,10 @@ function card(s){var bad=s.goods.filter(function(g){return !g.photo}).length,lin
   '<p style="margin-top:6px"><b>'+(s.goods.length?MJ.num(s.goods.length,'سلعة واحدة','سلعتان','سلع','سلعة'):'بلا سلع')+'</b>'+(bad?' <span class="s">('+bad+' بلا صورة)</span>':'')+'</p>'+
   (openS==s.sid?'<ul class="p">'+s.goods.map(function(g){return '<li style="display:flex;gap:12px;align-items:center"><span class="th">'+(g.photo?'<img alt="" loading="lazy" src="'+esc(MJ.photo(g.photo))+'">':MJ.art(MJ.CATS[g.cat].art))+'</span><span><b>'+esc(g.name)+'</b><br>'+g.price+' ر.ع <span class="s">'+esc(g.sizes)+(g.status=='out'?' (خلصت)':'')+'، تأكدت '+MJ.ago(MJ.days(g.checked))+'</span></span></li>'}).join('')+'</ul>':'')+
   '<div class="acts">'+(s.status!='ok'?'<button class="y" data-st="ok" data-s="'+s.sid+'">'+(s.status=='off'?'أعده للزبائن':'اقبل المحل')+'</button>':'')+(s.goods.length?'<button data-op="'+s.sid+'">'+(openS==s.sid?'أخفِ السلع':'اعرض السلع')+'</button>':'')+
-  '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+s.lat+','+s.lng+'">مكانه</a><a target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,s.status=='ok'?'السلام عليكم، محلك «'+s.name+'» وسلعك تظهر الآن للزبائن في موجود. هذه صفحة محلك: '+link+'#s='+s.sid:'السلام عليكم، معك موجود بخصوص محلك «'+s.name+'».'))+'">واتساب</a>'+
+  '<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+s.lat+','+s.lng+'">مكانه</a><a target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,s.status=='ok'?'السلام عليكم، محلك «'+s.name+'» وسلعك تظهر الآن للزبائن في تلقاه. هذه صفحة محلك: '+link+'#s='+s.sid:'السلام عليكم، معك تلقاه بخصوص محلك «'+s.name+'».'))+'">واتساب</a>'+
   (s.status!='off'?'<button class="n" data-st="off" data-s="'+s.sid+'">'+(s.status=='pending'?'لا تقبله':'أوقفه')+'</button>':'<button class="n" data-del="'+s.sid+'">احذفه نهائياً</button>')+'<button data-key="'+s.sid+'">رابط دخول احتياطي</button></div><div id="k'+s.sid+'"></div></section>'}
 function draw(){var n={pending:of('pending').length,ok:of('ok').length,off:of('off').length},T=[['pending','طلبات',n.pending],['ok','محلات',n.ok],['rep','بلاغات',D.reports.length],['want','المطلوب',D.wanted.length]].concat(n.off?[['off','موقوفة',n.off]]:[]),h='<div class="tabs">'+T.map(function(t){return '<button data-tab="'+t[0]+'" aria-selected="'+(t[0]==tab)+'">'+t[1]+(t[2]?' '+t[2]:'')+'</button>'}).join('')+'</div>';
-  if(tab=='rep')h+='<section class="card">'+(D.reports.length?'<ul class="p">'+D.reports.map(function(r){var s=D.shops.filter(function(x){return x.sid==r.sid})[0],g=s&&s.goods.filter(function(x){return x.gid==r.gid})[0],t=r.text.split('|');return '<li><b>'+WHY[t[0]]+'</b> <span class="s">'+MJ.ago(MJ.days(r.ts))+'</span><br>'+esc(g?g.name+'، '+g.price+' ر.ع':'سلعة محذوفة')+'<br><span class="s">'+esc(s?s.name:'')+(t[1]?': '+esc(t[1]):'')+'</span><div class="acts">'+(s?'<a target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,'السلام عليكم، وصلنا بلاغ من زبون عن «'+(g?g.name:'')+'»: '+WHY[t[0]]+'. راجعها من لوحتك في موجود.'))+'">راسل المحل</a>':'')+'<button class="y" data-cl="'+r.eid+'">عولج</button></div></li>'}).join('')+'</ul>':'<p>لا توجد بلاغات.</p>')+'</section>';
+  if(tab=='rep')h+='<section class="card">'+(D.reports.length?'<ul class="p">'+D.reports.map(function(r){var s=D.shops.filter(function(x){return x.sid==r.sid})[0],g=s&&s.goods.filter(function(x){return x.gid==r.gid})[0],t=r.text.split('|');return '<li><b>'+WHY[t[0]]+'</b> <span class="s">'+MJ.ago(MJ.days(r.ts))+'</span><br>'+esc(g?g.name+'، '+g.price+' ر.ع':'سلعة محذوفة')+'<br><span class="s">'+esc(s?s.name:'')+(t[1]?': '+esc(t[1]):'')+'</span><div class="acts">'+(s?'<a target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,'السلام عليكم، وصلنا بلاغ من زبون عن «'+(g?g.name:'')+'»: '+WHY[t[0]]+'. راجعها من لوحتك في تلقاه.'))+'">راسل المحل</a>':'')+'<button class="y" data-cl="'+r.eid+'">عولج</button></div></li>'}).join('')+'</ul>':'<p>لا توجد بلاغات.</p>')+'</section>';
   else if(tab=='want')h+='<section class="card"><h3>بحث الناس ولم يجدوا</h3><p class="s">آخر 30 يوماً. ابحث عن محلات تبيع أكثرها طلباً.</p>'+(D.wanted.length?'<ul class="p">'+D.wanted.map(function(w){return '<li class="row"><b>'+esc(w.t)+'</b><span class="s">'+w.n+'</span></li>'}).join('')+'</ul>':'<p style="margin-top:10px">لا يوجد شيء حتى الآن.</p>')+'</section>';
   else{var l=of(tab);h+=l.length?l.map(card).join(''):'<section class="card"><p>'+(tab=='pending'?'لا توجد طلبات جديدة.':'لا توجد محلات هنا.')+'</p></section>'}
   $('#app').innerHTML=h}
@@ -50,7 +50,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   else if(d.del){if(sure('اضغط لتأكيد الحذف'))run({op:'a.del',sid:d.del},'حُذف المحل وسلعه.')}
   else if(d.cl)run({op:'a.close',eid:d.cl},'أُغلق البلاغ.');
   else if(d.key){if(!sure('اضغط للتأكيد'))return;b.disabled=true;call({op:'a.key',sid:d.key}).then(function(r){b.disabled=false;if(!r.ok)return MJ.toast(r.err);var s=D.shops.filter(function(x){return x.sid==d.key})[0],u=location.origin+location.pathname.replace(/admin\/(index\.html)?$/,'m/')+'#k='+r.k;b.textContent='رابط دخول احتياطي';delete d.sure;
-    $('#k'+d.key).innerHTML='<p class="s" style="margin-top:12px">لمن لم يستطع الدخول برمز واتساب. يدخل به مباشرة، فأرسله إلى رقم المحل المسجّل فقط.</p><div class="acts"><a class="y" target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,'السلام عليكم، هذا رابط لوحة محلك «'+s.name+'» في موجود. احفظه ولا ترسله لأحد: '+u))+'">أرسله لصاحب المحل</a></div>'})}
+    $('#k'+d.key).innerHTML='<p class="s" style="margin-top:12px">لمن لم يستطع الدخول برمز واتساب. يدخل به مباشرة، فأرسله إلى رقم المحل المسجّل فقط.</p><div class="acts"><a class="y" target="_blank" rel="noopener" href="'+esc(MJ.wa(s.phone,'السلام عليكم، هذا رابط لوحة محلك «'+s.name+'» في تلقاه. احفظه ولا ترسله لأحد: '+u))+'">أرسله لصاحب المحل</a></div>'})}
 });
 load();
 })();
