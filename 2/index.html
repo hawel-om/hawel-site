@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تلقاه</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="اكتب ما تريد، ونعرض لك أقرب محل عنده.">
+<meta name="description" content="اكتب ما تريد، ونعرض لك المحلات التي عندها، الأقرب أولاً.">
 <meta name="theme-color" content="#4A4F55">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,8 +95,9 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 .all{display:flex;flex-wrap:wrap;gap:8px}
 .all span{min-width:46px;text-align:center;padding:8px 10px;border-radius:10px;background:var(--fog);font-weight:600;font-size:.93rem}
 .all .on{background:var(--amber)}
-.other{padding:14px 18px;border-bottom:1px solid var(--line)}
-.other button{width:100%;min-height:48px;border-radius:12px;background:var(--fog);font-weight:600;font-size:.93rem;padding:6px 12px}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cnt button{min-height:40px;margin-inline-end:18px;margin-top:8px;padding:0 15px;border-radius:20px;background:var(--fog);font-weight:600;font-size:.86rem}
+.cnt button[aria-pressed=true]{background:var(--ink);color:#fff}
 .shop{font-size:.87rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 14px}
 .shop b{color:var(--ink);font-weight:600;flex-basis:100%}
 .shut{color:var(--no)}
@@ -174,7 +175,7 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 
   <main class="panel home" id="home">
     <h1 id="logo"></h1>
-    <p class="lead">اكتب ما تريد، ونعرض لك أقرب محل عنده.</p>
+    <p class="lead">اكتب ما تريد، ونعرض لك المحلات التي عندها، الأقرب أولاً.</p>
     <form class="field" role="search"><input type="search" enterkeyhint="search" autocomplete="off" aria-label="اسم السلعة" placeholder="نعال، كمة، مصر"><button aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form>
     <div class="tries" id="tries"></div>
     <div class="where"><div class="seg" role="group" aria-label="الولاية"><button type="button" data-area="بركاء">بركاء</button><button type="button" data-area="المصنعة">المصنعة</button></div><button id="gps" type="button">استعمل موقعي</button></div>
@@ -253,7 +254,7 @@ function load(){var c;try{c=JSON.parse(MJ.get('mj_c')||'null')}catch(e){}
   if(c&&Date.now()-c.at<6e5&&c.d.shops.length)return Promise.resolve(real(c.d));
   return fetch(MJ.API+'/catalog').then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;if(d.shops.length){MJ.put('mj_c',JSON.stringify({at:Date.now(),d:d}));real(d)}else demo()}).catch(function(){if(c)return real(c.d);ERR='تعذّر تحميل المحلات. تأكد من الإنترنت.';SHOPS={};OFFERS=[]})}
 
-var area='بركاء', gps=false, me=AREAS[area].slice(), st={q:'',view:'list',sort:'near',sel:null,size:''}, res=[], all=[], FAR=18;
+var area='بركاء', gps=false, me=AREAS[area].slice(), st={q:'',view:'list',sort:'near',sel:null,size:'',near:false}, res=[], all=[], FAR=18;
 var esc=MJ.esc;
 function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\u0621-\u064Aa-z0-9 ]/g,' ')}
 var STOP=' ابي ابغي ابغا اريد احتاج ادور وين القي اجد عندكم موجود موجوده متوفر متوفره مقاس مقاسي قياس محل محلات في من عن علي لو سمحت كم سعر اقرب مع ';
@@ -325,19 +326,20 @@ function render(){
   var on=!!st.q;$$('.where [data-area]').forEach(function(b){b.setAttribute('aria-pressed',!gps&&b.dataset.area==area)});$('#home').hidden=on;$('#results').hidden=!on;
   $$('.field input').forEach(function(i){i.value=st.q});
   if(on){
-    all=search(st.q);var nearAll=all.filter(function(o){return km(o.shop.p)<=FAR}),zs=sizesOf(all);if(st.size&&zs.indexOf(st.size)<0&&!zs.length)st.size='';
+    all=search(st.q);var zs=sizesOf(all);if(st.size&&zs.indexOf(st.size)<0&&!zs.length)st.size='';
     var fits=function(o){return !st.size||o.sizes.indexOf(st.size)>=0};
-    res=nearAll.filter(fits);var oth=all.filter(function(o){return fits(o)&&km(o.shop.p)>FAR}).length;
+    /* كل النتائج تظهر، والأقرب أولاً. «القريب فقط» تصفية يختارها الزبون */
+    res=all.filter(fits);var close=res.filter(function(o){return km(o.shop.p)<=FAR}),mix=close.length&&close.length<res.length;if(st.near&&mix)res=close;
     $('#sizes').hidden=!zs.length;$('#sizes').innerHTML='<span>المقاس</span><button data-size="" aria-pressed="'+!st.size+'">الكل</button>'+zs.map(function(z){return '<button data-size="'+z+'" aria-pressed="'+(z==st.size)+'">'+z+'</button>'}).join('');
-    res.sort(function(a,b){return st.sort=='cheap'?a.price-b.price:km(a.shop.p)-km(b.shop.p)});
+    res.sort(function(a,b){return (st.sort=='cheap'&&a.price-b.price)||km(a.shop.p)-km(b.shop.p)});
     if(!res.length)st.view='list';
     if(!res.some(function(o){return o.id==st.sel}))st.sel=res[0]?res[0].id:null;
     $('#tools').hidden=!res.length;
     $$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view==st.view)});
     $$('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sort==st.sort)});
-    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'» قريباً منك')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
-    if(!n&&!oth&&LOADED&&!DEMO&&!ERR)missed(want());
-    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات القريبة</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+(oth?'<div class="other"><button data-area="'+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'">'+(oth==1?'نتيجة واحدة':oth==2?'نتيجتان':oth+' نتائج')+' في '+(km(AREAS['بركاء'])<km(AREAS['المصنعة'])?'المصنعة':'بركاء')+'، اعرضها</button></div>':'')+ask;
+    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'»')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
+    if(!n&&LOADED&&!DEMO&&!ERR)missed(want());
+    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<div class="cnt"><p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>'+(mix?'<button data-near aria-pressed="'+st.near+'">القريب فقط</button>':'')+'</div>':'')+res.map(row).join('')+ask;
     $('#list').scrollTop=0;
     $('#cards').innerHTML=res.map(row).join('');
   }
@@ -368,8 +370,8 @@ function contact(o,s,k){
   if(k=='tel')return toMe('tel:+968'+s.t);
   if(k=='go')return window.open('https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1],'_blank','noopener');
   whats(s.t,o?'السلام عليكم، رأيت في «تلقاه» أن عندكم: '+o.name+(st.size&&o.sizes.length?'، مقاس '+st.size:'')+' بسعر '+o.price+' ر.ع. هل هي موجودة الآن؟':'السلام عليكم، وصلت إليكم من «تلقاه».')}
-function ask(){var l=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).filter(function(s){return km(s.p)<=FAR}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5);
-  sheet('<h2>اسأل عن «'+esc(want())+'»</h2><p>أقرب المحلات إليك. يفتح واتساب والسؤال جاهز.</p>'+(l.length?'<ul class="replies">'+l.map(function(s){return '<li><span>'+esc(s.n)+'<small>'+near(s.p)+'، '+hours(s).t+'</small></span><button class="big" data-do="q" data-s="'+s.sid+'">اسأل</button></li>'}).join('')+'</ul>':'<p>لا توجد محلات قريبة منك بعد.</p>'),'','اسأل المحلات القريبة')}
+function ask(){var l=Object.keys(SHOPS).map(function(k){return SHOPS[k]}).sort(function(a,b){return km(a.p)-km(b.p)}).slice(0,5);
+  sheet('<h2>اسأل عن «'+esc(want())+'»</h2><p>أقرب المحلات إليك. يفتح واتساب والسؤال جاهز.</p>'+(l.length?'<ul class="replies">'+l.map(function(s){return '<li><span>'+esc(s.n)+'<small>'+near(s.p)+'، '+hours(s).t+'</small></span><button class="big" data-do="q" data-s="'+s.sid+'">اسأل</button></li>'}).join('')+'</ul>':'<p>لا توجد محلات بعد.</p>'),'','اسأل المحلات القريبة')}
 function wrong(o){sheet('<h2>ما الخطأ في «'+esc(o.name)+'»؟</h2><div class="why">'+[['price','السعر مختلف'],['none','السلعة غير موجودة'],['closed','المحل مغلق'],['other','شيء آخر']].map(function(w){return '<button data-do="rep" data-id="'+o.id+'" data-w="'+w[0]+'">'+w[1]+'</button>'}).join('')+'</div>','','معلومة غير صحيحة')}
 var toast=MJ.toast;
 
@@ -384,6 +386,7 @@ document.addEventListener('click',function(e){
   else if('size' in d)go({size:d.size,sel:null},1);
   else if(d.view){if(d.view!=st.view)go({view:d.view})}
   else if(d.sort)go({sort:d.sort,sel:null},1);
+  else if(d.near!=null)go({near:!st.near,sel:null},1);
   else if(d.do=='open'){select(d.id);detail(by(d.id))}
   else if(d.do=='close')close();
   else if(d.do=='ask')ask();
