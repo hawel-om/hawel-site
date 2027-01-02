@@ -70,6 +70,8 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 .seg{display:flex;background:var(--gray-d);border-radius:11px;padding:3px}
 .seg button{height:40px;padding:0 13px;border-radius:9px;color:#E3E6E8;font-size:.86rem;font-weight:600;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.filt[hidden],.sizes[hidden]{display:none}
+.dl{color:var(--ink);font-weight:600}
 .sort button{padding:0 10px}
 .sort button[aria-pressed=true]{background:none;color:var(--amber)}
 .list{flex:1;overflow-y:auto;background:#fff;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -95,9 +97,6 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
 .all{display:flex;flex-wrap:wrap;gap:8px}
 .all span{min-width:46px;text-align:center;padding:8px 10px;border-radius:10px;background:var(--fog);font-weight:600;font-size:.93rem}
 .all .on{background:var(--amber)}
-.cnt{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cnt button{min-height:40px;margin-inline-end:18px;margin-top:8px;padding:0 15px;border-radius:20px;background:var(--fog);font-weight:600;font-size:.86rem}
-.cnt button[aria-pressed=true]{background:var(--ink);color:#fff}
 .shop{font-size:.87rem;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 14px}
 .shop b{color:var(--ink);font-weight:600;flex-basis:100%}
 .shut{color:var(--no)}
@@ -192,6 +191,7 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
         <div class="seg view"><button data-view="list">قائمة</button><button data-view="map">خريطة</button></div>
         <div class="seg sort"><button data-sort="near">الأقرب</button><button data-sort="cheap">الأرخص</button></div>
       </div>
+      <div class="sizes filt" id="filt" role="group" aria-label="تصفية النتائج"><span>تصفية</span><button data-near>القريب فقط</button><button data-dlv>عنده توصيل</button></div>
       <div class="sizes" id="sizes" role="group" aria-label="المقاس"></div>
     </div>
     <div class="list" id="list"></div>
@@ -201,7 +201,7 @@ h1 .logo{height:clamp(84px,25vw,118px);width:auto}
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 <script src="leaflet.js"></script>
-<script src="mj.js"></script>
+<script src="mj.js?v=5"></script>
 <script src="art.js"></script>
 <script>
 (function(){
@@ -244,8 +244,8 @@ var GOODS=[
 ['فانيلة قطن','vest','فانيله فانيلات فنيله داخليه ملابس قطن','قطن ناعم، تُلبس تحت الدشداشة.','',[['d',1.5,0,'M L XL XXL'],['e',1.8,0,'M L XL'],['m',1.4,0,'L XL XXL']]]];
 var DTRY=['نعال','كمة','نعال مقاس 42','مصر','وزار','عصا','خنجر'];
 var DEMO=false,ERR='',OFFERS=[],TRY=[];
-function demo(){DEMO=true;Object.keys(SHOPS).forEach(function(k){SHOPS[k].sid=k});TRY=DTRY;OFFERS=[];GOODS.forEach(function(g,i){g[5].forEach(function(o){OFFERS.push({id:i+o[0],name:g[0],art:g[1],kw:g[2],desc:g[3],shop:SHOPS[o[0]],price:o[1],days:o[2],unit:g[4],photo:'',sizes:o[3]?o[3].split(' '):[]})})})}
-function real(d){DEMO=false;SHOPS={};d.shops.forEach(function(s){SHOPS[s.sid]={sid:s.sid,n:s.n,p:s.p,h:s.h,t:s.t,d:s.d,a:s.a}});var seen={};
+function demo(){DEMO=true;Object.keys(SHOPS).forEach(function(k){var x=SHOPS[k];x.sid=k;x.a=MJ.nearest(x.p);x.v={b:'area',c:'oman',f:'area',l:'oman',k:'area'}[k]||'no'});TRY=DTRY;OFFERS=[];GOODS.forEach(function(g,i){g[5].forEach(function(o){OFFERS.push({id:i+o[0],name:g[0],art:g[1],kw:g[2],desc:g[3],shop:SHOPS[o[0]],price:o[1],days:o[2],unit:g[4],photo:'',sizes:o[3]?o[3].split(' '):[]})})})}
+function real(d){DEMO=false;SHOPS={};d.shops.forEach(function(s){SHOPS[s.sid]={sid:s.sid,n:s.n,p:s.p,h:s.h,t:s.t,d:s.d,a:s.a,v:s.v||''}});var seen={};
   OFFERS=d.goods.filter(function(g){return SHOPS[g.s]&&MJ.CATS[g.c]}).map(function(g){var c=MJ.CATS[g.c];seen[g.c]=1;return {id:g.id,name:g.n,art:c.art,kw:c.kw,desc:g.d,shop:SHOPS[g.s],price:g.r,days:MJ.days(g.k),unit:c.u||'',photo:g.f,sizes:g.z?g.z.split(' '):[]}});
   TRY=Object.keys(MJ.CATS).filter(function(c){return seen[c]&&c!='other'}).map(function(c){return MJ.CATS[c].n})}
 /* القائمة تُحفظ في الجهاز 10 دقائق حتى لا تُطلب مع كل زيارة */
@@ -254,7 +254,7 @@ function load(){var c;try{c=JSON.parse(MJ.get('mj_c')||'null')}catch(e){}
   if(c&&Date.now()-c.at<6e5&&c.d.shops.length)return Promise.resolve(real(c.d));
   return fetch(MJ.API+'/catalog').then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;if(d.shops.length){MJ.put('mj_c',JSON.stringify({at:Date.now(),d:d}));real(d)}else demo()}).catch(function(){if(c)return real(c.d);ERR='تعذّر تحميل المحلات. تأكد من الإنترنت.';SHOPS={};OFFERS=[]})}
 
-var area='بركاء', gps=false, me=AREAS[area].slice(), st={q:'',view:'list',sort:'near',sel:null,size:'',near:false}, res=[], all=[], FAR=18;
+var area='بركاء', gps=false, me=AREAS[area].slice(), st={q:'',view:'list',sort:'near',sel:null,size:'',near:false,dlv:false}, res=[], all=[], FAR=18;
 var esc=MJ.esc;
 function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\u0621-\u064Aa-z0-9 ]/g,' ')}
 var STOP=' ابي ابغي ابغا اريد احتاج ادور وين القي اجد عندكم موجود موجوده متوفر متوفره مقاس مقاسي قياس محل محلات في من عن علي لو سمحت كم سعر اقرب مع ';
@@ -271,6 +271,9 @@ function search(q){
 function clean(q){return q.split(/\s+/).filter(function(w){return STOP.indexOf(' '+norm(w).trim()+' ')<0}).join(' ')||q}
 function km(p){var r=Math.PI/180,a=Math.pow(Math.sin((p[0]-me[0])*r/2),2)+Math.cos(me[0]*r)*Math.cos(p[0]*r)*Math.pow(Math.sin((p[1]-me[1])*r/2),2);return 12742*Math.asin(Math.sqrt(a))}
 function dist(k){return k<1?Math.max(50,Math.round(k*20)*50)+' م':k.toFixed(1)+' كم'}
+/* من يوصل داخل ولايته فقط لا يُحسب لزبون الولاية الأخرى */
+function brings(s){return s.v=='oman'||(s.v=='area'&&s.a==(gps?MJ.nearest(me):area))}
+function dlv(s){return s.v=='oman'?'يوصّل لكل عُمان':s.v=='area'?'يوصّل داخل '+s.a:''}
 function hours(s){return MJ.open(s.h)}
 /* تقدير حتى يُحسب الطريق الفعلي */
 function mins(p){var r=ROUTES[rkey(p)];if(r&&r.m)return r.m;var k=km(p)*1.35;return Math.max(1,Math.round(k/(k<3?25:k<8?38:58)*60))}
@@ -285,7 +288,7 @@ var ago=MJ.ago;
 function fresh(o){var h=hours(o.shop).o;return o.days||!h?'<span class="fresh">تأكّد '+(o.days?ago(o.days):'اليوم')+'</span>':'<span class="fresh now">'+I.ok+'موجود الآن</span>'}
 function price(o){return '<span class="price">'+o.price+' <small>ر.ع</small></span>'}
 function acts(o){return '<div class="acts"><button data-do="wa" data-id="'+o.id+'">'+I.wa+'واتساب</button><button data-do="tel" data-id="'+o.id+'">'+I.tel+'اتصال</button><button data-do="go" data-id="'+o.id+'">'+I.go+'الاتجاهات</button></div>'}
-function row(o){var h=hours(o.shop);return '<article class="item" data-item="'+o.id+'"><button class="open" data-do="open" data-id="'+o.id+'"><span class="thumb'+(o.photo?' ph':'')+'">'+pic(o)+'</span><span class="t"><h2>'+esc(o.name)+'</h2><span class="pr">'+price(o)+fresh(o)+'</span>'+(o.sizes.length?'<span class="sz">'+(st.size?'مقاس <b>'+st.size+'</b> موجود':'المقاسات '+o.sizes.join('، ')+(o.unit?' '+o.unit:''))+'</span>':'')+'<span class="shop"><b>'+esc(o.shop.n)+'</b><span data-m="'+o.shop.sid+'">'+near(o.shop.p)+'</span><span>'+dist(km(o.shop.p))+'</span><span class="'+(h.o?'':'shut')+'">'+h.t+'</span></span></span></button>'+acts(o)+'</article>'}
+function row(o){var h=hours(o.shop);return '<article class="item" data-item="'+o.id+'"><button class="open" data-do="open" data-id="'+o.id+'"><span class="thumb'+(o.photo?' ph':'')+'">'+pic(o)+'</span><span class="t"><h2>'+esc(o.name)+'</h2><span class="pr">'+price(o)+fresh(o)+'</span>'+(o.sizes.length?'<span class="sz">'+(st.size?'مقاس <b>'+st.size+'</b> موجود':'المقاسات '+o.sizes.join('، ')+(o.unit?' '+o.unit:''))+'</span>':'')+'<span class="shop"><b>'+esc(o.shop.n)+'</b><span data-m="'+o.shop.sid+'">'+near(o.shop.p)+'</span><span>'+dist(km(o.shop.p))+'</span><span class="'+(h.o?'':'shut')+'">'+h.t+'</span>'+(dlv(o.shop)?'<span class="dl">'+dlv(o.shop)+'</span>':'')+'</span></span></button>'+acts(o)+'</article>'}
 function by(id){return OFFERS.filter(function(o){return o.id==id})[0]}
 
 /* الخريطة */
@@ -329,17 +332,17 @@ function render(){
     all=search(st.q);var zs=sizesOf(all);if(st.size&&zs.indexOf(st.size)<0&&!zs.length)st.size='';
     var fits=function(o){return !st.size||o.sizes.indexOf(st.size)>=0};
     /* كل النتائج تظهر، والأقرب أولاً. «القريب فقط» تصفية يختارها الزبون */
-    res=all.filter(fits);var close=res.filter(function(o){return km(o.shop.p)<=FAR}),mix=close.length&&close.length<res.length;if(st.near&&mix)res=close;
+    res=all.filter(function(o){return fits(o)&&(!st.near||km(o.shop.p)<=FAR)&&(!st.dlv||brings(o.shop))});
     $('#sizes').hidden=!zs.length;$('#sizes').innerHTML='<span>المقاس</span><button data-size="" aria-pressed="'+!st.size+'">الكل</button>'+zs.map(function(z){return '<button data-size="'+z+'" aria-pressed="'+(z==st.size)+'">'+z+'</button>'}).join('');
     res.sort(function(a,b){return (st.sort=='cheap'&&a.price-b.price)||km(a.shop.p)-km(b.shop.p)});
     if(!res.length)st.view='list';
     if(!res.some(function(o){return o.id==st.sel}))st.sel=res[0]?res[0].id:null;
-    $('#tools').hidden=!res.length;
+    $('#tools').hidden=!res.length;$('#filt').hidden=!all.length;$('[data-near]').setAttribute('aria-pressed',st.near);$('[data-dlv]').setAttribute('aria-pressed',st.dlv);
     $$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view==st.view)});
     $$('[data-sort]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sort==st.sort)});
-    var n=res.length,ask='<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'»')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
-    if(!n&&LOADED&&!DEMO&&!ERR)missed(want());
-    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<div class="cnt"><p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>'+(mix?'<button data-near aria-pressed="'+st.near+'">القريب فقط</button>':'')+'</div>':'')+res.map(row).join('')+ask;
+    var n=res.length,ask=all.length&&!n?'<div class="ask"><h2>لا نتائج مع هذه التصفية</h2><p>توجد '+MJ.num(all.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة')+' لبحثك بلا تصفية.</p><button class="big" data-do="nofilt">اعرض كل النتائج</button></div>':'<div class="ask"><h2>'+(n?'ما وجدت ما يناسبك؟':'لم نجد «'+esc(want())+'»')+'</h2><p>أرسل سؤالك إلى أقرب المحلات على واتساب.</p><button class="big" data-do="ask">اسأل المحلات القريبة</button></div>';
+    if(!all.length&&LOADED&&!DEMO&&!ERR)missed(want());
+    $('#list').innerHTML=!LOADED?'<p class="count">نبحث في المحلات</p>':ERR?'<div class="ask"><h2>'+ERR+'</h2><button class="big" data-do="retry">حاول مرة أخرى</button></div>':(n?'<p class="count">'+(n==1?'نتيجة واحدة':n==2?'نتيجتان':n<11?n+' نتائج':n+' نتيجة')+'</p>':'')+res.map(row).join('')+ask;
     $('#list').scrollTop=0;
     $('#cards').innerHTML=res.map(row).join('');
   }
@@ -360,7 +363,7 @@ function sheet(body,foot,label){if(!$('#over').firstChild)last=document.activeEl
 function close(){if(/^#s=/.test(location.hash))history.replaceState(null,'','#');$('#over').innerHTML='';if(last&&last.isConnected)last.focus({preventScroll:true})}
 function goodsOf(s){return OFFERS.filter(function(x){return x.shop==s})}
 function lines(l){return '<div class="more">'+l.map(function(x){return '<button data-do="open" data-id="'+x.id+'"><span>'+esc(x.name)+'</span><b>'+x.price+' ر.ع</b></button>'}).join('')+'</div>'}
-function where(s){var h=hours(s);return '<dt>الطريق</dt><dd>'+near(s.p)+' ('+dist(km(s.p))+')</dd>'+(s.d?'<dt>المكان</dt><dd>'+esc(s.d)+'</dd>':'')+'<dt>الدوام</dt><dd class="'+(h.o?'':'shut')+'">'+h.t+'</dd>'}
+function where(s){var h=hours(s);return '<dt>الطريق</dt><dd>'+near(s.p)+' ('+dist(km(s.p))+')</dd>'+(s.d?'<dt>المكان</dt><dd>'+esc(s.d)+'</dd>':'')+(s.v?'<dt>التوصيل</dt><dd>'+(dlv(s)?dlv(s)+'، والرسوم تتفق عليها مع المحل':'لا يوجد')+'</dd>':'')+'<dt>الدوام</dt><dd class="'+(h.o?'':'shut')+'">'+h.t+'</dd>'}
 function detail(o){var same=goodsOf(o.shop).filter(function(x){return x!=o}).slice(0,4);
   sheet('<div class="hero'+(o.photo?' ph':'')+'">'+pic(o)+'</div><h2>'+esc(o.name)+'</h2><div class="pr">'+price(o)+fresh(o)+'</div>'+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+'<dl class="facts"><dt>المحل</dt><dd>'+esc(o.shop.n)+'</dd>'+where(o.shop)+'</dl>'+(o.sizes.length?'<h3>المقاسات الموجودة'+(o.unit?' (محيط الرأس بالسنتيمتر)':'')+'</h3><div class="all">'+o.sizes.map(function(z){return '<span'+(z==st.size?' class="on"':'')+'>'+z+'</span>'}).join('')+'</div>':'')+'<button class="link" data-do="wrong" data-id="'+o.id+'">معلومة غير صحيحة؟</button>'+(same.length?'<h3>من المحل نفسه</h3>'+lines(same):'')+'<button class="link" data-do="shop" data-s="'+o.shop.sid+'">صفحة المحل</button>',acts(o),o.name)}
 function shopPage(s){var l=goodsOf(s);history.replaceState(null,'','#s='+s.sid);
@@ -387,6 +390,8 @@ document.addEventListener('click',function(e){
   else if(d.view){if(d.view!=st.view)go({view:d.view})}
   else if(d.sort)go({sort:d.sort,sel:null},1);
   else if(d.near!=null)go({near:!st.near,sel:null},1);
+  else if(d.dlv!=null)go({dlv:!st.dlv,sel:null},1);
+  else if(d.do=='nofilt')go({near:false,dlv:false,size:'',sel:null},1);
   else if(d.do=='open'){select(d.id);detail(by(d.id))}
   else if(d.do=='close')close();
   else if(d.do=='ask')ask();

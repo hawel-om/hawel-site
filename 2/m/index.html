@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../leaflet.css">
-<link rel="stylesheet" href="../mj.css">
+<link rel="stylesheet" href="../mj.css?v=5">
 </head>
 <body>
 <header class="top"><div class="in"><div id="ttl"><h1>محلك في تلقاه</h1></div><span id="lg"></span></div></header>
@@ -20,7 +20,7 @@
 <div id="over"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../leaflet.js"></script>
-<script src="../mj.js"></script>
+<script src="../mj.js?v=5"></script>
 <script src="../art.js"></script>
 <script>
 (function(){
@@ -65,7 +65,7 @@ function hoursHtml(){var fr=F.hours.f==='same'?'same':!F.hours.f.length?'off':'o
   return '<div class="lb">الدوام <small>من السبت إلى الخميس</small></div><div class="chips"><button type="button" data-h="1" aria-pressed="'+(F.hours.w.length==1)+'">فترة واحدة</button><button type="button" data-h="2" aria-pressed="'+(F.hours.w.length==2)+'">فترتان</button></div>'+perHtml('w',F.hours.w)+
   '<div class="lb">الجمعة</div><div class="chips"><button type="button" data-f="same" aria-pressed="'+(fr=='same')+'">مثل باقي الأيام</button><button type="button" data-f="own" aria-pressed="'+(fr=='own')+'">دوام مختلف</button><button type="button" data-f="off" aria-pressed="'+(fr=='off')+'">مغلق</button></div>'+(fr=='own'?perHtml('f',F.hours.f):'')}
 function form(join){
-  F=join?{name:'',owner:'',phone:'',area:'بركاء',lat:null,lng:null,about:'',hours:{w:[[9,13],[16,22]],f:[[16,22]]}}:JSON.parse(JSON.stringify(D.shop));F.placed=!join;
+  F=join?{name:'',owner:'',phone:'',area:'بركاء',lat:null,lng:null,about:'',deliv:'',hours:{w:[[9,13],[16,22]],f:[[16,22]]}}:JSON.parse(JSON.stringify(D.shop));F.placed=!join;
   $('#app').innerHTML='<form class="card" id="fm" novalidate><h2>'+(join?'سجّل محلك':'معلومات المحل')+'</h2>'+
   '<label for="n">اسم المحل</label><input type="text" id="n" maxlength="50" autocomplete="organization" value="'+esc(F.name)+'">'+
   '<label for="o">اسمك <small>لا يظهر للزبائن</small></label><input type="text" id="o" maxlength="50" autocomplete="name" value="'+esc(F.owner)+'">'+
@@ -73,6 +73,7 @@ function form(join){
   '<div class="lb">الولاية</div><div class="chips">'+Object.keys(MJ.AREAS).map(function(a){return '<button type="button" data-a="'+a+'" aria-pressed="'+(a==F.area)+'">'+a+'</button>'}).join('')+'</div>'+
   '<div class="lb">مكان المحل <small>حرّك الخريطة حتى يقف الدبوس على محلك</small></div><div class="map"><div id="map" style="height:100%"></div>'+PIN+'</div><button type="button" class="link" id="gps">أنا في المحل الآن، استعمل موقعي</button>'+
   '<div id="hrs">'+hoursHtml()+'</div>'+
+  '<div class="lb">هل عندك توصيل؟ <small>الرسوم تتفق عليها مع الزبون</small></div><div class="chips">'+Object.keys(MJ.DELIV).map(function(v){return '<button type="button" data-dv="'+v+'" aria-pressed="'+(v==F.deliv)+'">'+(v=='no'?'لا':MJ.DELIV[v])+'</button>'}).join('')+'</div>'+
   '<label for="ab">وصف المكان <small>اختياري، مثل: خلف محطة الوقود</small></label><input type="text" id="ab" maxlength="160" value="'+esc(F.about)+'">'+
   (join?'<label class="check"><input type="checkbox" id="ag"><span>قرأت <a href="../terms/" target="_blank">الشروط والخصوصية</a> وأوافق عليها، وأسعاري ومعلومات محلي صحيحة.</span></label><input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;min-height:1px;padding:0;border:0;pointer-events:none">':'<div style="height:18px"></div>')+
   '<button class="big" id="sv">'+(join?'سجّل':'احفظ')+'</button><p class="err" id="er" role="alert" hidden></p></form>'+(join?'':'<button class="big soft" data-go="out" style="background:#fff">اخرج من هذا الجهاز</button>');
@@ -80,14 +81,17 @@ function form(join){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.attributionControl.setPrefix(false);
   map.on('dragstart zoomstart',function(e){if(e.type=='dragstart')F.placed=true})}
 function fail(m){var e=$('#er');e.textContent=m;e.hidden=false;e.scrollIntoView({block:'center'})}
-function read(){F.name=$('#n').value;F.owner=$('#o').value;F.phone=$('#t').value;F.about=$('#ab').value;var c=map.getCenter();F.lat=+c.lat.toFixed(6);F.lng=+c.lng.toFixed(6);return {name:F.name,owner:F.owner,phone:F.phone,area:F.area,lat:F.lat,lng:F.lng,about:F.about,hours:F.hours}}
+function read(){F.name=$('#n').value;F.owner=$('#o').value;F.phone=$('#t').value;F.about=$('#ab').value;var c=map.getCenter();F.lat=+c.lat.toFixed(6);F.lng=+c.lng.toFixed(6);return {name:F.name,owner:F.owner,phone:F.phone,area:F.area,lat:F.lat,lng:F.lng,about:F.about,deliv:F.deliv||'',hours:F.hours}}
 document.addEventListener('submit',function(e){e.preventDefault();if(e.target.id!='fm')return;var b=$('#sv'),join=!D,s=read();$('#er').hidden=true;
   if(s.name.trim().length<2)return fail('اكتب اسم المحل.');
   if(!/^[79]\d{7}$/.test(s.phone.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'').slice(-8)))return fail('رقم واتساب المحل 8 أرقام ويبدأ بـ 9 أو 7.');
   if(!F.placed)return fail('حرّك الخريطة حتى يقف الدبوس على محلك، أو استعمل موقعك وأنت في المحل.');
   var all=F.hours.w.concat(F.hours.f==='same'?[]:F.hours.f);if(all.some(function(p){return p[0]>=p[1]}))return fail('وقت الإغلاق يجب أن يكون بعد وقت الفتح.');
   if([F.hours.w,F.hours.f].some(function(l){return Array.isArray(l)&&l.length==2&&l[0][1]>l[1][0]}))return fail('الفترة الثانية تبدأ بعد انتهاء الأولى.');
+  if(!s.deliv)return fail('اختر: هل عندك توصيل؟');
   if(join&&!$('#ag').checked)return fail('وافق على الشروط والخصوصية أولاً.');
+  /* لا نسأل قرب الحد بين الولايتين، لأن المقارنة تقريبية */
+  var q=[s.lat,s.lng],nr=MJ.nearest(q);if(nr!=s.area&&F.sure!=s.area&&MJ.km(q,MJ.AREAS[s.area])-MJ.km(q,MJ.AREAS[nr])>5)return sheet('في أي ولاية محلك؟','<p>اخترت «'+s.area+'»، لكن الدبوس على الخريطة أقرب إلى «'+nr+'».</p><p class="s" style="margin-top:8px">إذا كان الدبوس في غير مكانه، أغلق هذه النافذة وحرّك الخريطة.</p>','<div class="two"><button class="big" data-sure="'+nr+'">'+nr+'</button><button class="big soft" data-sure="'+s.area+'">'+s.area+'</button></div>');
   busy(b,1);(join?MJ.post({op:'join',shop:s,agree:true,hp:$('#hp').value}):call({op:'shop',shop:s})).then(function(r){
     if(!r.ok){if($('#sv')){busy(b,0);fail(r.err);if(r.dup)enter(s.phone)}return}
     if(join){busy(b,0);if(!r.k)return;r.join=1;waitCode(r)}
@@ -154,6 +158,8 @@ document.addEventListener('click',function(e){
   else if('ed' in d)edit(d.ed,d.nm);
   else if(d.sw){var g=D.goods.filter(function(x){return x.gid==d.sw})[0],to=g.status=='ok'?'out':'ok';busy(b,1);call({op:'set',gid:g.gid,status:to}).then(function(r){if(!r.ok){busy(b,0);return MJ.toast(r.err)}keep(r.good);goods();MJ.toast(to=='ok'?(D.shop.status=='ok'?'تظهر في البحث خلال دقائق.':'سُجّلت موجودة.'):'أخفيناها من البحث حتى تتوفر.')})}
   else if(b.id=='all'){busy(b,1);call({op:'all'}).then(function(r){if(!r.ok){busy(b,0);return MJ.toast(r.err)}D.goods.forEach(function(g){if(g.status=='ok')g.checked=r.checked});goods();MJ.toast('شكراً. سلعك مؤكدة اليوم.')})}
+  else if(d.dv){F.deliv=d.dv;$$('[data-dv]').forEach(function(x){x.setAttribute('aria-pressed',x==b)})}
+  else if(d.sure){F.sure=F.area=d.sure;$$('[data-a]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.a==F.area)});close();$('#sv').click()}
   else if(d.a){F.area=d.a;$$('[data-a]').forEach(function(x){x.setAttribute('aria-pressed',x==b)});if(!F.placed)map.setView(MJ.AREAS[d.a],14)}
   else if(d.h){F.hours.w=d.h==1?[[9,22]]:[[9,13],[16,22]];$('#hrs').innerHTML=hoursHtml()}
   else if(d.f){F.hours.f=d.f=='same'?'same':d.f=='off'?[]:[[16,22]];$('#hrs').innerHTML=hoursHtml()}

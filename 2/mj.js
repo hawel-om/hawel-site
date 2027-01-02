@@ -38,4 +38,8 @@ function num(n,one,two,few,many){return n==1?one:n==2?two:n>2&&n<11?n+' '+few:n+
 function wa(phone,text){return 'https://wa.me/'+(phone?'968'+phone:'')+'?text='+encodeURIComponent(text)}
 function copy(t){return navigator.clipboard?navigator.clipboard.writeText(t):new Promise(function(ok,no){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy')?ok():no();a.remove()})}
 var tt;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3800)}
-return {API:API,LOGO:LOGO,CATS:CATS,AREAS:AREAS,esc:esc,post:post,photo:photo,get:get,put:put,key:key,hr:hr,per:per,open:open,days:days,ago:ago,num:num,wa:wa,copy:copy,toast:toast}})();
+var DELIV={no:'لا يوجد',area:'داخل الولاية',oman:'لكل عُمان'};
+function km(a,b){var r=Math.PI/180,x=Math.pow(Math.sin((a[0]-b[0])*r/2),2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.pow(Math.sin((a[1]-b[1])*r/2),2);return 12742*Math.asin(Math.sqrt(x))}
+/* الولاية الأقرب إلى النقطة، بحسب البعد عن وسط كل ولاية */
+function nearest(p){return Object.keys(AREAS).sort(function(a,b){return km(p,AREAS[a])-km(p,AREAS[b])})[0]}
+return {DELIV:DELIV,km:km,nearest:nearest,API:API,LOGO:LOGO,CATS:CATS,AREAS:AREAS,esc:esc,post:post,photo:photo,get:get,put:put,key:key,hr:hr,per:per,open:open,days:days,ago:ago,num:num,wa:wa,copy:copy,toast:toast}})();

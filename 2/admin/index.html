@@ -11,13 +11,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../mj.css">
+<link rel="stylesheet" href="../mj.css?v=5">
 </head>
 <body>
 <header class="top"><div class="in"><h1>إدارة تلقاه</h1><span id="lg"></span></div></header>
 <main id="app"></main>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../mj.js"></script>
+<script src="../mj.js?v=5"></script>
 <script src="../art.js"></script>
 <script>
 (function(){
@@ -30,7 +30,7 @@ function load(){if(!K){$('#app').innerHTML='<section class="card"><p>افتح ه
   return call({op:'a.list'}).then(function(r){if(!r.ok){if(r.auth)MJ.put('mj_a','');$('#app').innerHTML='<section class="card"><p>'+esc(r.err)+'</p></section>';return}D=r;if(tab=='pending'&&!of('pending').length&&of('ok').length&&!load.n)tab='ok';load.n=1;draw()})}
 function of(s){return D.shops.filter(function(x){return x.status==s})}
 function card(s){var bad=s.goods.filter(function(g){return !g.photo}).length,link=location.origin+location.pathname.replace(/admin\/(index\.html)?$/,'');
-  return '<section class="card"><div class="row"><h2>'+esc(s.name)+'</h2><span class="s">'+MJ.ago(MJ.days(s.created))+'</span></div><p class="s">'+esc(s.area)+(s.about?'، '+esc(s.about):'')+(s.owner?'<br>'+esc(s.owner):'')+'، <span dir="ltr">'+esc(s.phone)+'</span> '+(s.sure?'<span class="tag ok">رقم مؤكد</span>':'<span class="tag">لم يؤكد رقمه</span>')+'<br>'+MJ.open(s.hours).t+'</p>'+
+  return '<section class="card"><div class="row"><h2>'+esc(s.name)+'</h2><span class="s">'+MJ.ago(MJ.days(s.created))+'</span></div><p class="s">'+esc(s.area)+(s.about?'، '+esc(s.about):'')+(s.owner?'<br>'+esc(s.owner):'')+'، <span dir="ltr">'+esc(s.phone)+'</span> '+(s.sure?'<span class="tag ok">رقم مؤكد</span>':'<span class="tag">لم يؤكد رقمه</span>')+'<br>'+MJ.open(s.hours).t+(s.deliv?'، التوصيل: '+MJ.DELIV[s.deliv]:'')+'</p>'+
   '<p style="margin-top:6px"><b>'+(s.goods.length?MJ.num(s.goods.length,'سلعة واحدة','سلعتان','سلع','سلعة'):'بلا سلع')+'</b>'+(bad?' <span class="s">('+bad+' بلا صورة)</span>':'')+'</p>'+
   (openS==s.sid?'<ul class="p">'+s.goods.map(function(g){return '<li style="display:flex;gap:12px;align-items:center"><span class="th">'+(g.photo?'<img alt="" loading="lazy" src="'+esc(MJ.photo(g.photo))+'">':MJ.art(MJ.CATS[g.cat].art))+'</span><span><b>'+esc(g.name)+'</b><br>'+g.price+' ر.ع <span class="s">'+esc(g.sizes)+(g.status=='out'?' (خلصت)':'')+'، تأكدت '+MJ.ago(MJ.days(g.checked))+'</span></span></li>'}).join('')+'</ul>':'')+
   '<div class="acts">'+(s.status!='ok'?'<button class="y" data-st="ok" data-s="'+s.sid+'">'+(s.status=='off'?'أعده للزبائن':'اقبل المحل')+'</button>':'')+(s.goods.length?'<button data-op="'+s.sid+'">'+(openS==s.sid?'أخفِ السلع':'اعرض السلع')+'</button>':'')+
